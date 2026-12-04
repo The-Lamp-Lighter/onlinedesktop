@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<script src="../../shared/od-bridge.js" data-app="minijogos"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini-jogos</title>
+<link rel="stylesheet" href="../../shared/od-app.css">
+<style>
+.menu{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g{cursor:pointer;text-align:center;padding:22px 16px;transition:.2s}.g:hover{transform:translateY(-4px);border-color:var(--acc)}
+.g .e{font-size:48px}.g h3{margin:8px 0 4px;font-size:16px}.g .bs{margin-top:10px;font-weight:700;color:var(--acc)}
+.mem{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);max-width:440px;margin:16px auto}
+.mem button{aspect-ratio:1;font-size:clamp(26px,7vw,42px);border-radius:16px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:.25s;transform-style:preserve-3d}
+.mem button.up{background:var(--panel);border-color:var(--acc);transform:rotateY(0)}
+.mem button.ok{background:var(--acc-soft);border-color:var(--ok);cursor:default}
+.mem button:not(.up):not(.ok){color:transparent}
+.rx{height:300px;border-radius:20px;display:grid;place-items:center;font:700 26px Unbounded,Outfit,sans-serif;cursor:pointer;user-select:none;color:#fff;text-align:center;padding:20px;transition:background .1s}
+.rx.wait{background:#D9486B}.rx.go{background:#2E9C66}.rx.idle{background:var(--acc)}
+.lanes{position:relative;height:420px;max-width:420px;margin:12px auto;border-radius:18px;background:var(--panel);border:1px solid var(--line);overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr)}
+.lanes canvas{position:absolute;inset:0;width:100%;height:100%}
+.lanes button{position:relative;z-index:2;background:transparent;border:0;border-left:1px solid var(--line);cursor:pointer;color:var(--mut);font-weight:700;align-self:end;height:64px;border-top:2px solid var(--acc)}
+.lanes button:first-child{border-left:0}.lanes button:active{background:var(--acc-soft)}
+.bar2{display:flex;gap:16px;justify-content:center;font-weight:700}
+</style></head><body><div class="app" id="app"></div>
+<script src="../../shared/od-app.js"></script>
+<script>
+const TXT={title:["Mini-jogos","Mini-games","Minijuegos"],mem:["Memória","Memory","Memoria"],memd:["Ache os pares com o mínimo de jogadas.","Find the pairs in the fewest moves.","Encuentra los pares con las menos jugadas."],
+rx:["Reflexo","Reflex","Reflejo"],rxd:["Clique assim que ficar verde.","Click as soon as it turns green.","Haz clic en cuanto se ponga verde."],
+rh:["Ritmo","Rhythm","Ritmo"],rhd:["Toque as notas na hora (teclas D F J K).","Hit the notes on time (keys D F J K).","Toca las notas a tiempo (teclas D F J K)."],
+best:["Recorde","Best","Récord"],none:["—","—","—"],back:["← Voltar","← Back","← Volver"],moves:["Jogadas","Moves","Jugadas"],time:["Tempo","Time","Tiempo"],
+click:["Clique para começar","Click to start","Haz clic para empezar"],wait:["Espere o verde…","Wait for green…","Espera el verde…"],now:["AGORA!","NOW!","¡YA!"],early:["Cedo demais! Clique para tentar de novo.","Too soon! Click to retry.","¡Muy pronto! Clic para reintentar."],
+score:["Pontos","Score","Puntos"],combo:["Combo","Combo","Combo"],start:["Começar","Start","Empezar"],over:["Fim!","Done!","¡Fin!"],again:["De novo","Again","Otra vez"],plays:["partidas","plays","partidas"],
+ms:["ms","ms","ms"]};
+const tr=k=>TXT[k][A.lang()==="en"?1:A.lang()==="es"?2:0];
+const S=A.store("mini:v1",{mem:0,rx:0,rh:0,plays:0});
+let view="menu",stop=null;
+const fmtB=(v,u="")=>v?v+u:tr("none");
+function menu(){stop&&stop();stop=null;view="menu";
+  A.$("#app").innerHTML=`<div class="top"><h1>🕹️ ${tr("title")}</h1><span class="sp"></span><span class="mut">${S.data.plays} ${tr("plays")}</span></div><div class="menu">
+  <div class="card g" data-g="mem"><div class="e">🃏</div><h3>${tr("mem")}</h3><div class="mut">${tr("memd")}</div><div class="bs">${tr("best")}: ${fmtB(S.data.mem," "+tr("moves").toLowerCase())}</div></div>
+  <div class="card g" data-g="rx"><div class="e">⚡</div><h3>${tr("rx")}</h3><div class="mut">${tr("rxd")}</div><div class="bs">${tr("best")}: ${fmtB(S.data.rx," ms")}</div></div>
+  <div class="card g" data-g="rh"><div class="e">🎵</div><h3>${tr("rh")}</h3><div class="mut">${tr("rhd")}</div><div class="bs">${tr("best")}: ${fmtB(S.data.rh)}</div></div></div>`}
+const head=t=>`<div class="top"><button class="btn sm" data-g="menu">${tr("back")}</button><h1>${t}</h1></div>`;
+const played=()=>{S.data.plays++;S.save()};
+/* memória */
+function memory(){view="mem";const E=["🍙","🌸","🎧","🦊","🌙","⭐","🍡","🎮"];let cards=[...E,...E].sort(()=>Math.random()-.5),up=[],ok=new Set(),moves=0,lock=false,t0=0;
+  const draw=()=>{A.$("#app").innerHTML=head(tr("mem"))+`<div class="bar2"><span>${tr("moves")}: ${moves}</span><span>${tr("best")}: ${fmtB(S.data.mem)}</span></div><div class="mem">${cards.map((c,i)=>`<button data-i="${i}" class="${ok.has(i)?"ok":up.includes(i)?"up":""}">${c}</button>`).join("")}</div>`};
+  window.flip=i=>{if(lock||up.includes(i)||ok.has(i))return;if(!t0)t0=Date.now();up.push(i);draw();
+    if(up.length===2){moves++;lock=true;setTimeout(()=>{if(cards[up[0]]===cards[up[1]])up.forEach(x=>ok.add(x));up=[];lock=false;draw();
+      if(ok.size===16){played();if(!S.data.mem||moves<S.data.mem){S.data.mem=moves;S.save()}A.toast("🎉 "+moves+" "+tr("moves").toLowerCase())}},650)}};
+  draw()}
+/* reflexo */
+function reflex(){view="rx";let st="idle",t0=0,to,msg=tr("click");
+  const draw=()=>{A.$("#app").innerHTML=head(tr("rx"))+`<div class="bar2" style="margin-bottom:12px"><span>${tr("best")}: ${fmtB(S.data.rx," ms")}</span></div><div class="rx ${st}" id="rxb">${msg}</div>`};
+  window.rxClick=()=>{if(st==="idle"){st="wait";msg=tr("wait");draw();to=setTimeout(()=>{st="go";msg=tr("now");t0=performance.now();draw()},1200+Math.random()*2800)}
+    else if(st==="wait"){clearTimeout(to);st="idle";msg=tr("early");draw()}
+    else if(st==="go"){const ms=Math.round(performance.now()-t0);st="idle";msg=ms+" ms — "+tr("click");played();if(!S.data.rx||ms<S.data.rx){S.data.rx=ms;S.save()}draw()}};
+  stop=()=>clearTimeout(to);draw()}
+/* ritmo */
+function rhythm(){view="rh";let run=false,score=0,combo=0,notes=[],t0=0,raf,L=A.$("#app");
+  L.innerHTML=head(tr("rh"))+`<div class="bar2"><span id="sc">${tr("score")}: 0</span><span id="cb">${tr("combo")}: 0</span><span>${tr("best")}: ${fmtB(S.data.rh)}</span></div><div class="lanes"><canvas id="cv"></canvas>${["D","F","J","K"].map((k,i)=>`<button data-l="${i}">${k}</button>`).join("")}</div><div class="ctrl" style="text-align:center"><button class="btn pri" id="st">${tr("start")}</button></div>`;
+  const cv=A.$("#cv"),ctx=cv.getContext("2d");const fit=()=>{cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio};fit();
+  const DUR=45000,SP=.00032;let nextSpawn=0,end=0;
+  const hit=l=>{if(!run)return;const H=cv.height,y=H-64*devicePixelRatio;let best=null;for(const n of notes)if(n.l===l&&!n.d&&Math.abs(n.y-y)<H*.12&&(!best||Math.abs(n.y-y)<Math.abs(best.y-y)))best=n;
+    if(best){best.d=1;combo++;score+=10+Math.min(combo,20);ui()}else{combo=0;ui()}};
+  const ui=()=>{A.$("#sc").textContent=tr("score")+": "+score;A.$("#cb").textContent=tr("combo")+": "+combo};
+  window.rhHit=hit;
+  const key=e=>{const i=["d","f","j","k"].indexOf(e.key.toLowerCase());if(i>=0)hit(i)};document.addEventListener("keydown",key);
+  const frame=now=>{if(!run)return;const el=now-t0,H=cv.height,W=cv.width,y=H-64*devicePixelRatio;
+    if(el>nextSpawn&&el<DUR-2500){notes.push({l:Math.floor(Math.random()*4),y:-20,d:0});nextSpawn+=420+Math.random()*260}
+    ctx.clearRect(0,0,W,H);ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--acc");ctx.globalAlpha=.4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle=ctx.strokeStyle;
+    for(const n of notes){if(!n.d){n.y+=H*SP*16.6*(1+el/DUR*.6);if(n.y>y+H*.12&&!n.m){n.m=1;combo=0;ui()}const x=n.l*W/4+W/8;ctx.beginPath();ctx.arc(x,n.y,W/14,0,7);ctx.fill()}}
+    notes=notes.filter(n=>!n.d&&n.y<H+40);
+    if(el>=DUR){run=false;played();if(score>S.data.rh){S.data.rh=score;S.save()}A.toast("🎵 "+score);A.$("#st").textContent=tr("again");A.$("#st").hidden=false;return}
+    raf=requestAnimationFrame(frame)};
+  window.rhStart=()=>{score=0;combo=0;notes=[];ui();run=true;t0=performance.now();nextSpawn=600;A.$("#st").hidden=true;raf=requestAnimationFrame(frame)};
+  stop=()=>{run=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",key)}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-g],[data-i],#rxb,[data-l],#st");if(!t)return;
+  if(t.dataset.g){stop&&stop();stop=null;({menu,mem:memory,rx:reflex,rh:rhythm})[t.dataset.g]()}
+  else if(t.dataset.i)flip(+t.dataset.i);else if(t.id==="rxb")rxClick();else if(t.dataset.l)rhHit(+t.dataset.l);else if(t.id==="st")rhStart()});
+if(window.OD)OD.on("lang",()=>{if(view==="menu")menu()});
+menu();
+</script></body></html>

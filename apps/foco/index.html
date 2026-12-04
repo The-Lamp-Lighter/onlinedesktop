@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<script src="../../shared/od-bridge.js" data-app="foco"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foco</title>
+<link rel="stylesheet" href="../../shared/od-app.css">
+<style>
+.wrap{display:grid;gap:22px;grid-template-columns:1fr minmax(0,320px);align-items:start}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+.ring{position:relative;width:min(78vw,340px);aspect-ratio:1;margin:8px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{fill:none;stroke:var(--line);stroke-width:9}
+.ring .fg{fill:none;stroke:var(--acc);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .5s linear;filter:drop-shadow(0 0 10px var(--acc))}
+.ring .tm{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .tm b{font:700 clamp(40px,11vw,64px)/1 Unbounded,Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.ring .tm span{color:var(--mut);font-weight:600}
+.ctrl{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.mode{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.log div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pulse .ring .fg{animation:pl 2s ease-in-out infinite}@keyframes pl{50%{filter:drop-shadow(0 0 20px var(--acc))}}
+</style></head><body><div class="app" id="app"></div>
+<script src="../../shared/od-app.js"></script>
+<script>
+const TXT={title:["Foco","Focus","Enfoque"],focus:["Foco","Focus","Enfoque"],brk:["Pausa","Break","Pausa"],start:["Começar","Start","Empezar"],pause:["Pausar","Pause","Pausar"],reset:["Reiniciar","Reset","Reiniciar"],
+today:["Hoje","Today","Hoy"],min:["min","min","min"],total:["Total","Total","Total"],sessions:["sessões","sessions","sesiones"],sound:["Som de fundo","Background sound","Sonido de fondo"],
+none:["Nenhum","None","Ninguno"],rain:["Chuva","Rain","Lluvia"],brown:["Ruído marrom","Brown noise","Ruido marrón"],ocean:["Ondas","Waves","Olas"],
+hist:["Últimas sessões","Recent sessions","Últimas sesiones"],done:["Sessão concluída! 🎉","Session complete! 🎉","¡Sesión completada! 🎉"],
+brkdone:["Pausa acabou. Bora?","Break's over. Ready?","Se acabó la pausa. ¿Vamos?"],custom:["Personalizado","Custom","Personalizado"],nolog:["Nenhuma sessão ainda.","No sessions yet.","Aún no hay sesiones."],
+mins:["Minutos","Minutes","Minutos"]};
+const tr=k=>TXT[k][A.lang()==="en"?1:A.lang()==="es"?2:0];
+const S=A.store("foco:v1",{sessions:[],preset:[25,5]});
+const PRE=[[25,5],[50,10],[15,3]];
+let phase="focus",total=S.data.preset[0]*60,left=total,endAt=0,run=false,snd="none",tick;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+/* som de fundo gerado */
+let ac,node,gain;
+function sound(kind){
+  if(node){try{node.stop()}catch(e){}node=null}
+  if(kind==="none"){return}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=kind==="brown"?l*3.5:kind==="rain"?w*.5:l*3.5*(.6+.4*Math.sin(i/ac.sampleRate*Math.PI*2*.12))}
+  node=ac.createBufferSource();node.buffer=b;node.loop=true;
+  const f=ac.createBiquadFilter();f.type=kind==="rain"?"highpass":"lowpass";f.frequency.value=kind==="rain"?1400:kind==="ocean"?600:400;
+  gain=gain||ac.createGain();gain.gain.value=.35;node.connect(f);f.connect(gain);gain.connect(ac.destination);node.start();
+}
+function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();[660,880,1320].forEach((fr,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;o.type="sine";g.gain.setValueAtTime(.0001,ac.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.25,ac.currentTime+i*.18+.03);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.18+.7);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.18);o.stop(ac.currentTime+i*.18+.8)})}catch(e){}}
+function finish(){
+  run=false;clearInterval(tick);chime();
+  if(phase==="focus"){S.data.sessions.push({ts:Date.now(),min:Math.round(total/60)});S.data.sessions=S.data.sessions.slice(-300);S.save();OD&&OD.notify&&OD.notify(tr("title"),tr("done"),"ok");A.toast(tr("done"));phase="break";total=S.data.preset[1]*60}
+  else{OD&&OD.notify&&OD.notify(tr("title"),tr("brkdone"));phase="focus";total=S.data.preset[0]*60}
+  left=total;render();
+}
+function loop(){left=Math.max(0,Math.round((endAt-Date.now())/1000));if(left<=0){finish();return}upd()}
+function toggle(){if(run){run=false;clearInterval(tick);left=Math.max(0,Math.round((endAt-Date.now())/1000))}else{run=true;endAt=Date.now()+left*1000;tick=setInterval(loop,500)}render()}
+function upd(){const c=2*Math.PI*52,f=A.$(".fg"),t=A.$(".tm b");if(f){f.style.strokeDasharray=c;f.style.strokeDashoffset=c*(1-left/total)}if(t)t.textContent=fmt(left);document.title=run?fmt(left)+" · Foco":"Foco"}
+function dayMin(){const s=new Date();s.setHours(0,0,0,0);return S.data.sessions.filter(x=>x.ts>=s.getTime()).reduce((a,b)=>a+b.min,0)}
+function render(){
+  const tot=S.data.sessions.reduce((a,b)=>a+b.min,0);
+  A.$("#app").innerHTML=`<div class="top"><h1>🎯 ${tr("title")}</h1></div><div class="wrap ${run?"pulse":""}"><div class="card"><div class="mode"><button class="chip${phase==="focus"?" on":""}" data-p="focus">${tr("focus")}</button><button class="chip${phase==="break"?" on":""}" data-p="break">${tr("brk")}</button></div>
+  <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><div class="tm"><div><b>${fmt(left)}</b><br><span>${phase==="focus"?tr("focus"):tr("brk")}</span></div></div></div>
+  <div class="ctrl"><button class="btn pri" id="go">${run?tr("pause"):tr("start")}</button><button class="btn" id="rs">${tr("reset")}</button></div>
+  <div class="chips" style="justify-content:center">${PRE.map(p=>`<button class="chip${S.data.preset[0]===p[0]?" on":""}" data-pre="${p[0]}">${p[0]}/${p[1]}</button>`).join("")}</div></div>
+  <div><div class="stats"><div class="stat"><b>${dayMin()}</b><span>${tr("today")} (${tr("min")})</span></div><div class="stat"><b>${S.data.sessions.length}</b><span>${tr("sessions")}</span></div></div>
+  <div class="card"><label style="margin-top:0">${tr("sound")}</label><select id="sn">${["none","rain","brown","ocean"].map(k=>`<option value="${k}" ${snd===k?"selected":""}>${tr(k)}</option>`).join("")}</select></div>
+  <div class="card log" style="margin-top:14px"><b>${tr("hist")}</b>${S.data.sessions.slice(-6).reverse().map(s=>`<div><span>${new Date(s.ts).toLocaleString(A.lang(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span><b>${s.min} ${tr("min")}</b></div>`).join("")||`<p class="mut">${tr("nolog")}</p>`}</div></div></div>`;
+  upd();
+}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="go")toggle();
+  if(t.id==="rs"){run=false;clearInterval(tick);left=total;render()}
+  if(t.dataset.p){phase=t.dataset.p;total=S.data.preset[phase==="focus"?0:1]*60;left=total;run=false;clearInterval(tick);render()}
+  if(t.dataset.pre){const p=PRE.find(x=>x[0]==t.dataset.pre);S.data.preset=p;S.save();phase="focus";total=p[0]*60;left=total;run=false;clearInterval(tick);render()}});
+document.addEventListener("change",e=>{if(e.target.id==="sn"){snd=e.target.value;sound(snd)}});
+if(window.OD)OD.on("lang",render);
+render();
+</script></body></html>

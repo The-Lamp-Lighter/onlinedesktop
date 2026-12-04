@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OnlineDesktop</title>
+<meta name="description" content="OnlineDesktop: um desktop de entretenimento no navegador, com Anime Atlas, Ressonância, Tá Feito, jogos e itens colecionáveis.">
+<meta name="theme-color" content="#0E0B1F">
+<link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
+<script>
+/* aplica skin, modo e idioma antes de desenhar a página, para não piscar */
+(function(){try{var p=JSON.parse(localStorage.getItem("od:prefs")||"{}"),h=document.documentElement;
+h.dataset.skin=p.skin||"aurora";var m=p.mode||"auto";if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";h.dataset.mode=m;
+if(p.lang)h.lang=p.lang;}catch(e){}})();
+</script>
+<link rel="stylesheet" href="css/od.css">
+<link rel="stylesheet" href="css/od-intro.css">
+</head>
+<body>
+<canvas id="wallpaper" aria-hidden="true"></canvas>
+
+<nav id="rail" aria-label="Apps">
+  <button class="rail-logo" data-act="home" title="OnlineDesktop" aria-label="OnlineDesktop"><span class="ic" id="rail-logo"></span></button>
+  <button class="rail-btn" data-act="home" id="rail-home" aria-label="Início"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19.5z"/></svg></span><span class="tip" data-i18n="home"></span></button>
+  <div id="rail-apps"></div>
+  <div class="rail-foot">
+    <button class="rail-btn" data-act="badges" id="rail-badges" aria-label="Conquistas"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1.5A3.5 3.5 0 0 0 8.5 11M16 6h3v1.5A3.5 3.5 0 0 1 15.5 11M12 13v4M8.5 20h7M10 17h4"/></svg></span><span class="tip" data-i18n="badgesBtn"></span></button>
+    <button class="rail-btn" data-act="collection" id="rail-coll" aria-label="Coleção"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg></span><span class="dot" id="coll-dot" hidden></span><span class="tip" data-i18n="collection"></span></button>
+    <button class="rail-me" data-act="profile" id="rail-me" aria-label="Perfil"></button>
+  </div>
+</nav>
+
+<header id="top">
+  <div id="tabs" role="tablist"></div>
+  <div class="top-acts">
+    <button class="tb" id="btn-imm" data-act="immersion" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg><span data-i18n="immersion"></span></button>
+    <button class="tb" data-act="search" id="btn-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span class="lbl" data-i18n="search"></span><kbd>Alt K</kbd></button>
+    <button class="tb ic" data-act="lock" id="btn-lock" aria-label="Bloquear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <button class="tb ic" data-act="backup" id="btn-backup" aria-label="Backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 12v8M9 17l3 3 3-3"/></svg><i class="bk-dot" id="bk-dot"></i></button>
+    <button class="tb ic" data-act="bell" id="btn-bell" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b class="count" id="bell-count" hidden></b></button>
+    <button class="tb" data-act="manual" id="btn-manual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M10 8.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9M12 13.6v.1"/></svg><span class="lbl" data-i18n="manual"></span></button>
+    <button class="tb" data-act="lang" id="btn-lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg><span id="lang-code">PT</span></button>
+    <button class="tb acc" data-act="appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6h2.1a3.8 3.8 0 0 0 3.8-3.8C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.6" r="1.2" fill="currentColor"/><circle cx="14.7" cy="7.8" r="1.2" fill="currentColor"/></svg><span class="lbl" data-i18n="appearance"></span></button>
+  </div>
+</header>
+
+<main id="stage">
+  <section id="home" class="view" aria-label="Início"></section>
+  <div id="frames"></div>
+</main>
+
+<div id="imm-zone" aria-hidden="true"></div>
+<div id="imm-bar" role="toolbar"><span class="imm-title" id="imm-title"></span><span class="imm-hint" data-i18n="immersionHint"></span><button data-act="immersion-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span data-i18n="exitImmersion"></span></button></div>
+
+<div id="pop-bell" class="pop" hidden></div>
+<div id="pop-lang" class="pop" hidden></div>
+<dialog id="dlg"><div id="sheet"></div></dialog>
+<dialog id="palette"><div class="pal"><div class="pal-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="pal-q" autocomplete="off" spellcheck="false"></div><div id="pal-list" role="listbox"></div></div></dialog>
+<div id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<input type="file" id="restore-file" accept=".json,application/json" hidden>
+<input type="file" id="photo-file" accept="image/*" hidden>
+
+<script src="js/od-store.js"></script>
+<script src="js/vendor/fflate.js"></script>
+<script src="js/od-data.js"></script>
+<script src="js/od-disk.js"></script>
+<!-- od-lock.js é a porta de entrada: abre/cria o .odisk e só então carrega o resto do sistema -->
+<script src="js/od-lock.js"></script>
+</body>
+</html>

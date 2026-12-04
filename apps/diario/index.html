@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<script src="../../shared/od-bridge.js" data-app="diario"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diário de Bordo</title>
+<link rel="stylesheet" href="../../shared/od-app.css">
+<style>
+.layout{display:grid;gap:18px;grid-template-columns:minmax(0,340px) 1fr}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.cal .h{font-size:11px;text-align:center;color:var(--mut)}
+.cal button{aspect-ratio:1;border:1px solid var(--line);background:var(--panel2);border-radius:10px;cursor:pointer;font-size:15px;position:relative;padding:0}
+.cal button.today{outline:2px solid var(--acc)}.cal button.sel{background:var(--acc);color:#fff}
+.cal button small{position:absolute;left:4px;top:2px;font-size:9px;color:var(--mut)}.cal button.sel small{color:#fff}
+.cal button.x{visibility:hidden}
+.mood{display:flex;gap:8px;margin:8px 0}
+.mood button{flex:1;font-size:28px;padding:8px 0;border:1px solid var(--line);background:var(--panel2);border-radius:14px;cursor:pointer;transition:.15s}
+.mood button.on{background:var(--acc-soft);border-color:var(--acc);transform:scale(1.08)}
+.ph{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:8px}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.streak{display:flex;gap:6px;align-items:center;font-weight:700}
+.bars{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:8px}
+.bars div{flex:1;border-radius:6px 6px 2px 2px;background:var(--acc);min-height:3px;opacity:.85;position:relative}
+.bars span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:15px}
+.cap{display:block}.cap::first-letter{text-transform:uppercase}
+</style></head><body><div class="app" id="app"></div>
+<script src="../../shared/od-app.js"></script>
+<script>
+const TXT={title:["Diário de Bordo","Captain's Log","Diario de Bordo"],how:["Como foi o dia?","How was your day?","¿Cómo fue el día?"],
+write:["Escreva o que quiser…","Write anything…","Escribe lo que quieras…"],photo:["Foto do dia","Photo of the day","Foto del día"],save:["Salvo","Saved","Guardado"],
+streak:["dias seguidos","day streak","días seguidos"],total:["dias escritos","days written","días escritos"],words:["palavras","words","palabras"],
+mix:["Seus humores","Your moods","Tus ánimos"],del:["Apagar o dia","Delete day","Borrar el día"],future:["Esse dia ainda não chegou.","This day hasn't come yet.","Ese día aún no llega."],
+wd:[["D","S","T","Q","Q","S","S"],["S","M","T","W","T","F","S"],["D","L","M","X","J","V","S"]]};
+const tr=k=>{const v=TXT[k];const i=A.lang()==="en"?1:A.lang()==="es"?2:0;return v[i]};
+const MOODS=["😣","😕","😐","🙂","🤩"];
+const S=A.store("diario:v1",{entries:{}});
+let sel=A.today(),cur=new Date();cur.setDate(1);
+const key=(y,m,d)=>y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+function streak(){let n=0;const d=new Date();if(!S.data.entries[A.today()])d.setDate(d.getDate()-1);
+  while(S.data.entries[key(d.getFullYear(),d.getMonth(),d.getDate())]&&(S.data.entries[key(d.getFullYear(),d.getMonth(),d.getDate())].text||S.data.entries[key(d.getFullYear(),d.getMonth(),d.getDate())].mood)){n++;d.setDate(d.getDate()-1)}return n}
+function render(){
+  const E=S.data.entries,days=Object.keys(E).filter(k=>E[k].text||E[k].mood),words=days.reduce((a,k)=>a+((E[k].text||"").trim().split(/\s+/).filter(Boolean).length),0);
+  const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
+  const mn=cur.toLocaleDateString(A.lang(),{month:"long",year:"numeric"});
+  const cnt=[0,0,0,0,0];days.forEach(k=>{if(E[k].mood)cnt[E[k].mood-1]++});const mx=Math.max(1,...cnt);
+  let cal=tr("wd")[0]&&TXT.wd[A.lang()==="en"?1:A.lang()==="es"?2:0].map(x=>`<div class="h">${x}</div>`).join("");
+  for(let i=0;i<first;i++)cal+=`<button class="x"></button>`;
+  for(let d=1;d<=dim;d++){const k=key(y,m,d),e=E[k];cal+=`<button data-d="${k}" class="${k===A.today()?"today ":""}${k===sel?"sel":""}"><small>${d}</small>${e&&e.mood?MOODS[e.mood-1]:e&&e.text?"•":""}</button>`}
+  const e=E[sel]||{},fut=sel>A.today();
+  const dl=new Date(sel+"T12:00").toLocaleDateString(A.lang(),{weekday:"long",day:"numeric",month:"long"});
+  A.$("#app").innerHTML=`<div class="top"><h1>📔 ${tr("title")}</h1><span class="sp"></span><span class="streak">🔥 ${streak()} ${tr("streak")}</span></div>
+  <div class="stats"><div class="stat"><b>${days.length}</b><span>${tr("total")}</span></div><div class="stat"><b>${words}</b><span>${tr("words")}</span></div></div>
+  <div class="layout"><div><div class="card"><div class="nav"><button class="btn sm" id="pv">‹</button><b class="cap">${mn}</b><button class="btn sm" id="nx">›</button></div><div class="cal">${cal}</div></div>
+  <div class="card" style="margin-top:14px"><b>${tr("mix")}</b><div class="bars">${cnt.map((c,i)=>`<div style="height:${Math.max(5,c/mx*100)}%"><span>${MOODS[i]}</span></div>`).join("")}</div></div></div>
+  <div class="card"><h2 class="cap">${dl}</h2>${fut?`<p class="mut">${tr("future")}</p>`:`<p class="mut" style="margin:10px 0 0">${tr("how")}</p><div class="mood">${MOODS.map((x,i)=>`<button data-m="${i+1}" class="${e.mood===i+1?"on":""}">${x}</button>`).join("")}</div>
+  <textarea id="tx" placeholder="${tr("write")}" style="min-height:200px">${A.esc(e.text||"")}</textarea>
+  ${e.photo?`<img class="ph" src="${e.photo}">`:""}<div class="row" style="margin-top:12px"><label class="btn sm fit" style="margin:0;text-transform:none;letter-spacing:0">📷 ${tr("photo")}<input type="file" id="ph" accept="image/*" hidden></label><span class="mut" id="sv"></span><button class="btn sm bad fit" id="dd">${tr("del")}</button></div>`}</div></div>`;
+}
+let st;const saved=()=>{const s=A.$("#sv");if(s){s.textContent="✓ "+tr("save");clearTimeout(st);st=setTimeout(()=>s.textContent="",1500)}};
+const ent=()=>S.data.entries[sel]||(S.data.entries[sel]={ts:Date.now()});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="pv"){cur.setMonth(cur.getMonth()-1);render()}if(t.id==="nx"){cur.setMonth(cur.getMonth()+1);render()}
+  if(t.dataset.d){sel=t.dataset.d;render()}
+  if(t.dataset.m){const x=ent();x.mood=x.mood===+t.dataset.m?0:+t.dataset.m;S.save();render()}
+  if(t.id==="dd"){delete S.data.entries[sel];S.save();render()}});
+let tm;document.addEventListener("input",e=>{if(e.target.id==="tx"){ent().text=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{S.save();saved()},500)}});
+document.addEventListener("change",async e=>{if(e.target.id==="ph"&&e.target.files[0]){ent().photo=await A.resize(e.target.files[0],720);S.save();render()}});
+if(window.OD)OD.on("lang",render);
+render();
+</script></body></html>

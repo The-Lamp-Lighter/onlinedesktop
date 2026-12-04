@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<script src="../../shared/od-bridge.js" data-app="tafeito"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Táfeito</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239a78ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235b3fd6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22122%22%20r%3D%2250%22%20fill%3D%22%23ff9c54%22/%3E%3Ccircle%20cx%3D%22380%22%20cy%3D%22122%22%20r%3D%2250%22%20fill%3D%22%23ff9c54%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22282%22%20r%3D%22162%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M182%20288l54%2054%20100-118%22%20fill%3D%22none%22%20stroke%3D%22%237c5cff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f3ff;--card:#fff;--ink:#2a2745;--mut:#7b779a;--pri:#7c5cff;--acc:#ff9c54;--line:#e4defa;--hd:linear-gradient(120deg,#7c5cff,#a259ff 55%,#ff9c54);--hdt:#fff;--r:16px;--font:system-ui,Segoe UI,sans-serif}
+[data-mode=dark]{color-scheme:dark}
+[data-skin=sunset][data-mode=dark]{--bg:#171528;--card:#221f3a;--ink:#f1eeff;--mut:#9b97bd;--pri:#8f72ff;--acc:#ff9c54;--line:#3a3560;--hd:linear-gradient(120deg,#3b2a8f,#6a46d6 55%,#d9733a)}
+[data-skin=moonlight][data-mode=light]{--bg:#eef3fb;--card:#fff;--ink:#1f2a44;--mut:#6b7a99;--pri:#4f7cff;--acc:#9fc5ff;--line:#d6e0f2;--hd:linear-gradient(120deg,#27386b,#4f7cff 60%,#cfe0ff)}
+[data-skin=moonlight][data-mode=dark]{--bg:#0e1526;--card:#17213a;--ink:#e6edff;--mut:#8c9bc0;--pri:#6f97ff;--acc:#9fc5ff;--line:#27365c;--hd:linear-gradient(120deg,#0e1a3d,#2b4aa8 60%,#6f97ff)}
+[data-skin=graphite][data-mode=light]{--bg:#f2f2f4;--card:#fff;--ink:#1d1d24;--mut:#75758a;--pri:#5b4bd6;--acc:#ff9c54;--line:#dcdce3;--hd:linear-gradient(120deg,#2b2b36,#5b4bd6)}
+[data-skin=graphite][data-mode=dark]{--bg:#0f0f14;--card:#1a1a22;--ink:#ececf4;--mut:#8d8da3;--pri:#8b7bff;--acc:#ff9c54;--line:#2b2b38;--hd:linear-gradient(120deg,#1a1a22,#2b2547)}
+[data-skin=elegant]{--r:6px;--font:Georgia,'Times New Roman',serif}
+[data-skin=elegant][data-mode=light]{--bg:#f7f3ec;--card:#fffdf8;--ink:#2b2520;--mut:#8a7d6d;--pri:#8c6b3f;--acc:#b08d57;--line:#e3d9c8;--hd:linear-gradient(120deg,#2b2520,#5a4630)}
+[data-skin=elegant][data-mode=dark]{--bg:#1c1813;--card:#26211a;--ink:#f0e8da;--mut:#a39682;--pri:#b58d4c;--acc:#e0bf86;--line:#3a3226;--hd:linear-gradient(120deg,#0f0c08,#4a3a24)}
+[data-skin=pixel]{--r:0px;--font:'Courier New',monospace}
+[data-skin=pixel][data-mode=light]{--bg:#f4efff;--card:#fff;--ink:#1b1b2f;--mut:#6a6a9a;--pri:#e63358;--acc:#f2b705;--line:#9a9ad0;--hd:#ffd166;--hdt:#1b1b2f}
+[data-skin=pixel][data-mode=dark]{--bg:#1b1b2f;--card:#272744;--ink:#f4f4ff;--mut:#9a9ad0;--pri:#ff4d6d;--acc:#ffd166;--line:#4a4a7a;--hd:#3a3a6a}
+[data-skin=cartoon]{--r:18px;--font:'Comic Sans MS','Chalkboard SE',cursive}
+[data-skin=cartoon][data-mode=light]{--bg:#fff8e1;--card:#fff;--ink:#222;--mut:#666;--pri:#ff5d73;--acc:#ffc933;--line:#222;--ol:#222;--hd:linear-gradient(120deg,#ffc933,#ff9aa8);--hdt:#222}
+[data-skin=cartoon][data-mode=dark]{--bg:#2b2447;--card:#3b3262;--ink:#fff4e0;--mut:#c2b8e0;--pri:#ff6b81;--acc:#ffd23f;--line:#000;--ol:#000;--hd:linear-gradient(120deg,#5b3fb5,#d6456a)}
+[data-skin=space][data-mode=light]{--bg:#eef0ff;--card:#fff;--ink:#1b1f4a;--mut:#6a70a8;--pri:#5a54e0;--acc:#b05cf0;--line:#d3d6f5;--star:#5a54e033;--hd:linear-gradient(120deg,#3a2fa0,#7b5cf0 60%,#c9b8ff)}
+[data-skin=space][data-mode=dark]{--bg:#0b1020;--card:#141a33;--ink:#e8ecff;--mut:#8a93c4;--pri:#6c8cff;--acc:#c77dff;--line:#26305c;--star:#fff7;--hd:linear-gradient(120deg,#0b1020,#2a1a5e 50%,#6c3bd1)}
+[data-skin=pixel] *{border-radius:0!important}
+[data-skin=cartoon] .card,[data-skin=cartoon] .day,[data-skin=cartoon] button{border:2.5px solid var(--ol)!important;box-shadow:3px 3px 0 var(--ol)}
+[data-skin=space] body{background-image:radial-gradient(var(--star) 1px,transparent 1px),radial-gradient(var(--star) 1px,transparent 1px);background-size:97px 97px,53px 53px;background-position:0 0,23px 31px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:8px 12px;background:var(--pri);color:#fff;font-weight:600}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}button.r{background:#e5484d}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;width:100%}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}header small{color:var(--mut);flex:1}
+main{display:grid;grid-template-columns:1fr 360px;gap:16px;padding:0 20px 20px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 10px #0001}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.nav b{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{text-align:center;color:var(--mut);font-size:12px}
+.day{min-height:74px;border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;font-size:13px;position:relative}
+.day:hover{border-color:var(--pri)}.day.o{opacity:.4}.day.t{background:#7c5cff22}.day.s{outline:2px solid var(--pri)}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.dot{width:9px;height:9px;border-radius:50%}.dot.d{opacity:.3}
+.bell{position:absolute;right:4px;top:3px;font-size:12px}
+.sw{display:flex;gap:6px;margin:8px 0}.sw i{width:22px;height:22px;border-radius:50%;cursor:pointer;border:3px solid transparent}.sw i.on{border-color:var(--ink)}
+.it{display:flex;align-items:center;gap:8px;padding:9px;border-radius:10px;margin:6px 0;cursor:pointer;border-left:6px solid var(--c);background:var(--bg)}
+.it.d span{text-decoration:line-through;opacity:.5}.it span{flex:1}
+.al{display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px dashed var(--line);border-radius:10px;margin:6px 0;font-size:14px}
+.mut{color:var(--mut);font-size:13px}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.md{background:var(--card);border-radius:16px;padding:18px;width:min(460px,100%);max-height:92vh;overflow:auto}
+.md label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:70;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.toast{background:var(--card);border-left:6px solid var(--acc);padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px #0005;max-width:320px}
+.pop{width:320px;background-size:cover;background-position:center;color:#fff;text-shadow:0 1px 4px #000}
+.pop b{font-size:18px}.big{position:fixed;inset:0;z-index:100;background:#111 center/cover;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;text-shadow:0 2px 12px #000;padding:20px}
+.big h1{font-size:min(14vw,120px);margin:0}.big h2{font-size:min(7vw,48px);margin:0}.big input{max-width:300px;text-align:center;text-shadow:none}
+#board[hidden]{display:none}#board{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column}
+#bar{display:flex;gap:8px;padding:10px;align-items:center;flex-wrap:wrap;background:var(--card)}
+#cv{flex:1;position:relative;overflow:auto;background-image:radial-gradient(var(--line) 1.5px,transparent 1.5px);background-size:24px 24px}
+.bi{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #0002;min-width:150px;min-height:90px;resize:both;overflow:auto;display:flex;flex-direction:column}
+.bh{cursor:grab;padding:4px 8px;background:var(--pri);color:#fff;display:flex;justify-content:space-between;font-size:12px;touch-action:none}
+.bb{padding:8px;flex:1}.bb[contenteditable]{outline:none;min-height:50px}.bi img{width:100%;display:block}.bi textarea{height:70px}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap;background:var(--hd);color:var(--hdt);margin-bottom:16px;box-shadow:0 4px 16px color-mix(in srgb,var(--pri) 35%,transparent);position:sticky;top:0;z-index:20}
+.brand{display:flex;flex-direction:column;min-width:0}.brand h1{margin:0;font-size:24px;cursor:pointer}.brand small{color:inherit;opacity:.85;flex:none}
+#tabs{display:flex;gap:4px;background:#0003;padding:4px;border-radius:99px;margin:0 auto}
+.tab{background:transparent;color:inherit;border-radius:99px;padding:7px 16px;opacity:.85}.tab.on{background:var(--card);color:var(--pri);opacity:1;box-shadow:0 2px 8px #0003}
+.acts{display:flex;gap:6px;align-items:center}header .acts button{background:var(--card);color:var(--pri)}header .acts .ic{width:36px;padding:8px 0;border-radius:50%}
+@media(max-width:700px){.brand small{display:none}#tabs{order:3;width:100%;justify-content:center}}
+.nav b{font-size:22px;color:var(--pri)}.day{min-height:92px;transition:.15s}.day:hover{transform:translateY(-2px);box-shadow:0 4px 12px color-mix(in srgb,var(--pri) 25%,transparent)}
+.day.w{background:color-mix(in srgb,var(--pri) 6%,transparent)}.day.t{background:color-mix(in srgb,var(--pri) 14%,transparent)}.day .n{font-weight:700;padding:1px 6px;display:inline-block}.day.t .n{background:var(--pri);color:#fff;border-radius:99px}
+.chip{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--c);padding:1px 4px;margin-top:3px;background:var(--bg);border-radius:4px}.chip.d{text-decoration:line-through;opacity:.5}
+.pb{height:8px;background:color-mix(in srgb,var(--ink) 12%,transparent);border-radius:9px;overflow:hidden;margin:4px 0}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--acc));transition:width .3s}
+body.pm>*:not(#toasts){display:none!important}body.pm #toasts{position:fixed;right:8px;bottom:8px}
+.man h4{margin:12px 0 4px}.man p{margin:0;font-size:14px}
+body{font-family:var(--font)}.card,.md,.toast{border-radius:var(--r)}main[hidden],.view[hidden]{display:none}
+.tm{max-width:620px;margin:0 auto;text-align:center}.ring{position:relative;width:min(80vw,340px);margin:6px auto 14px}.ring svg{width:100%;transform:rotate(-90deg)}
+.ring .tx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}.ring b{font-size:clamp(36px,10vw,60px)}
+.ring.hot{animation:pl 1s infinite}@keyframes pl{50%{transform:scale(1.035)}}
+.tin{display:flex;gap:6px;justify-content:center;align-items:center;font-size:24px}.tin input{width:78px;text-align:center;font-size:22px}
+.pre{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}.tm .row{justify-content:center}
+.lay{display:grid;grid-template-columns:260px 1fr;gap:16px;padding:0 20px 20px}@media(max-width:700px){.lay{grid-template-columns:1fr}}
+.nav>span{display:flex;gap:6px}@media(max-width:700px){.nav b{font-size:17px}}
+</style></head><body>
+<header><div class=brand><h1 id=ttl onclick="rename()" title="Clique para renomear"></h1><small id=quip></small></div>
+<nav id=tabs><button class="tab on" data-t=cal onclick="go('cal')">🗓️ Agenda</button><button class=tab data-t=timer onclick="go('timer')">⏳ Timer</button><button class=tab data-t=tools onclick="go('tools')">🧰 Listas</button></nav>
+<div class=acts><button onclick="editAlarm()">⏰ Novo alarme</button><button class=ic id=mbtn onclick="togMode()" title="Claro/Escuro">🌙</button><button class=ic onclick="skins()" title="Skins">🎨</button><button class=ic onclick="dados()" title="Dados: backup e .ics">💾</button><button class=ic onclick="manual()" title="Manual (F1)">?</button></div>
+<input id=imp type=file accept=".json" hidden onchange="imp(this)"><input id=impi type=file accept=".ics,text/calendar" hidden onchange="impIcs(this)"></header>
+<main id=v-cal><div class="card"><div class="nav"><button class="g" onclick="mes(-1)">◀</button><b id="mt"></b><span><button class="g" onclick="hoje()">Hoje</button> <button class="g" onclick="mes(1)">▶</button></span></div><div class="grid" id="g"></div></div>
+<div><div class="card" id="side"></div></div></main>
+<section id=v-timer class=view hidden style="padding:0 20px 20px"><div class="card tm"><div class=ring id=ring><svg viewBox="0 0 200 200"><defs><linearGradient id=tg x1=0 y1=0 x2=1 y2=1><stop offset=0 style="stop-color:var(--pri)"/><stop offset=1 style="stop-color:var(--acc)"/></linearGradient></defs><circle cx=100 cy=100 r=88 fill=none stroke="var(--line)" stroke-width=10 /><circle id=rg cx=100 cy=100 r=88 fill=none stroke="url(#tg)" stroke-width=10 stroke-linecap=round stroke-dasharray=553 stroke-dashoffset=0 /></svg><div class=tx><b id=tt>05:00</b><small id=tl class=mut></small></div></div>
+<div class=tin><input id=th type=number min=0 max=99 onchange="tmIn()" title="horas">:<input id=tmi type=number min=0 max=59 onchange="tmIn()" title="minutos">:<input id=ts type=number min=0 max=59 onchange="tmIn()" title="segundos"></div>
+<div class=pre><button class=g onclick="tmPre(60)">1 min</button><button class=g onclick="tmPre(300)">5 min</button><button class=g onclick="tmPre(600)">10 min</button><button class=g onclick="tmPre(1500)">🍅 25 min</button><button class=g onclick="tmPre(2700)">45 min</button><button class=g onclick="tmPre(3600)">1 h</button></div>
+<div class=row><button id=tgo onclick="tmGo()" style="font-size:18px;padding:12px 26px">▶ Iniciar</button><button class=g onclick="tmReset()">↺ Zerar</button></div>
+<div class=row><input id=tlab placeholder="Nome (ex.: Macarrão)" onchange="tmCfg()" style="flex:2"><select id=tmo onchange="tmCfg()" style="flex:1"><option value=discreto>🔔 Discreto</option><option value=normal>📣 Normal</option><option value=intrusivo>🚨 Intrusivo</option></select><select id=tso onchange="tmCfg()" style="flex:1"></select></div></div></section>
+<section id=v-tools class=view hidden></section>
+<div id="toasts"></div><div id="modal"></div><div id="big"></div><div id="board" hidden></div>
+<script>
+const $=s=>document.querySelector(s),p=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,9);
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1),iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+let S;try{S=JSON.parse(localStorage.getItem('desb'))}catch(e){}S=S||{items:[],alarms:[]};if(!S.name||S.name=='Caos Contido')S.name='Táfeito';
+function nm(){document.title=S.name+' — seu calendário anti-caos';$('#ttl').innerHTML='<svg width="30" height="30" style="vertical-align:-6px;margin-right:6px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a78ff"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#gh)"/><circle cx="132" cy="122" r="50" fill="#ff9c54"/><circle cx="380" cy="122" r="50" fill="#ff9c54"/><circle cx="256" cy="282" r="162" fill="#fff"/><path d="M182 288l54 54 100-118" fill="none" stroke="#7c5cff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>'+E(S.name)}
+function rename(){const n=prompt('Novo nome do app:',S.name);if(n&&n.trim()){S.name=n.trim().slice(0,30);save();nm()}}
+const save=()=>{try{localStorage.setItem('desb',JSON.stringify(S))}catch(e){toast('Memória cheia! Use imagens/sons menores 😅')}};
+let view=new Date(),sel=iso(new Date()),col='',COLS=['','#e5484d','#ff9c54','#f5d90a','#30a46c','#3e63dd','#a259ff'];
+const QUIPS=['Seu cérebro não é HD externo. Anote aqui.','Procrastinar amanhã é uma ótima ideia. Hoje não.','Nenhum alarme foi ignorado nesta página (ainda).','Organização: o hobby de quem já se perdeu.'];
+$('#quip').textContent=QUIPS[Math.floor(Math.random()*QUIPS.length)];
+function hoje(){view=new Date();sel=iso(view);draw()}function mes(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);draw()}
+function alarmOn(a,d){const x=new Date(d+'T00:00'),s=new Date(a.date+'T00:00'),w=x.getDay();
+ if(a.repeat=='once')return a.date==d;if(x<s)return false;
+ return a.repeat=='daily'||(a.repeat=='weekly'&&w==s.getDay())||(a.repeat=='weekdays'&&w>0&&w<6)}
+function draw(){const y=view.getFullYear(),m=view.getMonth();$('#mt').textContent=cap(view.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
+ let h=['D','S','T','Q','Q','S','S'].map(x=>`<div class=wd>${x}</div>`).join('');const f=new Date(y,m,1).getDay(),td=iso(new Date());
+ for(let i=-f;i<42-f;i++){const d=new Date(y,m,1+i),k=iso(d),its=S.items.filter(t=>t.date==k),al=S.alarms.some(a=>alarmOn(a,k));
+  h+=`<div class="day ${d.getMonth()!=m?'o':''} ${k==td?'t':''} ${k==sel?'s':''} ${d.getDay()%6==0?'w':''}" onclick="sel='${k}';draw()"><span class=n>${d.getDate()}</span>${al?'<span class=bell>⏰</span>':''}${its.slice(0,2).map(t=>`<div class="chip ${t.done?'d':''}" style="--c:${t.color||'#9b97bd'}">${E(t.text)}</div>`).join('')}${its.length>2?`<div class=mut style="font-size:11px">+${its.length-2} mais</div>`:''}</div>`}
+ $('#g').innerHTML=h;side()}
+function side(){const its=S.items.filter(t=>t.date==sel),als=S.alarms.filter(a=>alarmOn(a,sel)).sort((a,b)=>a.time<b.time?-1:1);
+ const dn=cap(new Date(sel+'T00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+ $('#side').innerHTML=`<h3 style="margin-top:0">${dn}</h3>
+ ${its.length?`<div class=pb><i style="width:${its.filter(t=>t.done).length/its.length*100}%"></i></div><p class=mut style="margin:0 0 8px">${its.filter(t=>t.done).length}/${its.length} feitas${its.every(t=>t.done)?' — lenda! 🏆':''}</p>`:''}
+ <input id="nt" placeholder="O que você vai fingir que esqueceu?" onkeydown="if(event.key=='Enter')add()">
+ <div class=sw>${COLS.map(c=>`<i class="${c==col?'on':''}" style="background:${c||'repeating-linear-gradient(45deg,#ccc,#ccc 4px,#eee 4px,#eee 8px)'}" onclick="col='${c}';const v=$('#nt').value;side();$('#nt').value=v;$('#nt').focus()" title="${c?'cor':'sem cor'}"></i>`).join('')}</div>
+ <button onclick="add()">+ Adicionar pendência</button>
+ ${its.length?its.map(t=>`<div class="it ${t.done?'d':''}" style="--c:${t.color||'#9b97bd'}" onclick="itemMenu('${t.id}')"><input type=checkbox style="width:auto" ${t.done?'checked':''} onclick="event.stopPropagation();tog('${t.id}')"><span>${E(t.text)}</span>${t.board?.length?'📋':''}</div>`).join(''):'<p class=mut>Dia vazio. Suspeito… ou você é muito zen, ou muito esquecido. 🤨</p>'}
+ <h4>⏰ Alarmes do dia</h4>${als.length?als.map(a=>`<div class=al><span><b>${a.time}</b> ${E(a.msg)} <small class=mut>· ${{discreto:'🔔',normal:'📣',intrusivo:'🚨'}[a.mode]}</small></span><span><button class=g onclick="editAlarm('${a.id}')">✏️</button> <button class="g" onclick="delAlarm('${a.id}')">🗑️</button></span></div>`).join(''):'<p class=mut>Nenhum alarme. Coragem, crie um!</p>'}`}
+function add(){const v=$('#nt').value.trim();if(!v)return;S.items.push({id:uid(),date:sel,text:v,color:col,done:false,board:[]});save();draw();toast('Anotado! Agora é só cumprir 😎')}
+function tog(id){const t=S.items.find(x=>x.id==id);t.done=!t.done;save();draw();if(t.done)toast(['Boa! Um a menos pra te assombrar 👻','Feito! Seu eu do futuro agradece 🙏','Look at you, produtivo! 🎉'][Math.floor(Math.random()*3)])}
+function modal(h){$('#modal').innerHTML=`<div class=ov onclick="if(event.target==this)closeM()"><div class=md>${h}</div></div>`}function closeM(){$('#modal').innerHTML=''}
+function itemMenu(id){const t=S.items.find(x=>x.id==id);modal(`<h3 style="margin-top:0">${E(t.text)}</h3><div class=row>
+ <button onclick="tog('${id}');closeM()">${t.done?'↩️ Desmarcar feito':'✅ Marcar como feito'}</button><button onclick="openBoard('${id}')">📋 Prancheta ${t.board?.length?'('+t.board.length+')':''}</button>
+ <button class=g onclick="editItem('${id}')">✏️ Editar</button><button class=r onclick="S.items=S.items.filter(x=>x.id!='${id}');save();draw();closeM()">🗑️ Apagar</button></div>`)}
+function editItem(id){const t=S.items.find(x=>x.id==id);modal(`<h3 style="margin-top:0">Editar</h3><input id=et value="${E(t.text)}"><label>Dia</label><input id=ed type=date value="${t.date}">
+ <label>Cor</label><input id=ec type=color value="${t.color||'#7c5cff'}"><label><input id=en type=checkbox style="width:auto" ${t.color?'':'checked'}> sem cor</label>
+ <div class=row><button onclick="t=S.items.find(x=>x.id=='${id}');t.text=$('#et').value;t.date=$('#ed').value||t.date;t.color=$('#en').checked?'':$('#ec').value;save();closeM();draw()">Salvar</button><button class=g onclick="closeM()">Cancelar</button></div>`)}
+/* ===== alarmes ===== */
+const SONS={beep:'Bip clássico',sino:'Sininho',sirene:'Sirene (acorda até defunto)',arcade:'Arcade'};
+function getFile(inp,cb){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)}
+let tmp={};
+function editAlarm(id){const a=S.alarms.find(x=>x.id==id)||{date:sel,time:'09:00',repeat:'once',msg:'',mode:'normal',sound:'sirene'};tmp={sd:a.soundData,bg:a.bg};
+ modal(`<h3 style="margin-top:0">${id?'Editar':'Novo'} alarme</h3><label>Mensagem</label><input id=am value="${E(a.msg)}" placeholder="Ex.: Tomar água, criatura!">
+ <div class=row><div style="flex:1"><label>Dia</label><input id=ad type=date value="${a.date}"></div><div style="flex:1"><label>Hora</label><input id=at type=time value="${a.time}"></div></div>
+ <label>Repetir</label><select id=ar>${[['once','Só uma vez'],['daily','Todo dia'],['weekdays','Dias úteis'],['weekly','Toda semana (mesmo dia)']].map(x=>`<option value=${x[0]} ${a.repeat==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
+ <label>Modo</label><select id=amo>${[['discreto','🔔 Discreto — só uma notificação'],['normal','📣 Normal — pop-up no canto + som'],['intrusivo','🚨 Intrusivo — tela cheia, sem desculpa']].map(x=>`<option value=${x[0]} ${a.mode==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
+ <label>Som</label><select id=as>${Object.entries(SONS).map(x=>`<option value=${x[0]} ${a.sound==x[0]?'selected':''}>${x[1]}</option>`).join('')}<option value=custom ${a.sound=='custom'?'selected':''}>Meu próprio arquivo…</option></select>
+ <input type=file accept="audio/*" onchange="getFile(this,d=>{tmp.sd=d;$('#as').value='custom'})">
+ <label>🖼️ Papel de parede do alarme (fundo do pop-up e da tela cheia)</label><input type=file accept="image/*" onchange="getFile(this,d=>{tmp.bg=d;showBg()})"><div id=bgp></div>
+ <div class=row><button onclick="saveAlarm('${id||''}')">Salvar</button><button class=g onclick="fire(readA(),true)">▶ Testar</button><button class=g onclick="closeM()">Cancelar</button></div>
+ <p class=mut>Dica: deixe esta aba aberta (pode minimizar). Ela precisa estar rodando pra te cobrar!</p>`);
+ showBg();if('Notification'in window&&Notification.permission=='default')Notification.requestPermission()}
+function showBg(){$('#bgp').innerHTML=tmp.bg?`<img src="${tmp.bg}" style="width:100%;max-height:120px;object-fit:cover;border-radius:10px;margin:6px 0"><button class=g onclick="tmp.bg='';showBg()">Remover imagem</button>`:''}
+function readA(){return{msg:$('#am').value||'Ei! Chegou a hora!',date:$('#ad').value,time:$('#at').value,repeat:$('#ar').value,mode:$('#amo').value,sound:$('#as').value,soundData:tmp.sd,bg:tmp.bg}}
+function saveAlarm(id){const a=readA();if(!a.date||!a.time)return toast('Faltou dia ou hora 🙃');if('Notification'in window&&Notification.permission=='default')Notification.requestPermission();
+ if(id)Object.assign(S.alarms.find(x=>x.id==id),a,{last:''});else S.alarms.push({id:uid(),...a});save();closeM();sel=a.date;draw();toast('Alarme armado! ⏰')}
+function delAlarm(id){S.alarms=S.alarms.filter(a=>a.id!=id);save();draw()}
+let AC,stopSnd=()=>{};
+function playSound(a){stopSnd();if(a.sound=='custom'&&a.soundData){const au=new Audio(a.soundData);au.loop=true;au.play().catch(()=>{});stopSnd=()=>au.pause();return}
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+ const pat={beep:[[880,.15]],sino:[[1320,.5],[990,.5]],sirene:[[700,.3],[1000,.3]],arcade:[[523,.1],[659,.1],[784,.1],[1047,.2]]}[a.sound]||[[880,.2]];
+ let on=true,i=0,t;const step=()=>{if(!on)return;const[f,d]=pat[i++%pat.length],o=AC.createOscillator(),g=AC.createGain();o.type=a.sound=='sirene'?'sawtooth':'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);t=setTimeout(step,d*1000+(i%pat.length?0:350))};step();stopSnd=()=>{on=false;clearTimeout(t)}}
+function fire(a,test){const now=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ if(a.mode=='discreto'){if('Notification'in window&&Notification.permission=='granted')new Notification('⏰ '+now,{body:a.msg});toast('⏰ '+E(a.msg));return}
+ playSound(a);const bg=a.bg?`background-image:linear-gradient(#0006,#0006),url(${a.bg})`:'background:linear-gradient(135deg,#7c5cff,#ff9c54)';
+ if(a.mode=='normal'){const d=document.createElement('div');d.className='toast pop';d.style.cssText=bg+';background-size:cover';
+  d.innerHTML=`<b>⏰ ${now}</b><p>${E(a.msg)}</p><button onclick="stopSnd();this.closest('.toast').remove()">Ok, já vi</button> <button class=g style="color:#fff" onclick="snooze(${JSON.stringify(a.msg).replace(/"/g,'&quot;')},'${a.mode}','${a.sound}');stopSnd();this.closest('.toast').remove()">+5 min</button>`;$('#toasts').append(d);setTimeout(stopSnd,30000);return}
+ const b=$('#big');b.innerHTML=`<div class=big style="${bg}"><h1>${now}</h1><h2>${E(a.msg)}</h2><p>Pra dispensar, digite <b>ACORDEI</b> (sem copiar e colar, malandro):</p><input id=kw autocomplete=off onpaste="return false"><button onclick="snooze(${JSON.stringify(a.msg).replace(/"/g,'&quot;')},'intrusivo','${a.sound}');dismiss()">Soneca 5 min</button></div>`;
+ if(!window.tafeito)try{b.firstChild.requestFullscreen().catch(()=>{})}catch(e){}$('#kw').focus();$('#kw').oninput=e=>{if(e.target.value.trim().toUpperCase()=='ACORDEI')dismiss()};
+ b.onkeydown=e=>{if(e.key=='Escape')e.preventDefault()};b.onclick=()=>$('#kw').focus()}
+function dismiss(){stopSnd();$('#big').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function snooze(msg,mode,sound){const d=new Date(Date.now()+3e5);const src=S.alarms.find(a=>a.msg==msg)||{};S.alarms.push({id:uid(),msg,mode,sound,soundData:src.soundData,bg:src.bg,repeat:'once',date:iso(d),time:p(d.getHours())+':'+p(d.getMinutes()),tmp:1});save();draw()}
+setInterval(()=>{const n=new Date(),d=iso(n),t=p(n.getHours())+':'+p(n.getMinutes()),k=d+' '+t;
+ S.alarms.slice().forEach(a=>{if(a.time==t&&a.last!=k&&alarmOn(a,d)){a.last=k;if(a.tmp)S.alarms=S.alarms.filter(x=>x!=a);save();fire(a);draw()}})},1000);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#big').firstChild)toast('Saiu da tela cheia? O alarme continua aí 😈')});
+window.addEventListener('beforeunload',e=>{if($('#big').firstChild){e.preventDefault();e.returnValue=''}});
+function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('#toasts').append(d);setTimeout(()=>d.remove(),3500)}
+/* ===== prancheta ===== */
+let bid;function openBoard(id){closeM();bid=id;const t=S.items.find(x=>x.id==id);t.board=t.board||[];const B=$('#board');B.hidden=false;
+ B.innerHTML=`<div id=bar><button class=g onclick="closeBoard()">← Voltar</button><b style="flex:1">📋 ${E(t.text)}</b><button onclick="addB('note')">📝 Nota</button><button onclick="addB('note',null,'#fff3a3')">🟨 Post-it</button><button onclick="addB('todo')">✅ Checklist</button><button onclick="addB('title')">🏷️ Título</button><button onclick="addB('count')">🔢 Contador</button><button onclick="addB('chart')">📊 Gráfico</button><button onclick="addB('link')">🔗 Link</button><button onclick="$('#bimg').click()">🖼️ Imagem</button><input id=bimg type=file accept="image/*" hidden onchange="getFile(this,d=>addB('img',d))"></div><div id=cv></div>`;
+ t.board.forEach(drawB);$('#cv').addEventListener('pointerup',saveSizes);$('#cv').ondblclick=e=>{if(e.target.id=='cv'){const r=e.target.getBoundingClientRect();addB('note',null,'#fff3a3',e.clientX-r.left+e.target.scrollLeft-20,e.clientY-r.top+e.target.scrollTop-10)}}}
+function closeBoard(){saveSizes();$('#board').hidden=true;draw()}
+function B(){return S.items.find(x=>x.id==bid).board}
+const PAL=['','#fff3a3','#ffd1dc','#c8f7c5','#c5e4ff','#e2d4ff'];
+function colB(id){const o=B().find(x=>x.id==id);o.c=PAL[(PAL.indexOf(o.c||'')+1)%PAL.length];save();paintB(o)}
+function paintB(o){const e=$('#b'+o.id);e.style.background=o.c||'';e.style.color=o.c?'#2a2745':''}
+function addB(type,d,c,x,y){const o={id:uid(),type,c:c||'',x:x??40+Math.random()*200,y:y??30+Math.random()*150,d:d!==undefined&&d!==null?d:type=='todo'?[]:type=='count'?0:type=='title'?'Título':(type=='chart'?'Segunda: 3\nTerça: 5\nQuarta: 2':type=='link'?'https://':'Escreva aqui...')};B().push(o);save();drawB(o)}
+function drawB(o){const el=document.createElement('div');el.className='bi';el.id='b'+o.id;el.style.cssText=`left:${o.x}px;top:${o.y}px;`+(o.w?`width:${o.w}px;height:${o.h}px`:'width:240px');
+ el.innerHTML=`<div class=bh><span>${{note:'📝',chart:'📊',link:'🔗',img:'🖼️',todo:'✅',title:'🏷️',count:'🔢'}[o.type]}</span><span><span data-x style="cursor:pointer;padding:0 6px" title="Trocar cor" onclick="colB('${o.id}')">🎨</span><span data-x style="cursor:pointer;padding:0 4px" title="Fechar" onclick="delB('${o.id}')">✕</span></span></div><div class=bb></div>`;const b=el.querySelector('.bb');
+ if(o.type=='note'){b.contentEditable=true;b.innerText=o.d;b.oninput=()=>{o.d=b.innerText;save()}}
+ else if(o.type=='title'){b.contentEditable=true;b.style.cssText='font-size:24px;font-weight:700';b.innerText=o.d;b.oninput=()=>{o.d=b.innerText;save()}}
+ else if(o.type=='todo'){const r=()=>{b.innerHTML=o.d.map((x,i)=>`<div style="display:flex;gap:6px;margin:3px 0"><input type=checkbox style="width:auto" ${x.k?'checked':''} data-i=${i}><span style="flex:1;${x.k?'text-decoration:line-through;opacity:.5':''}">${E(x.t)}</span><span data-del=${i} style="cursor:pointer">✕</span></div>`).join('')+'<input placeholder="+ item (Enter)">';
+  b.querySelectorAll('[type=checkbox]').forEach(c=>c.onchange=()=>{o.d[c.dataset.i].k=c.checked;save();r()});b.querySelectorAll('[data-del]').forEach(c=>c.onclick=()=>{o.d.splice(c.dataset.del,1);save();r()});
+  const n=b.querySelector('input:not([type])');n.onkeydown=e=>{if(e.key=='Enter'&&n.value.trim()){o.d.push({t:n.value.trim(),k:0});save();r();b.querySelector('input:not([type])').focus()}}};r()}
+ else if(o.type=='count'){const r=()=>{b.innerHTML=`<div style="text-align:center"><div style="font-size:42px;font-weight:700">${o.d}</div><button data-d=-1>−</button> <button data-d=1>+</button> <button class=g data-d=0 style="color:inherit">zerar</button></div>`;b.querySelectorAll('button').forEach(x=>x.onclick=()=>{o.d=x.dataset.d==0?0:o.d+ +x.dataset.d;save();r()})};r()}
+ else if(o.type=='img')b.innerHTML=`<img src="${o.d}">`;
+ else if(o.type=='link'){const r=()=>{b.innerHTML=`<input value="${E(o.d)}" onchange="this.parentNode.o.d=this.value;save();this.parentNode.rr()"><p><a href="${E(o.d)}" target=_blank rel=noopener>${E(o.d)}</a></p>`};b.o=o;b.rr=r;r()}
+ else{const r=()=>{const rows=o.d.split('\n').map(l=>l.split(':')).filter(x=>x[1]&&!isNaN(parseFloat(x[1]))),mx=Math.max(1,...rows.map(x=>parseFloat(x[1]))),w=Math.max(200,rows.length*50);
+  b.querySelector('svg').outerHTML=`<svg viewBox="0 0 ${w} 110" width=100%>${rows.map((x,i)=>{const h=parseFloat(x[1])/mx*70;return`<rect x="${i*50+8}" y="${80-h}" width=34 height="${h}" rx=4 fill="#7c5cff"/><text x="${i*50+25}" y="${74-h}" font-size=10 text-anchor=middle fill="currentColor">${E(x[1].trim())}</text><text x="${i*50+25}" y=95 font-size=9 text-anchor=middle fill="currentColor">${E(x[0].trim().slice(0,7))}</text>`}).join('')}</svg>`};
+  b.innerHTML=`<svg></svg><textarea>${E(o.d)}</textarea><div class=mut>Formato: Nome: valor (um por linha)</div>`;b.querySelector('textarea').oninput=e=>{o.d=e.target.value;save();r()};r()}
+ const h=el.firstChild;h.onpointerdown=e=>{if(e.target.closest('[data-x]'))return;h.setPointerCapture(e.pointerId);const sx=e.clientX-o.x,sy=e.clientY-o.y;h.onpointermove=m=>{o.x=Math.max(0,m.clientX-sx);o.y=Math.max(0,m.clientY-sy);el.style.left=o.x+'px';el.style.top=o.y+'px'};h.onpointerup=()=>{h.onpointermove=null;save()}};
+ $('#cv').append(el);paintB(o)}
+function delB(id){const t=S.items.find(x=>x.id==bid);t.board=t.board.filter(o=>o.id!=id);$('#b'+id).remove();save()}
+function saveSizes(){B().forEach(o=>{const e=$('#b'+o.id);if(e&&(e.offsetWidth!=o.w||e.offsetHeight!=o.h)){o.w=e.offsetWidth;o.h=e.offsetHeight}});save()}
+/* ===== backup ===== */
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='tafeito-backup.json';a.click()}
+function imp(i){const f=i.files[0];if(!f)return;f.text().then(t=>{try{S=JSON.parse(t);boot();save();draw();nm();toast('Backup restaurado! 🎉')}catch(e){toast('Arquivo estranho 🤔')}})}
+/* ===== manual, primeira vez e app de desktop ===== */
+const T=window.tafeito;let lastS='none';
+function syncShell(){const s=$('#big').firstChild?'intrusive':$('#toasts .pop')?'normal':'none';if(s!=lastS){lastS=s;T&&T.state(s)}}
+const mo=new MutationObserver(syncShell);mo.observe($('#toasts'),{childList:true});mo.observe($('#big'),{childList:true});
+T&&T.onPop(v=>document.body.classList.toggle('pm',v));
+function manual(){const auto=T?'<label style="margin-top:14px"><input type=checkbox id=au style="width:auto" onchange="T.setAuto(this.checked)"> Abrir o Táfeito junto com o Windows (recomendado)</label>':'';
+ modal('<h3 style="margin-top:0">📖 Manual do Táfeito</h3><div class=man><h4>🗓️ Agenda</h4><p>Clique num dia para ver e criar as pendências dele, com cor se quiser. Clique numa pendência para marcar como feita, editar, apagar ou abrir a prancheta.</p><h4>⏰ Alarmes</h4><p>"Novo alarme": mensagem, dia, hora, repetição, modo, som e papel de parede. <b>Discreto</b> = notificação. <b>Normal</b> = pop-up no canto com som. <b>Intrusivo</b> = tela cheia; para dispensar, digite ACORDEI (ou use a soneca de 5 min). Use "Testar" antes de salvar.</p><h4>⏳ Timer</h4><p>Defina horas, minutos e segundos (ou use os atalhos, como o 🍅 de 25 min), dê um nome e escolha como avisar no fim. Pode pausar, continuar e zerar. Ele continua contando mesmo se você trocar de aba do app.</p><h4>🧰 Listas</h4><p>Checklists e listas de compras (com quantidade), quantas quiser, mais um bloco de notas rápidas. "Limpar marcados" tira o que já foi feito.</p><h4>📋 Prancheta</h4><p>Cada pendência tem a sua: notas, post-its, checklists, títulos, contadores, gráficos, links e imagens. Arraste pelo cabeçalho, redimensione pelo canto, 🎨 troca a cor, ✕ fecha. Duplo clique no fundo cria um post-it.</p><h4>🎨 Skins</h4><p>O botão 🎨 troca o visual do app inteiro: Sunset, Moonlight, Graphite, Elegant, Pixel, Cartoon e Deep Space. Cada skin tem versão clara e escura: use o botão ☀️/🌙 do topo para alternar rápido, ou escolha Claro, Escuro ou Auto (segue o seu computador) dentro de 🎨.</p><h4>💾 Dados e agenda (.ics)</h4><p>O botão 💾 faz backup completo (.json) e exporta/importa arquivos .ics, aceitos por Google Agenda, Outlook e Apple Calendário. Eventos de dia inteiro viram pendências; eventos com horário viram alarmes. Reimportar o mesmo arquivo não duplica.</p><h4>🖥️ App de desktop</h4><p>Ao fechar a janela, o Táfeito continua rodando perto do relógio (se não achar, clique na seta ^). Botão direito no ícone: abrir ou sair de vez. Com o PC desligado ou suspenso, o alarme não toca.</p><h4>⌨️ Dicas</h4><p>F1 abre este manual. Clique no nome do app para renomear. Enter adiciona itens.</p></div>'+auto+'<div class=row><button onclick="closeM()">Fechar</button></div>');
+ T&&T.getAuto().then(v=>{const c=$('#au');if(c)c.checked=v})}
+document.addEventListener('keydown',e=>{if(e.key=='F1'){e.preventDefault();manual()}});
+function firstOk(v){try{localStorage.setItem('tf_seen','1')}catch(e){}if(v){T&&T.setAuto(true);if('Notification'in window&&Notification.permission=='default')Notification.requestPermission()}closeM()}
+function firstRun(){let seen;try{seen=localStorage.getItem('tf_seen')}catch(e){}if(seen)return;
+ modal(T?'<h3 style="margin-top:0">👋 Bem-vindo ao Táfeito!</h3><p>Para tocar seus alarmes na hora certa, o Táfeito precisa <b>ficar rodando em segundo plano</b> (perto do relógio) e <b>abrir junto com o Windows</b>. Isso é importante: sem isso ele não consegue te cobrar quando a janela estiver fechada ou depois de reiniciar o PC.</p><p class=mut>Você muda isso depois no 📖 Manual (botão ? ou F1).</p><div class=row><button onclick="firstOk(1)">Permitir e continuar</button><button class=g onclick="firstOk(0)">Agora não</button></div>':'<h3 style="margin-top:0">👋 Bem-vindo!</h3><p>Para os alarmes tocarem, <b>deixe esta aba aberta</b> (pode minimizar) e <b>permita as notificações</b>. Isso é importante para o app funcionar direito.</p><div class=row><button onclick="firstOk(1)">Permitir notificações</button><button class=g onclick="firstOk(0)">Agora não</button></div>')}
+/* ===== skins, navegação, timer, listas, .ics ===== */
+const SK={sunset:['Sunset','linear-gradient(120deg,#7c5cff,#ff9c54)'],moonlight:['Moonlight','linear-gradient(120deg,#27386b,#9fc5ff)'],graphite:['Graphite','linear-gradient(120deg,#2b2b36,#5b4bd6)'],elegant:['Elegant','linear-gradient(120deg,#2b2520,#b08d57)'],pixel:['Pixel','linear-gradient(120deg,#3a3a6a,#ff4d6d)'],cartoon:['Cartoon','linear-gradient(120deg,#ffc933,#ff5d73)'],space:['Deep Space','linear-gradient(120deg,#0b1020,#6c3bd1)']};
+const mq=matchMedia('(prefers-color-scheme: dark)'),effMode=()=>S.mode=='dark'||(S.mode!='light'&&mq.matches)?'dark':'light';
+function applySkin(){const h=document.documentElement,m=effMode();h.dataset.skin=S.skin||'sunset';h.dataset.mode=m;const b=$('#mbtn');if(b)b.textContent=m=='dark'?'☀️':'🌙'}
+mq.addEventListener('change',()=>{if(S.mode!='light'&&S.mode!='dark')applySkin()});
+function togMode(){S.mode=effMode()=='dark'?'light':'dark';save();applySkin()}
+function setMode(m){S.mode=m;save();applySkin();skins()}
+function skins(){modal(`<h3 style="margin-top:0">🎨 Skins</h3><div class=row style="margin:0 0 12px">${[['light','☀️ Claro'],['dark','🌙 Escuro'],['auto','🖥️ Auto']].map(([k,v])=>`<button class="${(S.mode||'auto')==k?'':'g'}" onclick="setMode('${k}')">${v}</button>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.entries(SK).map(([k,v])=>`<button onclick="S.skin='${k}';save();applySkin();skins()" style="background:${v[1]};color:#fff;height:64px;${(S.skin||'sunset')==k?'outline:3px solid var(--ink)':''}">${v[0]}</button>`).join('')}</div><div class=row><button class=g onclick="closeM()">Fechar</button></div>`)}
+function go(t){['cal','timer','tools'].forEach(k=>{$('#v-'+k).hidden=k!=t;document.querySelector('[data-t='+k+']').classList.toggle('on',k==t)});$('#quip').hidden=t!='cal';if(t=='tools')tools();if(t=='timer')tmDraw()}
+function boot(){if(S.skin=='dark'){S.skin='graphite';S.mode='dark'}S.name=S.name||'Táfeito';S.lists=S.lists||[];S.timer=S.timer||{total:300,left:300000,running:false,label:'',mode:'normal',sound:'sirene'};applySkin()}
+/* timer */
+let raf;const tmLeft=()=>{const t=S.timer;return t.running?Math.max(0,t.end-Date.now()):t.left};
+function fmt(ms){const s=Math.ceil(ms/1000),h=Math.floor(s/3600);return(h?p(h)+':':'')+p(Math.floor(s%3600/60))+':'+p(s%60)}
+function tmSet(sec){Object.assign(S.timer,{total:sec,left:sec*1000,running:false});save();tmDraw()}
+function tmIn(){if(S.timer.running)return;tmSet((+$('#th').value||0)*3600+(+$('#tmi').value||0)*60+(+$('#ts').value||0))}
+function tmPre(n){if(!S.timer.running)tmSet(n)}
+function tmGo(){const t=S.timer;if(t.running){t.left=tmLeft();t.running=false}else{if(!t.left)t.left=t.total*1000;if(!t.left)return;t.end=Date.now()+t.left;t.running=true}save();tmDraw()}
+function tmReset(){const t=S.timer;t.running=false;t.left=t.total*1000;save();tmDraw()}
+function tmCfg(){const t=S.timer;t.label=$('#tlab').value;t.mode=$('#tmo').value;t.sound=$('#tso').value;save()}
+function tmDraw(){const t=S.timer,s=t.total;$('#th').value=Math.floor(s/3600);$('#tmi').value=Math.floor(s%3600/60);$('#ts').value=s%60;
+ $('#tgo').textContent=t.running?'⏸ Pausar':(t.left>0&&t.left<s*1000?'▶ Continuar':'▶ Iniciar');['th','tmi','ts'].forEach(i=>$('#'+i).disabled=t.running);
+ $('#tlab').value=t.label;$('#tmo').value=t.mode;$('#tso').value=t.sound;cancelAnimationFrame(raf);tmFrame()}
+function tmFrame(){const t=S.timer,l=tmLeft(),f=t.total?l/(t.total*1000):0;$('#rg').style.strokeDashoffset=553*(1-f);$('#tt').textContent=fmt(l);
+ $('#tl').textContent=t.running?(t.label||'Contando…'):(l?'Pausado':'Pronto!');$('#ring').classList.toggle('hot',t.running&&l<10000);
+ if(!$('#v-timer').hidden)raf=requestAnimationFrame(tmFrame)}
+setInterval(()=>{const t=S.timer;if(t&&t.running&&Date.now()>=t.end){t.running=false;t.left=0;save();fire({msg:t.label||'Tempo esgotado! ⏳',mode:t.mode,sound:t.sound});if(!$('#v-timer').hidden)tmDraw()}},250);
+/* listas */
+let curL='';const LL=id=>S.lists.find(l=>l.id==id);
+function tools(){const L=LL(curL)||S.lists[0];curL=L?L.id:'';
+ $('#v-tools').innerHTML=`<div class=lay><div class=card><b>Minhas listas</b>${S.lists.map(l=>`<div class=it style="--c:var(--pri)" onclick="curL='${l.id}';tools()"><span>${l.kind=='shop'?'🛒':'✅'} ${E(l.name)}</span></div>`).join('')||'<p class=mut>Nenhuma lista ainda.</p>'}<div class=row><button onclick="newList('check')">+ Checklist</button><button onclick="newList('shop')">+ Compras</button></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><b>📝 Notas rápidas</b><textarea rows=6 oninput="S.quick=this.value;save()" placeholder="Anote qualquer coisa aqui...">${E(S.quick)}</textarea></div><div class=card>${L?listHtml(L):'<p class=mut>Crie uma lista ao lado: checklist para tarefas, compras para o mercado. 🛒</p>'}</div></div>`}
+function listHtml(L){const d=L.items.filter(x=>x.k).length,sh=L.kind=='shop';
+ return `<div style="display:flex;gap:8px;align-items:center"><h3 style="margin:0;flex:1">${sh?'🛒':'✅'} ${E(L.name)}</h3><button class=g onclick="renList('${L.id}')">✏️</button><button class=g onclick="delList('${L.id}')">🗑️</button></div><div class=pb><i style="width:${L.items.length?d/L.items.length*100:0}%"></i></div><p class=mut style="margin:0 0 8px">${d}/${L.items.length} ${sh?'no carrinho':'feitos'}</p>
+ <div class=row style="margin:0 0 8px"><input id=ln placeholder="${sh?'Item (ex.: leite)':'Novo item'} — Enter" onkeydown="if(event.key=='Enter')addLi('${L.id}')">${sh?'<input id=lq type=number min=1 value=1 style="width:70px" title="Quantidade">':''}</div>
+ ${L.items.map(x=>`<div class="it ${x.k?'d':''}" style="--c:var(--pri)"><input type=checkbox style="width:auto" ${x.k?'checked':''} onchange="togLi('${L.id}','${x.id}')"><span>${E(x.t)}</span>${sh?`<small class=mut>×${x.q}</small>`:''}<button class=g onclick="delLi('${L.id}','${x.id}')">✕</button></div>`).join('')||'<p class=mut>Lista vazia. Isso é paz ou preguiça? 😄</p>'}${d?`<button class=g onclick="clrLi('${L.id}')">Limpar marcados</button>`:''}`}
+function newList(kind){const n=prompt('Nome da lista:',kind=='shop'?'Mercado':'Minha lista');if(!n)return;const l={id:uid(),name:n.slice(0,40),kind,items:[]};S.lists.push(l);curL=l.id;save();tools()}
+function renList(id){const n=prompt('Novo nome:',LL(id).name);if(n){LL(id).name=n.slice(0,40);save();tools()}}
+function delList(id){if(confirm('Apagar esta lista?')){S.lists=S.lists.filter(l=>l.id!=id);save();tools()}}
+function addLi(id){const t=$('#ln').value.trim();if(!t)return;LL(id).items.push({id:uid(),t,q:Math.max(1,+($('#lq')||{}).value||1),k:0});save();tools();$('#ln').focus()}
+function togLi(id,x){const i=LL(id).items.find(y=>y.id==x);i.k=i.k?0:1;save();tools()}
+function delLi(id,x){const l=LL(id);l.items=l.items.filter(y=>y.id!=x);save();tools()}
+function clrLi(id){const l=LL(id);l.items=l.items.filter(y=>!y.k);save();tools()}
+/* dados e .ics */
+function dados(){modal(`<h3 style="margin-top:0">💾 Dados</h3><p class=mut>Backup completo (.json) ou agenda no formato .ics, aceito por Google Agenda, Outlook e Apple Calendário.</p><div class=row><button onclick="exp()">⬇️ Backup (.json)</button><button class=g onclick="$('#imp').click()">⬆️ Restaurar</button></div><div class=row><button onclick="expIcs()">📅 Exportar .ics</button><button class=g onclick="$('#impi').click()">📥 Importar .ics</button></div><div class=row><button class=g onclick="closeM()">Fechar</button></div>`)}
+const ic=x=>String(x).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),dd=d=>d.replace(/-/g,'');
+function expIcs(){const st=new Date().toISOString().replace(/[-:]|\.\d+/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tafeito//PT','CALSCALE:GREGORIAN'];
+ S.items.forEach(t=>{const n=new Date(t.date+'T00:00');n.setDate(n.getDate()+1);L.push('BEGIN:VEVENT','UID:'+t.id+'@tafeito','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+dd(t.date),'DTEND;VALUE=DATE:'+dd(iso(n)),'SUMMARY:'+ic((t.done?'✅ ':'')+t.text),'END:VEVENT')});
+ S.alarms.filter(a=>!a.tmp).forEach(a=>{const r={daily:'FREQ=DAILY',weekly:'FREQ=WEEKLY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'}[a.repeat];
+  L.push('BEGIN:VEVENT','UID:'+a.id+'@tafeito','DTSTAMP:'+st,'DTSTART:'+dd(a.date)+'T'+a.time.replace(':','')+'00','DURATION:PT15M','SUMMARY:'+ic('⏰ '+a.msg));if(r)L.push('RRULE:'+r);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic(a.msg),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+ L.push('END:VCALENDAR');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='tafeito.ics';a.click();toast('Agenda exportada 📅')}
+function impIcs(i){const f=i.files[0];i.value='';if(!f)return;f.text().then(x=>{let n=0;
+ x.replace(/\r?\n[ \t]/g,'').split('BEGIN:VEVENT').slice(1).forEach(b=>{const g=k=>{const m=b.match(new RegExp('^'+k+'[^:\\n]*:(.*)$','mi'));return m?m[1].trim():''},un=s=>s.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1');
+  const u=g('UID'),ds=g('DTSTART'),m=ds.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?(Z)?/);if(!m)return;
+  const id=u.endsWith('@tafeito')?u.slice(0,-8):uid();if(S.items.some(t=>t.id==id||(u&&t.ics==u))||S.alarms.some(a=>a.id==id||(u&&a.ics==u)))return;
+  let d=m[6]?new Date(Date.UTC(m[1],m[2]-1,m[3],m[4]||0,m[5]||0)):new Date(m[1],m[2]-1,m[3],m[4]||0,m[5]||0);const text=un(g('SUMMARY'))||'(sem título)';
+  if(m[4]===undefined)S.items.push({id,ics:u,date:iso(d),text:text.replace(/^✅ /,''),color:'',done:/^✅/.test(text),board:[]});
+  else{const r=g('RRULE');S.alarms.push({id,ics:u,msg:text.replace(/^⏰ /,''),date:iso(d),time:p(d.getHours())+':'+p(d.getMinutes()),repeat:/FREQ=DAILY/.test(r)?'daily':/FREQ=WEEKLY/.test(r)?(/BYDAY=MO,TU,WE,TH,FR/.test(r)?'weekdays':'weekly'):'once',mode:'normal',sound:'sirene'})}n++});
+ save();closeM();draw();toast(n+' item(ns) importado(s) 📅')})}
+$('#tso').innerHTML=Object.entries(SONS).map(x=>`<option value=${x[0]}>${x[1]}</option>`).join('');
+boot();nm();draw();firstRun();
+
+/* OnlineDesktop: claro/escuro vindo da casca */
+if(window.OD&&OD.inOD){OD.on('mode',m=>{if(m==='light'||m==='dark'){S.mode=m;save();applySkin()}});
+}
+</script></body></html>

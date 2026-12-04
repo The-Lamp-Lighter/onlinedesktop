@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<script src="../../shared/od-bridge.js" data-app="cine-atlas"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cine Atlas</title>
+<link rel="stylesheet" href="../../shared/od-app.css">
+<style>
+.poster{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;transition:.2s;background-size:cover;background-position:center}
+.poster:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.78));pointer-events:none}
+.poster>*{position:relative;z-index:1}
+.poster .em{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:46px;opacity:.92;z-index:1}
+.poster b{font-size:14px;line-height:1.2}.poster small{opacity:.85}
+.poster .sc{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);border-radius:99px;padding:2px 9px;font-weight:700;font-size:13px;z-index:2}
+.poster .sc.ten{background:#FFB020;color:#3a2600}
+.poster .st{position:absolute;top:8px;left:8px;z-index:2;font-size:15px}
+.podium{display:flex;gap:14px;align-items:flex-end;justify-content:center;margin:6px 0 22px}
+.podium .p{width:128px;text-align:center}
+.podium .poster{aspect-ratio:2/3}.podium .p:nth-child(2){order:-1}.podium .p:nth-child(2) .poster{transform:scale(.9);transform-origin:bottom}
+.podium .p:nth-child(3) .poster{transform:scale(.82);transform-origin:bottom}
+.podium .m{font-size:26px;margin-top:6px}
+h2.sec{font-size:15px;margin:22px 0 10px;color:var(--mut)}
+</style></head><body><div class="app" id="app"></div>
+<script src="../../shared/od-app.js"></script>
+<script>
+const TXT={title:["Cine Atlas","Cine Atlas","Cine Atlas"],add:["+ Adicionar","+ Add","+ Añadir"],search:["Buscar título…","Search title…","Buscar título…"],
+all:["Tudo","All","Todo"],film:["Filmes","Movies","Películas"],serie:["Séries","Series","Series"],
+quero:["Quero ver","Watchlist","Quiero ver"],vendo:["Vendo","Watching","Viendo"],visto:["Visto","Watched","Visto"],
+total:["Títulos","Titles","Títulos"],seen:["Vistos","Watched","Vistos"],avg:["Nota média","Avg score","Nota media"],tens:["Notas 10","Perfect 10s","Notas 10"],
+podium:["Seu pódio","Your podium","Tu podio"],name:["Título","Title","Título"],kind:["Tipo","Type","Tipo"],year:["Ano","Year","Año"],status:["Status","Status","Estado"],
+score:["Nota (0–10)","Score (0–10)","Nota (0–10)"],cover:["Capa (link de imagem, opcional)","Cover (image link, optional)","Portada (enlace, opcional)"],
+upload:["ou enviar imagem","or upload image","o subir imagen"],note:["Anotações","Notes","Notas"],save:["Salvar","Save","Guardar"],del:["Excluir","Delete","Eliminar"],
+cancel:["Cancelar","Cancel","Cancelar"],emptyT:["Sua estante está vazia","Your shelf is empty","Tu estante está vacía"],emptyP:["Adicione o primeiro filme ou série.","Add your first movie or series.","Añade tu primera película o serie."],
+newT:["Novo título","New title","Nuevo título"],editT:["Editar","Edit","Editar"],noscore:["sem nota","no score","sin nota"],req:["Digite um título","Enter a title","Escribe un título"],sort:["Ordenar","Sort","Ordenar"],
+sRecent:["Recentes","Recent","Recientes"],sScore:["Maior nota","Top score","Mayor nota"],sName:["A–Z","A–Z","A–Z"]};
+const tr=k=>A.t({"pt-BR":TXT[k][0],en:TXT[k][1],es:TXT[k][2]});
+const S=A.store("cine:v1",{items:[]});
+let q="",fk="all",fs="all",sort="recent";
+const PAL=[["#6D4BFF","#C84BA8"],["#FF7A59","#D9306F"],["#1FA7D9","#5B49FF"],["#2E9C66","#1FA7D9"],["#E0A800","#D9486B"],["#8B5CF6","#2DD4BF"]];
+const cov=it=>{if(it.cover)return `background-image:url("${A.esc(it.cover)}")`;let h=0;for(const c of it.title)h=(h*31+c.charCodeAt(0))>>>0;const p=PAL[h%PAL.length];return `background:linear-gradient(155deg,${p[0]},${p[1]})`};
+const ico=it=>it.cover?"":`<div class="em">${it.kind==="serie"?"📺":"🎬"}</div>`;
+const stIcon={quero:"🕒",vendo:"▶️",visto:"✅"};
+function poster(it){return `<div class="poster" data-id="${it.id}" style="${cov(it)}">${ico(it)}<span class="st">${stIcon[it.status]}</span>${it.score!=null&&it.score!==""?`<span class="sc${it.score==10?" ten":""}">${it.score==10?"★ 10":it.score}</span>`:""}<b>${A.esc(it.title)}</b><small>${it.year||""} ${it.kind==="serie"?"· "+tr("serie"):""}</small></div>`}
+function render(){
+  const its=S.data.items,seen=its.filter(i=>i.status==="visto"),sc=its.filter(i=>i.score!==""&&i.score!=null);
+  const avg=sc.length?(sc.reduce((a,b)=>a+ +b.score,0)/sc.length).toFixed(1):"–";
+  let list=its.filter(i=>(fk==="all"||i.kind===fk)&&(fs==="all"||i.status===fs)&&(!q||i.title.toLowerCase().includes(q)));
+  list.sort(sort==="score"?(a,b)=>(+b.score||-1)-(+a.score||-1):sort==="name"?(a,b)=>a.title.localeCompare(b.title):(a,b)=>b.added-a.added);
+  const top=[...sc].sort((a,b)=>b.score-a.score).slice(0,3);
+  A.$("#app").innerHTML=`<div class="top"><h1>🎬 ${tr("title")}</h1><span class="sp"></span><input type="search" id="q" placeholder="${tr("search")}" value="${A.esc(q)}" style="max-width:220px"><select id="so" style="max-width:130px"><option value="recent">${tr("sRecent")}</option><option value="score">${tr("sScore")}</option><option value="name">${tr("sName")}</option></select><button class="btn pri" id="add">${tr("add")}</button></div>
+  <div class="stats"><div class="stat"><b>${its.length}</b><span>${tr("total")}</span></div><div class="stat"><b>${seen.length}</b><span>${tr("seen")}</span></div><div class="stat"><b>${avg}</b><span>${tr("avg")}</span></div><div class="stat"><b>${its.filter(i=>i.score==10).length}</b><span>${tr("tens")}</span></div></div>
+  ${top.length>=3?`<h2 class="sec">${tr("podium")}</h2><div class="podium">${top.map((it,i)=>`<div class="p">${poster(it)}<div class="m">${["🥇","🥈","🥉"][i]}</div></div>`).join("")}</div>`:""}
+  <div class="chips" style="margin-bottom:8px">${["all","filme","serie"].map(k=>`<button class="chip${fk===k?" on":""}" data-k="${k}">${k==="all"?tr("all"):k==="filme"?tr("film"):tr("serie")}</button>`).join("")}<span style="width:12px"></span>${["all","quero","vendo","visto"].map(k=>`<button class="chip${fs===k?" on":""}" data-s="${k}">${k==="all"?tr("all"):tr(k)}</button>`).join("")}</div><div style="height:10px"></div>
+  ${list.length?`<div class="grid">${list.map(poster).join("")}</div>`:`<div class="empty"><b>🍿</b><h3>${tr("emptyT")}</h3><p>${tr("emptyP")}</p></div>`}`;
+  A.$("#so").value=sort;
+}
+function form(it){
+  const n=!it;it=it||{title:"",kind:"filme",year:"",status:"quero",score:"",cover:"",note:""};
+  const d=A.dialog(`<h2>${n?tr("newT"):tr("editT")}</h2><label>${tr("name")}</label><input type="text" id="f-t" value="${A.esc(it.title)}">
+  <div class="row"><div><label>${tr("kind")}</label><select id="f-k"><option value="filme">${tr("film")}</option><option value="serie">${tr("serie")}</option></select></div><div><label>${tr("year")}</label><input type="number" id="f-y" value="${it.year}"></div></div>
+  <div class="row"><div><label>${tr("status")}</label><select id="f-s"><option value="quero">${tr("quero")}</option><option value="vendo">${tr("vendo")}</option><option value="visto">${tr("visto")}</option></select></div><div><label>${tr("score")}</label><input type="number" id="f-n" min="0" max="10" step="0.5" value="${it.score}"></div></div>
+  <label>${tr("cover")}</label><input type="text" id="f-c" value="${it.cover&&!it.cover.startsWith("data:")?A.esc(it.cover):""}"><div style="margin-top:6px"><label style="display:inline">${tr("upload")}: </label><input type="file" id="f-f" accept="image/*"></div>
+  <label>${tr("note")}</label><textarea id="f-o">${A.esc(it.note)}</textarea>
+  <div class="row" style="margin-top:16px">${n?"":`<button class="btn bad fit" id="f-d">${tr("del")}</button>`}<span></span><button class="btn fit" id="f-x">${tr("cancel")}</button><button class="btn pri fit" id="f-ok">${tr("save")}</button></div>`);
+  A.$("#f-k").value=it.kind;A.$("#f-s").value=it.status;let up=it.cover&&it.cover.startsWith("data:")?it.cover:"";
+  A.$("#f-f").onchange=async e=>{const f=e.target.files[0];if(f)up=await A.resize(f,420)};
+  A.$("#f-x").onclick=()=>d.close();
+  if(!n)A.$("#f-d").onclick=()=>{S.data.items=S.data.items.filter(x=>x.id!==it.id);S.save();d.close();render()};
+  A.$("#f-ok").onclick=()=>{const t=A.$("#f-t").value.trim();if(!t){A.toast(tr("req"));return}
+    const o={id:it.id||A.uid(),added:it.added||Date.now(),title:t,kind:A.$("#f-k").value,year:A.$("#f-y").value,status:A.$("#f-s").value,score:A.$("#f-n").value===""?"":Math.max(0,Math.min(10,+A.$("#f-n").value)),cover:up||A.$("#f-c").value.trim(),note:A.$("#f-o").value};
+    if(n)S.data.items.push(o);else Object.assign(it,o);S.save();d.close();render()};
+  A.$("#f-t").focus();
+}
+document.addEventListener("click",e=>{const t=e.target;
+  if(t.id==="add")form();
+  const p=t.closest(".poster");if(p)form(S.data.items.find(i=>i.id===p.dataset.id));
+  if(t.dataset.k){fk=t.dataset.k;render()}if(t.dataset.s){fs=t.dataset.s;render()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const i=A.$("#q");i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener("change",e=>{if(e.target.id==="so"){sort=e.target.value;render()}});
+if(window.OD)OD.on("lang",()=>render());
+render();
+</script></body></html>
