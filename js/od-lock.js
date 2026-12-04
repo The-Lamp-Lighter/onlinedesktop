@@ -104,9 +104,18 @@ function screen(name, data){
       ${remembered ? `<button class="lk-btn pri" data-lk="cont">${E(x("cont", remembered.name || "…"))}</button>` : ""}
       <button class="lk-btn ${remembered ? "" : "pri"}" data-lk="open">${E(x("open"))}</button>
       <button class="lk-btn" data-lk="new">${E(x("mk"))}</button>
+      <button class="lk-btn tour" data-lk="tour">✨ ${E(window.ODTour.T.btn[LI()])}</button>
       ${legacy ? `<div class="lk-legacy"><b>${E(x("legacy"))}</b><span>${E(x("legacyN"))}</span><button class="lk-btn sm" data-lk="migrate">${E(x("mig"))}</button></div>` : ""}
       ${warn ? `<p class="lk-msg bad" id="lk-msg">${E(warn)}</p>` : `<p class="lk-msg" id="lk-msg"></p>`}
       <p class="lk-note">${E(x("drop"))}</p></div>`;
+  }else if(name === "tour"){
+    const T = ODTour.T, n = T.steps.length, i = Math.max(0, Math.min(n - 1, (data && data.i) || 0)), s = T.steps[i], last = i === n - 1, L = LI();
+    inner = `<div class="lk-card wide tour-card"><button class="lk-link tour-skip" data-lk="again">${E(T.skip[L])}</button>
+      <div class="tour-emo" key="${i}">${s.e}</div><h2>${E(s.t[L])}</h2><p class="tour-p">${s.p[L]}</p>
+      <div class="tour-dots">${T.steps.map((_, j) => `<i class="${j === i ? "on" : j < i ? "done" : ""}"></i>`).join("")}</div>
+      ${last ? `<button class="lk-btn pri" data-lk="new">${E(T.make[L])} ${arrow}</button><button class="lk-btn" data-lk="open">${E(T.have[L])}</button>`
+        : `<button class="lk-btn pri" data-lk="tnext">${E(T.next[L])} ${arrow}</button>`}
+      ${i > 0 ? `<div class="lk-links"><button type="button" class="lk-link" data-lk="tprev">${E(T.prev[L])}</button></div>` : ""}</div>`;
   }else if(name === "unlock" || name === "relock"){
     const nm = name === "relock" ? ((booted && st.profile && st.profile.name) || (SES && SES.disk.hint.name) || "") : (G.hint.name || "");
     const a = name === "relock" && typeof avatarHtml === "function" ? avatarHtml(128) : av(name === "relock" ? (SES && SES.disk.hint.avatar) : G.hint.avatar);
@@ -334,6 +343,9 @@ document.addEventListener("click", async e => {
     else if(k === "open") toUnlock(await pickFile());
     else if(k === "cont" && remembered){ try{ await remembered.handle.requestPermission({mode:"readwrite"}); const f = await remembered.handle.getFile(); toUnlock({file:f, handle:remembered.handle}); }catch(e2){ remembered = null; screen("start"); } }
     else if(k === "new") screen("create", {});
+    else if(k === "tour") screen("tour", {i:0});
+    else if(k === "tnext") screen("tour", {i:(G.i || 0) + 1});
+    else if(k === "tprev") screen("tour", {i:Math.max(0, (G.i || 0) - 1)});
     else if(k === "migrate"){ let p = {}; try{ p = (JSON.parse(ODStore.getItem("od:state") || "{}") || {}).profile || {}; }catch(e2){} screen("create", {migrate:true, pre:{name:p.name, avatar:p.avatar}}); }
     else if(k === "forgot") screen("forgot");
     else if(k === "back" || k === "again") start();
@@ -368,6 +380,11 @@ document.addEventListener("submit", e => {
 document.addEventListener("submit", e => { if(e.target.id === "dk-pwf"){ e.preventDefault(); const b = document.querySelector('[data-dk="pw-go"]'); if(b) b.click(); } }, true);
 // F5 / Ctrl+R com alterações: pergunta antes. Sem alterações, deixa o navegador recarregar.
 document.addEventListener("keydown", e => {
+  if(!booted && dl && G.screen === "tour" && !e.ctrlKey && !e.altKey){
+    if(e.key === "ArrowRight" || e.key === "Enter"){ const b = dl.querySelector('[data-lk=tnext]'); if(b){ e.preventDefault(); b.click(); } }
+    else if(e.key === "ArrowLeft"){ const b = dl.querySelector('[data-lk=tprev]'); if(b) b.click(); }
+    else if(e.key === "Escape"){ start(); }
+  }
   if(!SES) return; const k = e.key.toLowerCase();
   if((e.ctrlKey || e.metaKey) && !e.altKey && k === "s"){ e.preventDefault(); save({manual:true}); }
   else if(k === "f5" || ((e.ctrlKey || e.metaKey) && !e.altKey && k === "r")){ if(SES.dirty){ e.preventDefault(); leave("reload"); } }

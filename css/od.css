@@ -673,3 +673,25 @@ body.glass .frame .loading{background:color-mix(in srgb,var(--bg) var(--win-a,10
 .ub[hidden]{display:none!important}
 .ub-x{flex:none!important;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}.ub-h i[hidden]{display:none!important}
 .ub-x{width:28px!important;height:28px!important;background:rgba(255,255,255,.14)!important;color:inherit!important;font-size:13px!important}
+/* ===== visita guiada (tela de entrada) ===== */
+#lock .lk-btn.tour{background:transparent;border-style:dashed;color:#fff;opacity:.92}
+#lock .tour-card{text-align:center;align-items:stretch;position:relative}
+#lock .tour-card h2{margin:0;font-size:22px}
+#lock .tour-emo{font-size:64px;line-height:1;text-align:center;animation:tourPop .55s cubic-bezier(.2,1.4,.4,1) both}
+#lock .tour-p{font-size:14.5px;line-height:1.6;opacity:.88;margin:0;min-height:7.2em;animation:tourFade .5s .08s both}
+#lock .tour-p b{color:#fff}
+#lock .tour-skip{position:absolute;top:14px;right:18px;font-size:12px}
+#lock .tour-dots{display:flex;gap:7px;justify-content:center;margin:2px 0 4px}
+#lock .tour-dots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.22);transition:all .3s}
+#lock .tour-dots i.done{background:rgba(255,255,255,.5)}
+#lock .tour-dots i.on{width:24px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+@keyframes tourPop{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tourFade{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:.88}}
+@media(prefers-reduced-motion:reduce){#lock .tour-emo,#lock .tour-p{animation:none}}
+/* papel de parede em vídeo */
+#wallvid{position:fixed;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none;transform:translate(var(--px,0),var(--py,0)) scale(1.04);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+html.has-wallvid #wallvid{display:block}
+.wl-prev video{width:100%;height:100%;object-fit:cover}
+.wl-it .vi{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#2b2160,#14102e)}
+html.has-wallvid #wallimg{display:none!important}.wl-it i{position:relative;overflow:hidden}
+#lock .tour-card .lk-btn{display:flex;align-items:center;justify-content:center;gap:8px}#lock .tour-card .lk-btn svg{width:18px;height:18px;flex:none}

@@ -22,6 +22,7 @@ if(p.lang)h.lang=p.lang;}catch(e){}})();
 <body>
 <canvas id="wallpaper" aria-hidden="true"></canvas>
 <div id="wallimg" aria-hidden="true"></div>
+<video id="wallvid" aria-hidden="true" muted loop playsinline preload="auto" disablepictureinpicture></video>
 
 <nav id="rail" aria-label="Apps">
   <button class="rail-logo" data-act="home" title="OnlineDesktop" aria-label="OnlineDesktop"><span class="ic" id="rail-logo"></span></button>
@@ -70,6 +71,7 @@ if(p.lang)h.lang=p.lang;}catch(e){}})();
 <script src="js/od-data.js"></script>
 <script src="js/od-disk.js"></script>
 <!-- od-lock.js é a porta de entrada: abre/cria o .odisk e só então carrega o resto do sistema -->
+<script src="js/od-tour.js"></script>
 <script src="js/od-lock.js"></script>
 </body>
 </html>

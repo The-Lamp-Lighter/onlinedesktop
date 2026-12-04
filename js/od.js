@@ -318,7 +318,7 @@ const wc = $("#wallpaper"), wg = wc.getContext("2d");
 let wallId = null, wallObj = null, wallOn = true, wallRaf = 0, wallT0 = performance.now(), wallLast = 0;
 function wallReset(){ wallId = null; }
 function wallVisible(){
-  const wl = window.ODWall && ODWall.info(), custom = !!$("#wallimg").style.backgroundImage;
+  const wl = window.ODWall && ODWall.info(), custom = !!(window.ODWall && ODWall.has());
   wc.style.display = custom ? "none" : "";
   wallOn = !custom && !document.hidden && (st.active === "home" || !!wl);
   if(wallOn && !wallRaf) wallRaf = requestAnimationFrame(wallLoop);
