@@ -77,6 +77,7 @@ function applySkin(){
   PAL = Object.assign({dark:m === "dark"}, p);
   const meta = $('meta[name="theme-color"]'); if(meta) meta.content = p.bg2;
   wallReset();
+  if(window.ODWall) ODWall.glass();
 }
 mq.addEventListener("change", () => { if(prefs.mode === "auto"){ applySkin(); sendPrefs(true); } });
 
@@ -143,7 +144,7 @@ function activate(id){
   st.active = id; saveState();
   for(const [k, f] of Object.entries(frames)) f.el.classList.toggle("on", k === id);
   $("#home").hidden = id !== "home";
-  if(id === "home"){ renderHome(); setImmersed(false, true); const h = $("#home"); h.classList.remove("enter"); void h.offsetWidth; h.classList.add("enter"); }
+  if(id === "home"){ renderHome(); setImmersed(false, true); const h = $("#home"); h.classList.remove("enter"); void h.offsetWidth; h.classList.add("enter"); clearTimeout(h._en); h._en = setTimeout(() => h.classList.remove("enter"), 1600); }   // a animação só toca ao entrar; redesenhos (salvar, conquistas…) não repetem
   else { const f = frames[id]; if(f && f.immersed !== wasImm) setImmersed(f.immersed, true); if(f) setTimeout(() => { try{ f.iframe.contentWindow.focus(); }catch(e){} }, 60); }
   renderTabs(); renderRail(); wallVisible();
 }
@@ -154,7 +155,7 @@ function closeTab(id){
   else { renderTabs(); renderRail(); saveState(); }
 }
 function sendPrefs(force, onlyId){
-  const p = {lang:prefs.lang, skin:prefs.skin, mode:prefs.applyApps ? effMode() : "auto", accent:PAL.acc};
+  const p = {lang:prefs.lang, skin:prefs.skin, mode:prefs.applyApps ? effMode() : "auto", accent:PAL.acc, glass:window.ODWall ? ODWall.info() : null};
   for(const [id, f] of Object.entries(frames)){
     if(onlyId && id !== onlyId) continue;
     try{ f.iframe.contentWindow.postMessage({od:"prefs", prefs:p, force:!!force}, "*"); }catch(e){}
@@ -269,8 +270,8 @@ function renderHome(){
         <div class="bar"><i style="width:${(own / ITEMS.length * 100).toFixed(1)}%"></i></div><p><b>${esc(t("collected", own, ITEMS.length))}</b></p>
         <div class="mini-items">${preview.map(i => `<span class="${owns(i.id) ? "" : "lock"}" title="${esc(L(i.name))}">${thumbCanvas(i, 42)}</span>`).join("")}</div>
         <div class="row" style="margin-top:14px"><button class="btn sm" data-act="collection">${esc(t("a_collection"))}</button></div></div>
-      <div class="card"><h3>${esc(t("backup"))}</h3><p>${window.ODLock ? esc(ODLock.fileLine()) : ""}</p>
-        <p style="margin-top:6px">${esc(window.ODLock ? ODLock.statusLine() : "")}</p>
+      <div class="card"><h3>${esc(t("backup"))}</h3><p id="bk-l1">${window.ODLock ? esc(ODLock.fileLine()) : ""}</p>
+        <p id="bk-l2" style="margin-top:6px">${esc(window.ODLock ? ODLock.statusLine() : "")}</p>
         <div class="row" style="margin-top:14px"><button class="btn sm" data-act="backup">${esc(t("a_backup"))}</button></div></div>
     </section>
     <div class="foot"><span>${esc(t("footer"))}</span><span>OnlineDesktop · ${esc(t("version", OD_VERSION))}</span></div>`;
@@ -317,7 +318,9 @@ const wc = $("#wallpaper"), wg = wc.getContext("2d");
 let wallId = null, wallObj = null, wallOn = true, wallRaf = 0, wallT0 = performance.now(), wallLast = 0;
 function wallReset(){ wallId = null; }
 function wallVisible(){
-  wallOn = st.active === "home" && !document.hidden;
+  const wl = window.ODWall && ODWall.info(), custom = !!$("#wallimg").style.backgroundImage;
+  wc.style.display = custom ? "none" : "";
+  wallOn = !custom && !document.hidden && (st.active === "home" || !!wl);
   if(wallOn && !wallRaf) wallRaf = requestAnimationFrame(wallLoop);
 }
 function wallLoop(now){
@@ -480,6 +483,7 @@ function openAppearance(){
     <label class="check"><input type="checkbox" id="apply-apps" ${prefs.applyApps ? "checked" : ""}> ${esc(t("applyToApps"))}</label>
     <label class="check"><input type="checkbox" id="intros-opt" ${prefs.intros !== false ? "checked" : ""}> ${esc(t("intros"))}</label>
     ${window.ODX ? ODX.appearanceHtml() : ""}
+    ${window.ODWall ? ODWall.html() : ""}
     ${window.ODAqua ? ODAqua.settingsHtml() : ""}
     <p class="lbl-h">${esc(t("skins"))}</p>
     <div class="skin-grid">${SKINS.map(s => { const p = s[effMode() === "dark" ? "d" : "l"], lk = s.lock && !owns(s.lock);
@@ -578,9 +582,10 @@ function finishWelcome(){
 function collect(){ return JSON.stringify({format:"onlinedesktop-backup", v:1, app:"OnlineDesktop", version:OD_VERSION, savedAt:new Date().toISOString(), profile:st.profile && st.profile.name, data:ODStore.snapshot()}, null, 1); }
 function markSaved(){   // chamado pelo ODLock depois de cada gravação (não grava nada aqui, senão o sistema ficaria "sujo" de novo)
   st.backup.last = Date.now(); st.backup.everSaved = true; updateBkDot(); checkAchievements();
-  if(st.active === "home") renderHome();
+  syncBkCard();   // só troca os textos do cartão: redesenhar o Início tocaria a animação de entrada de novo
 }
-function updateBkDot(){ const d = $("#bk-dot"); if(d) d.className = "bk-dot " + (window.ODLock ? ODLock.dot() : "off"); }
+function syncBkCard(){ const a = $("#bk-l1"), b = $("#bk-l2"); if(a && window.ODLock) a.textContent = ODLock.fileLine(); if(b && window.ODLock) b.textContent = ODLock.statusLine(); }
+function updateBkDot(){ const d = $("#bk-dot"); if(d) d.className = "bk-dot " + (window.ODLock ? ODLock.dot() : "off"); syncBkCard(); }
 function openBackup(){ if(window.ODLock) ODLock.panel(); }
 function restoreFrom(file){
   file.text().then(txt => {
@@ -666,6 +671,7 @@ function run(act, d){
     case "tf-ok": st.tfNote = true; saveState(); $$(".app-note").forEach(n => n.remove()); break;
     case "dlg-close": dlg.close(); break;
     case "manual": closePops(); ODManual.open(); break;
+    case "wall-disk": case "wall-pc": case "wall-clear": case "wall-set": if(window.ODWall) ODWall.run(act, d); break;
     case "stats": closePops(); if(window.ODStats) ODStats.open(); break;
     case "stats-reset": if(window.ODStats) ODStats.reset(); break;
     case "man-go": ODManual.go(+d.i); break;
@@ -724,7 +730,7 @@ addEventListener("message", e => {
     if(d.nb === "exit") closeTab(id);
   }
   if(typeof d.od === "string"){
-    if(d.od === "hello"){ sendPrefs(false, id); const ok = shimOk(id, d.shim); if(frames[id]) frames[id].shim = ok; if(ODStore.mode === "memory" && !ok && !appById(id).custom) toast(appById(id).name, "⚠ O navegador não deixou ligar este app ao armazenamento do sistema; o que ele salvar pode não ir para o seu .odisk.", "warn"); }
+    if(d.od === "hello"){ sendPrefs(false, id); const ok = shimOk(id, d.shim); if(frames[id]) frames[id].shim = ok; if(ODStore.mode === "memory" && !ok && !appById(id).custom) toast(appById(id).name, location.protocol === "file:" ? "⚠ Você abriu o OnlineDesktop direto do arquivo (file://). O navegador isola os apps nesse modo. Abra por GitHub Pages ou por um servidor local (python3 -m http.server)." : "⚠ O navegador não deixou ligar este app ao armazenamento do sistema; o que ele salvar pode não ir para o seu .odisk.", "warn"); }
     if(d.od === "ctx" && frames[id]){ const r = frames[id].iframe.getBoundingClientRect(), z = r.width / (frames[id].iframe.offsetWidth || r.width) || 1; showSysMenu(r.left + (+d.x || 0) * z, r.top + (+d.y || 0) * z, id); }
     if(d.od === "key") shortcut(String(d.key));
     if(d.od === "notify"){ addNotice({kind:d.kind || "info", app:id, title:String(d.title || appById(id).name).slice(0, 120), text:String(d.text || "").slice(0, 300)}); if(st.active !== id) toast(String(d.title || ""), String(d.text || "")); }
@@ -751,6 +757,7 @@ function boot(){
   renderBell(); fxVisible(); updateBkDot();
   if(window.ODX) ODX.init();
   if(window.ODSys) ODSys.init();
+  if(window.ODWall) ODWall.apply();
   if(window.ODTabs) ODTabs.init(); renderTabs();
   if(window.ODLock) ODLock.boot(); if(!st.profile) openWelcome();
   addEventListener("resize", () => { wallReset(); });

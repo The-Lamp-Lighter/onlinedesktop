@@ -21,6 +21,7 @@
     const dark=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
     root.dataset.theme=dark?"dark":"light";
     if(p&&p.accent)root.style.setProperty("--acc",p.accent);
+    if(p&&"glass" in p){const g=p.glass;root.classList.toggle("glass",!!g);root.style.setProperty("--win-a",(g?g.a:100)+"%")}
   }
   theme();
   if(window.OD){OD.on("prefs",p=>{theme(p);if(A.onPrefs)A.onPrefs(p)});}

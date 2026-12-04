@@ -36,3 +36,8 @@ dialog h2{font-size:18px;margin-bottom:6px}
 .stat b{font:700 24px/1.1 Unbounded,Outfit,sans-serif;color:var(--acc)}.stat span{font-size:12.5px;color:var(--mut)}
 .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* vidro: o OnlineDesktop deixa o papel de parede aparecer atrás do app (--win-a = opacidade) */
+html.glass body{background:color-mix(in srgb,var(--bg) var(--win-a,100%),transparent)}
+html.glass .card,html.glass .stat,html.glass .side,html.glass .bar,html.glass .status{background:color-mix(in srgb,var(--panel) var(--win-a,100%),transparent)}
+html.glass{background:transparent}

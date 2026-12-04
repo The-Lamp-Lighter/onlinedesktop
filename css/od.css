@@ -647,3 +647,18 @@ body.immersed .frame.u .ub{display:none}
 .st-days i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--acc),var(--acc2,var(--acc)))}.st-days small{font-size:10.5px;opacity:.55}
 .st-sys{display:flex;flex-wrap:wrap;gap:8px}.st-sys span{padding:6px 12px;border-radius:99px;background:var(--panel2,rgba(128,128,160,.12));font-size:12.5px}
 @media(max-width:520px){.st-grid{grid-template-columns:1fr}.st-row{grid-template-columns:28px 1fr auto}.st-row i{grid-column:1/-1}}
+
+/* ===== papel de parede com imagem + vidro das janelas ===== */
+#wallimg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;display:none;transform:translate(var(--px,0),var(--py,0)) scale(1.04);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+html.has-wall #wallimg{display:block}
+html.glassy :is(#sheet,.pop,.ctx,.app-card,.card,#rail,#top,.pal,.hero,.tb,.tab,#qpop,.dk-box,.toast,#imm-bar){-webkit-backdrop-filter:blur(var(--win-blur,0px));backdrop-filter:blur(var(--win-blur,0px))}
+body.glass .frame{background:transparent;-webkit-backdrop-filter:blur(var(--win-blur,0px));backdrop-filter:blur(var(--win-blur,0px))}
+body.glass .frame iframe{background:transparent}
+body.glass .frame .loading{background:color-mix(in srgb,var(--bg) var(--win-a,100%),transparent)}
+.wl-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.wl-prev{width:120px;height:70px;border-radius:12px;background-size:cover;background-position:center;border:1px solid var(--line);flex:none}
+.wl-btns{display:flex;gap:8px;flex-wrap:wrap}.wl-note{font-size:12.5px;margin:6px 0 4px}
+.wl-sl{display:block;margin:10px 0}.wl-sl span{display:flex;justify-content:space-between;font-weight:600;font-size:13.5px;margin-bottom:6px}.wl-sl input{width:100%;accent-color:var(--acc)}
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.wl-it{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:6px;cursor:pointer;text-align:left}.wl-it:hover{border-color:var(--acc)}
+.wl-it i{display:block;aspect-ratio:16/10;border-radius:9px;background:var(--bg2) center/cover}.wl-it span{display:block;font-size:12px;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
