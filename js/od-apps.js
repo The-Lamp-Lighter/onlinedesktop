@@ -80,13 +80,14 @@ function decorate(el, ifr, a){
     <button data-ub="reload" title="${esc(x("reload"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
     <button data-ub="out" title="${esc(x("out"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
     <button data-ub="always" class="txt">${esc(x("always"))}</button>`;
+  if(prefs.hideUbHint) bar.hidden = true;
   el.insertBefore(bar, ifr);
   bar.addEventListener("click", e => {
     const b = e.target.closest("[data-ub]"); if(!b) return;
     const hb = bar.querySelector(".ub-h");
     if(b.dataset.ub === "hx"){ hb.querySelector("i").hidden = true; b.hidden = true; hb.querySelector(".ub-ch").hidden = false; return; }
-    if(b.dataset.ub === "hnow"){ hb.hidden = true; return; }
-    if(b.dataset.ub === "hnever"){ prefs.hideUbHint = true; savePrefs(); document.querySelectorAll(".ub .ub-h").forEach(h => h.hidden = true); return; }
+    if(b.dataset.ub === "hnow"){ bar.hidden = true; return; }
+    if(b.dataset.ub === "hnever"){ prefs.hideUbHint = true; savePrefs(); document.querySelectorAll(".ub").forEach(h => h.hidden = true); return; }
     if(b.dataset.ub === "reload"){ try{ ifr.src = a.url; }catch(_){} }
     else if(b.dataset.ub === "out"){ window.open(a.url, "_blank", "noopener"); }
     else if(b.dataset.ub === "always"){ const ua = (st.userApps || []).find(u => u.id === a.id); if(ua){ ua.mode = "window"; reg(ua); saveState(); } window.open(a.url, "_blank", "noopener"); closeTab(a.id); refreshUI(); toast(a.name, x("inWin"), "ok"); }
