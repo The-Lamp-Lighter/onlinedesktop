@@ -9,6 +9,7 @@ const S = {
   cancel:["Cancelar","Cancel","Cancelar"], save:["Salvar","Save","Guardar"], remove:["Remover","Remove","Quitar"], edit:["Editar","Edit","Editar"],
   none:["Nenhum app por link ainda.","No link apps yet.","Aún no hay apps por enlace."], bad:["Digite um endereço válido (https://…)","Enter a valid address (https://…)","Escribe una dirección válida (https://…)"],
   warn:["Esse site costuma recusar abrir dentro de outro site. Sugestão: abrir em janela própria.","This site usually refuses to open inside another site. Suggestion: open in its own window.","Este sitio suele negarse a abrirse dentro de otro sitio. Sugerencia: abrir en ventana propia."],
+  hideNow:["Não mostrar","Don't show","No mostrar"], hideNever:["Não mostrar nunca mais","Never show again","No mostrar nunca más"], close:["Fechar aviso","Close notice","Cerrar aviso"],
   hint:["Se a página ficar em branco, o site não permite abrir aqui.","If the page stays blank, the site does not allow opening here.","Si la página queda en blanco, el sitio no permite abrirse aquí."],
   reload:["Recarregar","Reload","Recargar"], out:["Abrir em janela própria","Open in own window","Abrir en ventana propia"], always:["Sempre abrir fora","Always open outside","Abrir siempre fuera"],
   desc:["Atalho para","Shortcut to","Acceso directo a"], noteSafe:["O site abre isolado: não consegue mexer nos seus dados do OnlineDesktop.","The site opens isolated: it cannot touch your OnlineDesktop data.","El sitio se abre aislado: no puede tocar tus datos de OnlineDesktop."]
@@ -44,7 +45,7 @@ function reg(ua){
   if(ua.mode === "window") o.external = ua.url;
   if(ap) Object.assign(ap, o, ua.mode === "window" ? {} : {external:undefined}); else APPS.push(o);
 }
-function load(){ (st.userApps || []).forEach(ua => { reg(ua); if(!ua.icon && !ua.iconOk) probe(ua, true); }); }
+function load(){ for(let i = APPS.length - 1; i >= 0; i--) if(APPS[i].custom && !APPS[i].id) APPS.splice(i, 1); delete ICONS[""]; (st.userApps || []).forEach(ua => { reg(ua); if(!ua.icon && !ua.iconOk) probe(ua, true); }); }
 function refreshUI(){ if(window.renderRail) renderRail(); if(window.renderTabs) renderTabs(); if(st.active === "home") renderHome(); if(dlg.open && sheet.dataset.view === "uapps") sheet.innerHTML = manageHtml(); }
 
 /* descobre o ícone do site: carrega a imagem; se for o globinho padrão (16px) usa a letra */
@@ -57,7 +58,7 @@ function probe(ua, quiet){
       if(im.naturalWidth <= 16){ res(false); return; }
       ua.iconOk = true;
       try{ const r = await fetch(ua.iconUrl, {mode:"cors"}); if(r.ok){ const b = await r.blob(); if(b.size < 120000){ const du = await new Promise(rs => { const fr = new FileReader(); fr.onload = () => rs(fr.result); fr.readAsDataURL(b); }); ua.icon = du; if(!ua.colorSet) ua.color = await dominant(du) || ua.color; } } }catch(e){}
-      reg(ua); if(!quiet || true){ saveState(); refreshUI(); } res(true);
+      if(ua.id && (st.userApps || []).some(u => u.id === ua.id)){ reg(ua); saveState(); refreshUI(); } res(true);
     };
     im.onerror = () => res(false);
     im.referrerPolicy = "no-referrer"; im.src = ua.iconUrl;
@@ -74,13 +75,18 @@ function decorate(el, ifr, a){
   ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals allow-presentation allow-pointer-lock");
   ifr.setAttribute("referrerpolicy", "no-referrer"); el.classList.add("u");
   const bar = document.createElement("div"); bar.className = "ub";
-  bar.innerHTML = `<span class="ic">${icon(a.id)}</span><b>${esc(a.host || a.name)}</b><span class="ub-h">${esc(x("hint"))}</span>
+  const showH = !prefs.hideUbHint;
+  bar.innerHTML = `<span class="ic">${icon(a.id)}</span><b>${esc(a.host || a.name)}</b>${showH ? `<span class="ub-h"><i>${esc(x("hint"))}</i><button class="ub-x" data-ub="hx" title="${esc(x("close"))}" aria-label="${esc(x("close"))}">✕</button><span class="ub-ch" hidden><button class="txt" data-ub="hnow">${esc(x("hideNow"))}</button><button class="txt" data-ub="hnever">${esc(x("hideNever"))}</button></span></span>` : `<span class="ub-h"></span>`}
     <button data-ub="reload" title="${esc(x("reload"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
     <button data-ub="out" title="${esc(x("out"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
     <button data-ub="always" class="txt">${esc(x("always"))}</button>`;
   el.insertBefore(bar, ifr);
   bar.addEventListener("click", e => {
     const b = e.target.closest("[data-ub]"); if(!b) return;
+    const hb = bar.querySelector(".ub-h");
+    if(b.dataset.ub === "hx"){ hb.querySelector("i").hidden = true; b.hidden = true; hb.querySelector(".ub-ch").hidden = false; return; }
+    if(b.dataset.ub === "hnow"){ hb.hidden = true; return; }
+    if(b.dataset.ub === "hnever"){ prefs.hideUbHint = true; savePrefs(); document.querySelectorAll(".ub .ub-h").forEach(h => h.hidden = true); return; }
     if(b.dataset.ub === "reload"){ try{ ifr.src = a.url; }catch(_){} }
     else if(b.dataset.ub === "out"){ window.open(a.url, "_blank", "noopener"); }
     else if(b.dataset.ub === "always"){ const ua = (st.userApps || []).find(u => u.id === a.id); if(ua){ ua.mode = "window"; reg(ua); saveState(); } window.open(a.url, "_blank", "noopener"); closeTab(a.id); refreshUI(); toast(a.name, x("inWin"), "ok"); }
