@@ -3,7 +3,7 @@
    Catálogo: apps, skins, itens da Coleção e textos nos 3 idiomas.
    Para adicionar um app: uma entrada em APPS e uma pasta em apps/<id>/.
    ========================================================================== */
-const OD_VERSION = "1.2.2";
+const OD_VERSION = "1.2.3";
 
 const ICONS = {
   logo:`<svg viewBox="0 0 100 100"><defs><linearGradient id="odbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241B55"/><stop offset="1" stop-color="#0E0B1F"/></linearGradient><linearGradient id="odg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF6FB1"/></linearGradient><radialGradient id="odgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5FE3FF" stop-opacity=".9"/><stop offset="1" stop-color="#5FE3FF" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#odbg)"/><circle cx="50" cy="50" r="28" fill="none" stroke="url(#odg)" stroke-width="9"/><circle cx="72.6" cy="33.5" r="12" fill="#150F33"/><circle cx="72.6" cy="33.5" r="7.5" fill="#5FE3FF"/><circle cx="72.6" cy="33.5" r="16" fill="url(#odgl)"/></svg>`,

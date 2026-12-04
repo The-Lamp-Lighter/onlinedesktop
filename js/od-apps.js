@@ -76,16 +76,17 @@ function decorate(el, ifr, a){
   ifr.setAttribute("referrerpolicy", "no-referrer"); el.classList.add("u");
   const bar = document.createElement("div"); bar.className = "ub";
   const showH = !prefs.hideUbHint;
-  bar.innerHTML = `<span class="ic">${icon(a.id)}</span><b>${esc(a.host || a.name)}</b>${showH ? `<span class="ub-h"><i>${esc(x("hint"))}</i><button class="ub-x" data-ub="hx" title="${esc(x("close"))}" aria-label="${esc(x("close"))}">✕</button><span class="ub-ch" hidden><button class="txt" data-ub="hnow">${esc(x("hideNow"))}</button><button class="txt" data-ub="hnever">${esc(x("hideNever"))}</button></span></span>` : `<span class="ub-h"></span>`}
+  bar.innerHTML = `<span class="ic">${icon(a.id)}</span><b>${esc(a.host || a.name)}</b><span class="ub-h"><i>${showH ? esc(x("hint")) : ""}</i><span class="ub-ch" hidden><button class="txt" data-ub="hnow">${esc(x("hideNow"))}</button><button class="txt" data-ub="hnever">${esc(x("hideNever"))}</button></span></span>
     <button data-ub="reload" title="${esc(x("reload"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
     <button data-ub="out" title="${esc(x("out"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
-    <button data-ub="always" class="txt">${esc(x("always"))}</button>`;
+    <button data-ub="always" class="txt">${esc(x("always"))}</button>
+    <button class="ub-x" data-ub="hx" title="${esc(x("close"))}" aria-label="${esc(x("close"))}">✕</button>`;
   if(prefs.hideUbHint) bar.hidden = true;
   el.insertBefore(bar, ifr);
   bar.addEventListener("click", e => {
     const b = e.target.closest("[data-ub]"); if(!b) return;
     const hb = bar.querySelector(".ub-h");
-    if(b.dataset.ub === "hx"){ hb.querySelector("i").hidden = true; b.hidden = true; hb.querySelector(".ub-ch").hidden = false; return; }
+    if(b.dataset.ub === "hx"){ const ch = hb.querySelector(".ub-ch"); ch.hidden = !ch.hidden; hb.querySelector("i").hidden = !ch.hidden; return; }
     if(b.dataset.ub === "hnow"){ bar.hidden = true; return; }
     if(b.dataset.ub === "hnever"){ prefs.hideUbHint = true; savePrefs(); document.querySelectorAll(".ub").forEach(h => h.hidden = true); return; }
     if(b.dataset.ub === "reload"){ try{ ifr.src = a.url; }catch(_){} }

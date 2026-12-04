@@ -671,3 +671,5 @@ body.glass .frame .loading{background:color-mix(in srgb,var(--bg) var(--win-a,10
 .ub-ch .txt:hover{background:rgba(255,255,255,.18)}
 .ub-h[hidden],.ub-ch[hidden],.ub-h i[hidden],.ub-x[hidden]{display:none!important}
 .ub[hidden]{display:none!important}
+.ub-x{flex:none!important;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}.ub-h i[hidden]{display:none!important}
+.ub-x{width:28px!important;height:28px!important;background:rgba(255,255,255,.14)!important;color:inherit!important;font-size:13px!important}
