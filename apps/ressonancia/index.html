@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.13.0" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.13.0"></script><script src="i18n.js?v=1.13.0"></script>
+<script src="../../shared/od-bridge.js?v=1.13.1" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.13.1"></script><script src="i18n.js?v=1.13.1"></script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ressonância: um visualizador de som que reage a qualquer áudio, com 10 skins, tremor na batida e jogo do dinossauro em sala com amigos.">
@@ -212,6 +212,14 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 body.intro.intro-hud #ui{opacity:1}
 .i-tour{padding-bottom:clamp(0px,9vh,90px)}
 .sbtn.wide{grid-column:1/-1}
+.srow{position:relative;display:flex;min-width:0}.srow .sbtn{flex:1;padding-right:30px}
+.hq{position:absolute;right:6px;top:50%;translate:0 -50%;width:19px;height:19px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;font:600 11px/1 var(--mono);display:grid;place-items:center;cursor:pointer;opacity:.55;padding:0}
+.hq:hover{opacity:1}.srow:has(.sbtn[aria-pressed="true"]) .hq{color:var(--bg)}
+.man h4{margin:14px 0 3px;font-weight:700;font-size:13.5px;line-height:1.3}
+.man code{font:500 12px/1.3 var(--mono);letter-spacing:0;padding:1px 5px;border:1px solid var(--line);border-radius:5px;background:var(--chip);word-break:break-all}
+.man .step{counter-reset:st;list-style:none;padding-left:0}.man .step li{counter-increment:st;padding-left:26px;position:relative}.man .step li::before{content:counter(st);position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);font:600 10.5px/17px var(--mono);text-align:center}
+.man .dl{display:inline-flex;align-items:center;gap:8px;margin:8px 0 2px;padding:9px 14px;border-radius:10px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);font:600 13px/1 var(--sans,inherit);cursor:pointer}
+.man section.hl{animation:manHl 1.6s ease}@keyframes manHl{0%,60%{background:color-mix(in srgb,var(--accent,#B26BFF) 9%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){
   .w,.i-title .l{animation:none;opacity:1;translate:none;filter:none}
   .i-spot::after{animation:none}
@@ -483,16 +491,26 @@ body.intro.intro-hud .brand,body.intro.intro-hud .read{opacity:0}
       <div class="col">
         <p class="lab">Fonte do som</p>
         <div class="src">
+          <div class="srow">
           <button class="sbtn" id="sDisplay" aria-pressed="false">
-            <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.2"/><path d="M5.5 14h5M8 11v3"/></svg>Áudio do computador</button>
+              <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.2"/><path d="M5.5 14h5M8 11v3"/></svg>Áudio do computador</button>
+            <button class="hq" type="button" data-man="man-display" aria-label="Como funciona (abre o manual)" title="Como funciona">?</button></div>
+          <div class="srow">
           <button class="sbtn" id="sInput" aria-pressed="false">
-            <svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>Entrada de áudio</button>
+              <svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>Entrada de áudio</button>
+            <button class="hq" type="button" data-man="man-input" aria-label="Como funciona (abre o manual)" title="Como funciona">?</button></div>
+          <div class="srow">
           <button class="sbtn" id="sExt" aria-pressed="false" title="Som de uma guia pela extensão (sem a faixa do navegador)">
-            <svg viewBox="0 0 16 16"><path d="M6.5 2.5h3v2a1.5 1.5 0 1 1 0 3v0h3v3h-2a1.5 1.5 0 1 0-3 0h-3v-3h2a1.5 1.5 0 1 0 0-3z"/></svg>Extensão</button>
+              <svg viewBox="0 0 16 16"><path d="M6.5 2.5h3v2a1.5 1.5 0 1 1 0 3v0h3v3h-2a1.5 1.5 0 1 0-3 0h-3v-3h2a1.5 1.5 0 1 0 0-3z"/></svg>Extensão</button>
+            <button class="hq" type="button" data-man="man-ext" aria-label="Como funciona (abre o manual)" title="Como funciona">?</button></div>
+          <div class="srow">
           <button class="sbtn" id="sFile" aria-pressed="false">
-            <svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>Arquivo de música</button>
+              <svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>Arquivo de música</button>
+            <button class="hq" type="button" data-man="man-file" aria-label="Como funciona (abre o manual)" title="Como funciona">?</button></div>
+          <div class="srow">
           <button class="sbtn" id="sDemo" aria-pressed="false">
-            <svg viewBox="0 0 16 16"><path d="M1.5 8h2l1.5-5 2.5 10 2-8 1.5 3h2"/></svg>Demo</button>
+              <svg viewBox="0 0 16 16"><path d="M1.5 8h2l1.5-5 2.5 10 2-8 1.5 3h2"/></svg>Demo</button>
+            <button class="hq" type="button" data-man="man-demo" aria-label="Como funciona (abre o manual)" title="Como funciona">?</button></div>
         </div>
         <select class="sel" id="devSel" aria-label="Dispositivo de entrada de áudio" hidden></select>
         <input type="file" id="fileIn" accept="audio/*,video/*" hidden>
@@ -506,7 +524,7 @@ body.intro.intro-hud .brand,body.intro.intro-hud .read{opacity:0}
           <time id="tTime">0:00</time>
         </div>
         <p class="hint" id="popHint" hidden style="margin-bottom:8px"><button class="btn" id="popBtn" type="button" style="all:unset;cursor:pointer;color:var(--accent,#B26BFF);font-weight:700;text-decoration:underline">↗ Abrir em janela própria (necessário para capturar o áudio do computador)</button></p>
-        <p class="hint" id="hint">Chrome e Edge: escolha uma aba ou a tela inteira e marque “Compartilhar áudio”. O navegador mostra uma faixa de “compartilhando” no topo: ela é do próprio navegador, não existe configuração para escondê-la e nenhuma página consegue removê-la. Para ficar sem a faixa, use “Entrada de áudio” com um dispositivo que carregue o som do computador: no Windows, a “Mixagem estéreo” (se o seu driver tiver; habilite em Configurações de som › Gravação) ou um cabo virtual; no Linux, o “Monitor of …” da saída. A forma mais simples: instale a extensão da pasta extension/ressonancia-audio (veja o LEIA-ME.txt), clique no ícone dela na guia do Spotify e use a fonte “Extensão”.</p>
+        <p class="hint" id="hint">Dica: o <b>?</b> ao lado de cada fonte explica como ela funciona. Para ouvir o Spotify sem a faixa de “compartilhando” do navegador, use a fonte <b>Extensão</b>.</p>
       </div>
       <div class="col sliders">
         <label class="sl"><span>Sensibilidade</span><output id="oSens">1,0×</output><input type="range" id="rSens" min=".4" max="2.4" step=".01" value="1"></label>
@@ -627,12 +645,65 @@ body.intro.intro-hud .brand,body.intro.intro-hud .read{opacity:0}
     <h3>O que é</h3>
     <p>Ressonância transforma qualquer som em arte que se move. O fundo reage à música, às batidas e à intensidade do que está tocando. Nada é gravado nem enviado: o som é analisado só no seu navegador.</p>
     <h3>De onde vem o som</h3>
-    <ul>
-      <li><b>Áudio do computador:</b> capta o que toca em uma aba ou na tela. No Chrome/Edge, escolha a aba e marque “Compartilhar áudio”. Não funciona em todos os navegadores.</li>
-      <li><b>Entrada de áudio:</b> usa o microfone ou outra entrada. O navegador pede permissão.</li>
-      <li><b>Arquivo de música:</b> escolha um arquivo do seu computador. Espaço pausa e retoma.</li>
-      <li><b>Demo:</b> três músicas próprias, geradas no navegador, para testar sem precisar de nada.</li>
-    </ul>
+    <p>Ressonância precisa de um som para reagir. Há cinco fontes, no painel “Fonte do som”. O <b>?</b> ao lado de cada uma abre esta página direto no trecho dela. Nenhum som é gravado nem enviado para a internet: tudo é analisado no seu navegador.</p>
+    <section id="man-display">
+      <h4>Áudio do computador (compartilhar aba ou tela)</h4>
+      <p>Usa o recurso do navegador “compartilhar aba/tela com áudio”. Serve para ouvir o que toca em outra aba (Spotify Web, YouTube…) ou o som do computador.</p>
+      <ol class="step"><li>Clique em <b>Áudio do computador</b>.</li><li>Na janela do navegador, escolha uma <b>aba</b> (melhor, só capta ela) ou <b>tela inteira</b>.</li><li>Marque <b>Compartilhar áudio</b> e confirme.</li></ol>
+      <ul>
+        <li class="warn"><b>A faixa “Compartilhando…” no topo é do navegador.</b> Ela aparece sempre que um site capta uma aba ou tela, mesmo em tela cheia. Não existe configuração para esconder e nenhuma página consegue removê-la. Se ela atrapalha, use a fonte <b>Extensão</b> (abaixo), que não mostra a faixa.</li>
+        <li>Só Chrome e Edge entregam o som. Firefox e derivados (FireDragon) aceitam o pedido mas não enviam áudio.</li>
+        <li>Se aparecer “Nenhum áudio foi compartilhado”, você esqueceu de marcar <b>Compartilhar áudio</b> ou escolheu uma janela (janelas não têm áudio; use aba ou tela).</li>
+        <li>Dentro do OnlineDesktop pode ser preciso usar o botão <b>↗ Abrir em janela própria</b> que aparece no painel, porque alguns navegadores só liberam a captura numa página aberta sozinha.</li>
+      </ul>
+    </section>
+    <section id="man-input">
+      <h4>Entrada de áudio (microfone ou outra entrada)</h4>
+      <p>Capta um dispositivo de <b>gravação</b> do computador: o microfone, uma entrada de linha (Line In) ou uma “mixagem” que carregue o som do PC. O navegador pede permissão para usar o microfone; aparece só um ícone pequeno, sem faixa.</p>
+      <ul>
+        <li>Depois de ligar, aparece uma lista para trocar de dispositivo.</li>
+        <li><b>Windows:</b> para captar o som do PC por aqui você precisa de um dispositivo chamado <b>Mixagem estéreo</b> (<i>Stereo Mix</i>). Abra Configurações de som › Mais configurações de som › aba Gravação, clique com o direito na área vazia, marque “Mostrar dispositivos desabilitados” e habilite a Mixagem estéreo. Muitos drivers (principalmente notebooks e Realtek novos) <b>não oferecem</b> esse dispositivo; nesse caso use a fonte Extensão.</li>
+        <li><b>Linux:</b> escolha na lista o <b>Monitor of …</b> da sua saída de som.</li>
+        <li>O navegador <b>não consegue</b> captar a “saída” (fones ou caixas) diretamente: só entradas. Por isso a mixagem ou o monitor precisam existir no sistema.</li>
+        <li>Se só aparecerem microfones, o som tocado pelo computador não será captado por aqui.</li>
+      </ul>
+    </section>
+    <section id="man-ext">
+      <h4>Extensão (som de uma aba, sem a faixa)</h4>
+      <p>É a forma mais simples de ouvir o <b>Spotify Web</b> (ou qualquer aba) no Reator <b>sem a faixa de compartilhamento</b>. Uma extensão minúscula do Chrome/Edge capta o som <b>só da aba</b> em que você clicou, devolve o som normalmente aos seus alto-falantes e manda os dados para o Ressonância. Ela não envia nada para a internet.</p>
+      <h4>1. Baixar e instalar (uma vez, 1 minuto)</h4>
+      <button class="dl" id="extDl" type="button">⬇ Baixar a extensão (.zip)</button>
+      <ol class="step">
+        <li>Clique em <b>Baixar a extensão</b> e <b>extraia</b> o .zip (botão direito › Extrair tudo). Você terá uma pasta <code>ressonancia-audio</code>. Guarde-a num lugar fixo: se apagar a pasta, a extensão some.</li>
+        <li>Abra <code>chrome://extensions</code> (no Edge: <code>edge://extensions</code>) e ligue <b>Modo do desenvolvedor</b> (canto da página).</li>
+        <li>Clique em <b>Carregar sem compactar</b> e selecione a pasta <code>ressonancia-audio</code>.</li>
+        <li>Opcional: no ícone de quebra-cabeça da barra do navegador, <b>fixe</b> a extensão para o ícone ficar sempre visível.</li>
+      </ol>
+      <p class="note"><b>Por que não instala com um clique?</b> O Chrome só instala extensões com um clique quando elas estão na loja oficial (Chrome Web Store). Uma página não tem permissão de instalar nada sozinha, e isso protege você. Por isso o caminho é baixar e carregar a pasta. O Chrome pode mostrar um aviso de “extensões do modo desenvolvedor” ao abrir; é normal.</p>
+      <h4>2. Usar</h4>
+      <ol class="step">
+        <li>Abra a aba do Spotify Web (ou YouTube etc.) e dê play.</li>
+        <li>Com <b>essa aba na frente</b>, clique no ícone da extensão. Aparece <b>ON</b> no ícone e um pontinho de gravação na aba. Você continua ouvindo normalmente.</li>
+        <li>Volte ao Ressonância e escolha <b>Extensão</b> como fonte.</li>
+        <li>Para parar, clique de novo no ícone da extensão (na aba que está sendo captada).</li>
+      </ol>
+      <ul>
+        <li>Capta só a aba escolhida, não o computador inteiro: notificações e outros programas não entram.</li>
+        <li>Se mudar de música, nada a fazer. Se trocar de aba para captar outra, clique no ícone <b>duas vezes</b> (parar e começar) na aba nova.</li>
+        <li>Funciona nos endereços <code>https://*.github.io</code> e <code>localhost</code>. Se o seu OnlineDesktop estiver em outro endereço, abra o arquivo <code>manifest.json</code> da pasta, acrescente o endereço em <code>"matches"</code> (por exemplo <code>"https://meusite.com/*"</code>) e clique em recarregar na página de extensões.</li>
+        <li>Pode haver uma pequena defasagem (uma fração de segundo) entre o som e o visual.</li>
+        <li>Se o Ressonância disser “Não achei a extensão”, ela não está instalada/ligada, ou a página foi aberta antes de instalar: recarregue a página.</li>
+        <li>Se o ícone mostrar <b>!</b>, o Chrome recusou a captura: clique de novo com a aba de áudio na frente (páginas internas do navegador, como <code>chrome://</code>, não podem ser captadas).</li>
+      </ul>
+    </section>
+    <section id="man-file">
+      <h4>Arquivo de música</h4>
+      <p>Escolha arquivos do computador (MP3, WAV, OGG, FLAC, M4A). Eles entram na <b>fila</b> (barra lateral, tecla Q) e tocam com os controles do próprio Ressonância: tocar/pausar (Espaço), barra de posição, anterior/próxima. É a fonte mais completa: mostra nome, artista e capa quando o arquivo tem essas informações. Nada é enviado: o arquivo só é lido aqui.</p>
+    </section>
+    <section id="man-demo">
+      <h4>Demo</h4>
+      <p>Três músicas feitas pelo próprio site (Vitrine, Neon Noturno e Maré Baixa), geradas no navegador, para testar sem precisar de nada. Trocam sozinhas depois de uns 90 segundos.</p>
+    </section>
     <h3>Skins e Mix</h3>
     <p>São 17 estilos visuais. Troque pelos chips da parte de baixo (role para o lado com a roda do mouse, arrastando ou com o dedo; os três pontinhos ao lado abrem a galeria com miniaturas), pelas setas ← → ou pelas teclas 1 a 0. O <b>Mix</b> (tecla M) troca de skin sozinho a cada 14 segundos, com transição suave. Escolher uma skin manualmente desliga o Mix.</p>
     <h3>Fila de músicas (barra lateral)</h3>
@@ -653,8 +724,17 @@ body.intro.intro-hud .brand,body.intro.intro-hud .read{opacity:0}
       <li><b>Brilhos (✦):</b> Personalizar. Abre a lista de efeitos do site (pétalas, vagalumes, neve, confete…). Cada efeito é ganho jogando; os já coletados podem ser ligados e desligados ali.</li>
       <li><b>Casa:</b> volta à tela de abertura.</li>
       <li><b>Sol/lua:</b> tema claro ou escuro (tecla T).</li>
-      <li><b>Tela cheia</b> (tecla F) e <b>olho</b>: esconde a interface (tecla H).</li>
+      <li><b>Tela cheia</b> (tecla F).</li>
+      <li><b>Modo reator</b> (botão ◎, tecla Z): esconde <b>toda</b> a interface, sem que ela volte ao mexer o mouse, e liga a imersão do OnlineDesktop (some o menu lateral e as abas) para o visualizador ocupar a tela. Sai com <b>Z</b>, <b>Esc</b> ou <b>duplo clique</b>.</li>
+      <li><b>Olho</b> (tecla H): esconde a interface, mas ela reaparece quando você mexe o mouse e some de novo depois de uns segundos parado.</li>
       <li><b>?</b>: este manual.</li>
+    </ul>
+    <h3>Controles (painel de baixo)</h3>
+    <ul>
+      <li>O botão <b>Controles</b> abre e fecha o painel. Nele ficam a <b>Fonte do som</b>, o <b>Estado</b> (mensagens e dicas) e os três ajustes.</li>
+      <li><b>Sensibilidade:</b> o quanto o visual reage. Aumente se o som é baixo; reduza se tudo fica “estourado”.</li>
+      <li><b>Tremor da interface:</b> a força do tremor da tela a cada batida (0% desliga).</li>
+      <li><b>Velocidade:</b> o ritmo das animações das skins.</li>
     </ul>
     <h3>Leituras no topo</h3>
     <p><b>BPM</b> é o ritmo estimado da música (batidas por minuto). <b>Pico</b> é a frequência mais forte no momento, em Hz. A barrinha mostra a intensidade. A interface treme de leve a cada batida.</p>
@@ -854,7 +934,7 @@ window.__rzDbg=()=>{let e=0;try{an.getByteFrequencyData(fdata);e=fdata.reduce((a
 async function useExt(){
   if(!ensureAudio()){say('Este navegador não tem Web Audio.');return}
   Ext.ok=false;extHello();await new Promise(r=>setTimeout(r,500));
-  if(!Ext.ok){say('Não achei a extensão “Ressonância · Áudio da guia”. Instale a pasta extension/ressonancia-audio (instruções no LEIA-ME.txt) e recarregue esta página.');return}
+  if(!Ext.ok){say('Não achei a extensão “Ressonância · Áudio da guia”. Abri o manual na seção Extensão: lá você baixa e instala (1 minuto).');openManual('man-ext');return}
   stopSources();
   Ext.q=[];Ext.qn=0;Ext.pos=0;
   const node=ac.createScriptProcessor(2048,1,1);Ext.node=node;
@@ -3359,6 +3439,39 @@ $('#bRoom').addEventListener('click',()=>rm.hidden?openRoom():hideRoom());
 $('#rmClose').addEventListener('click',hideRoom);
 const mn=$('#manual');
 function toggleManual(){if(!mn.hidden){mn.hidden=true;return}if(body.classList.contains('intro'))return;rm.hidden=true;mn.hidden=false;mn.querySelector('.m-card').scrollTop=0;wake()}
+
+/* ───── manual: botões "?" e download da extensão ───── */
+function openManual(id){
+  if(mn.hidden){if(body.classList.contains('intro'))return;rm.hidden=true;mn.hidden=false;wake()}
+  const t=id&&document.getElementById(id);const card=mn.querySelector('.m-card');
+  if(t){card.scrollTop=Math.max(0,t.offsetTop-card.offsetTop-12);t.classList.remove('hl');void t.offsetWidth;t.classList.add('hl')}else card.scrollTop=0;
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-man]');if(b){e.preventDefault();openManual(b.dataset.man)}});
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=~0;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+function makeZip(files){ /* sem compressão (método 0): simples e confiável */
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date();
+  const dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xffff,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xffff;
+  for(const [name,data] of files){
+    const nm=enc.encode(name),crc=crc32(data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+data.length;
+  }
+  const csz=cen.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'});
+}
+function downloadExt(){
+  const B=window.RZ_EXT;if(!B){say('Não achei os arquivos da extensão nesta versão.');return}
+  const files=Object.entries(B.files).map(([n,f])=>[n,Uint8Array.from(atob(f.b),c=>c.charCodeAt(0))]);
+  const blob=makeZip(files),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='ressonancia-audio-extensao.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  say('Extensão baixada. Extraia o .zip e siga os passos do manual (seção Extensão).');
+}
+$('#extDl').addEventListener('click',downloadExt);
 $('#bHelp').addEventListener('click',toggleManual);
 $('#mnClose').addEventListener('click',()=>{mn.hidden=true});
 mn.addEventListener('click',e=>{if(e.target===mn)mn.hidden=true});
@@ -3888,5 +4001,6 @@ if(window.OD&&OD.inOD){
 })();
 </script>
 
+<script src="ext-bundle.js?v=1.13.1"></script>
 </body>
 </html>
