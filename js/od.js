@@ -155,7 +155,7 @@ function closeTab(id){
   else { renderTabs(); renderRail(); saveState(); }
 }
 function sendPrefs(force, onlyId){
-  const p = {lang:prefs.lang, skin:prefs.skin, mode:prefs.applyApps ? effMode() : "auto", accent:PAL.acc, glass:window.ODWall ? ODWall.info() : null};
+  const p = {lang:prefs.lang, skin:prefs.skin, mode:prefs.applyApps ? effMode() : "auto", accent:PAL.acc, glass:window.ODWall ? ODWall.info() : null, lite:!!prefs.lite};
   for(const [id, f] of Object.entries(frames)){
     if(onlyId && id !== onlyId) continue;
     try{ f.iframe.contentWindow.postMessage({od:"prefs", prefs:p, force:!!force}, "*"); }catch(e){}
@@ -319,8 +319,9 @@ let wallId = null, wallObj = null, wallOn = true, wallRaf = 0, wallT0 = performa
 function wallReset(){ wallId = null; }
 function wallVisible(){
   const wl = window.ODWall && ODWall.info(), custom = !!(window.ODWall && ODWall.has());
-  wc.style.display = custom ? "none" : "";
-  wallOn = !custom && !document.hidden && (st.active === "home" || !!wl);
+  const lite = !!(window.ODLite && ODLite.on());
+  wc.style.display = custom || lite ? "none" : "";
+  wallOn = !lite && !custom && !document.hidden && (st.active === "home" || !!wl);
   if(wallOn && !wallRaf) wallRaf = requestAnimationFrame(wallLoop);
 }
 function wallLoop(now){
@@ -339,7 +340,7 @@ document.addEventListener("visibilitychange", () => { wallVisible(); fxVisible()
 /* ---------- efeitos (camada por cima de tudo, sem pegar cliques) ---------- */
 const fc = $("#fx"), fg = fc.getContext("2d");
 let fxRaf = 0, fxParts = {}, fxT0 = performance.now(), fxBursts = [], fxTrail = [], fxRipples = [];
-const fxActive = () => ITEMS.filter(i => i.kind === "effect" && owns(i.id) && st.equip.effects[i.id]).map(i => i.rz);
+const fxActive = () => (window.ODLite && ODLite.on()) ? [] : ITEMS.filter(i => i.kind === "effect" && owns(i.id) && st.equip.effects[i.id]).map(i => i.rz);
 function fxVisible(){
   const act = fxActive();
   document.body.classList.toggle("glow-on", act.includes("glow"));
@@ -478,6 +479,7 @@ dlg.addEventListener("cancel", e => { if(sheet.dataset.view === "welcome") e.pre
 function openAppearance(){
   const m = prefs.mode;
   openSheet("appearance", head(t("appearance")) + `<div class="sh-body">
+    ${window.ODLite ? ODLite.html() : ""}
     <p class="lbl-h">${esc(t("mode"))}</p>
     <div class="seg">${["light", "dark", "auto"].map(k => `<button class="${m === k ? "on" : ""}" data-act="set-mode" data-mode="${k}">${esc(t(k))}</button>`).join("")}</div>
     <label class="check"><input type="checkbox" id="apply-apps" ${prefs.applyApps ? "checked" : ""}> ${esc(t("applyToApps"))}</label>
@@ -612,7 +614,7 @@ function renderPalette(){
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const acts = [["home", t("a_home"), SVG.home], ["appearance", t("a_appearance"), SVG.palette], ["collection", t("a_collection"), SVG.star], ["backup", t("a_backup"), SVG.cloud], ["profile", t("a_profile"), SVG.user], ["lang", t("a_lang"), SVG.globe]].concat(window.ODStats ? [["stats", ODStats.label("title"), SVG.star]] : []);
   const apps = APPS.filter(a => !q || norm(a.name + " " + L(a.desc)).includes(q)).map(a => ({act:"open", app:a.id, label:a.name, ic:icon(a.id), sub:t("g_" + a.group)}));
-  const ac = (window.ODApps ? acts.concat([ODApps.act()]) : acts).filter(a => !q || norm(a[1]).includes(q)).map(a => ({act:a[0], label:a[1], ic:a[2]}));
+  const ac = (window.ODApps ? acts.concat([ODApps.act()]) : acts).concat(window.ODTerm ? [ODTerm.act()] : []).filter(a => !q || norm(a[1]).includes(q)).map(a => ({act:a[0], label:a[1], ic:a[2]}));
   const dat = window.ODSys ? ODSys.search(q) : [];
   palItems = [...apps, ...dat, ...ac]; palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
   let i = 0;
@@ -677,7 +679,7 @@ function run(act, d){
     case "man-go": ODManual.go(+d.i); break;
     case "lock": closePops(); if(window.ODLock) ODLock.lock(); break;
     case "pw-change": if(window.ODLock) ODLock.panel("pw"); break;
-    default: if(window.ODApps && ODApps.run(act, d)) break; if(window.ODSys && ODSys.run(act, d)) break; if(window.ODX) ODX.run(act, d);
+    default: if(window.ODTerm && ODTerm.runAct(act)) break; if(window.ODApps && ODApps.run(act, d)) break; if(window.ODSys && ODSys.run(act, d)) break; if(window.ODX) ODX.run(act, d);
   }
 }
 function openProfileKeep(){ const ph = draftPhoto, av = draftAvatar, n = $("#pf-name").value; openProfile(); draftPhoto = ph; draftAvatar = av; $("#pf-name").value = n; refreshProfileAv(); }
@@ -701,6 +703,7 @@ document.addEventListener("keydown", e => {
 function shortcut(k, e){
   if(k === "k"){ e && e.preventDefault(); pal.open ? pal.close() : openPalette(); }
   else if(k === "i"){ e && e.preventDefault(); run("immersion"); }
+  else if(k === "t"){ e && e.preventDefault(); if(window.ODTerm) ODTerm.toggle(); }
   else if(k === "h"){ e && e.preventDefault(); activate("home"); }
   else if(k === "l"){ e && e.preventDefault(); run("lock"); }
   else if(k === "save"){ if(window.ODLock) ODLock.save({manual:true}); }
@@ -757,7 +760,7 @@ function boot(){
   renderBell(); fxVisible(); updateBkDot();
   if(window.ODX) ODX.init();
   if(window.ODSys) ODSys.init();
-  if(window.ODWall) ODWall.apply();
+  if(window.ODLite && ODLite.on()) ODLite.apply(); else if(window.ODWall) ODWall.apply();
   if(window.ODTabs) ODTabs.init(); renderTabs();
   if(window.ODLock) ODLock.boot(); if(!st.profile) openWelcome();
   addEventListener("resize", () => { wallReset(); });

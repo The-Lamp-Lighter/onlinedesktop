@@ -19,7 +19,8 @@ const x = k => S[k][prefs.lang === "en" ? 1 : prefs.lang === "es" ? 2 : 0];
 const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let url = "", cur = null, inp = null, isVid = false;
 const vid = () => document.getElementById("wallvid");
-const A = () => Math.max(30, Math.min(100, +prefs.glassA || 100)), B = () => Math.max(0, Math.min(40, prefs.glassB == null ? 16 : +prefs.glassB));
+const lite = () => !!(window.ODLite && ODLite.on());
+const A = () => lite() ? 100 : Math.max(30, Math.min(100, +prefs.glassA || 100)), B = () => lite() ? 0 : Math.max(0, Math.min(40, prefs.glassB == null ? 16 : +prefs.glassB));
 const hasWall = () => !!url;
 const active = () => hasWall() || A() < 100;
 
@@ -36,7 +37,7 @@ function glass(){
 }
 /* imagem de fundo (lida de dentro do .odisk) */
 async function apply(){
-  const id = prefs.wallFile; let next = "", nv = isVid;
+  const id = lite() ? null : prefs.wallFile; let next = "", nv = isVid;
   if(id && cur !== id){
     try{ const f = ODFS.main, n = f.node(id); if(n && !n.d){ nv = f.kind(n) === "video"; const b = await f.blob(id); next = URL.createObjectURL(b); cur = id; } else { prefs.wallFile = null; savePrefs(); } }catch(e){ next = ""; }
     if(next){ if(url) URL.revokeObjectURL(url); url = next; isVid = nv; }
@@ -60,8 +61,8 @@ function html(){
     <label class="wl-sl"><span>${E(x("blur"))} <b id="gl-bv">${B()} px</b></span><input type="range" id="gl-b" min="0" max="40" step="1" value="${B()}"></label>
     <p class="mut wl-note">${E(x("glassNote"))}</p>`;
 }
-function imgFolder(){
-  const f = ODFS.main, names = Object.values(ODFS.NAMES).map(n => n.img.toLowerCase());
+function imgFolder(video){
+  const f = ODFS.main, names = Object.values(ODFS.NAMES).map(n => (video ? n.vid : n.img).toLowerCase());
   const d = f.children("root").find(n => n.d && names.includes(n.n.toLowerCase())); return d ? d.id : "root";
 }
 async function setFile(id){ prefs.wallFile = id; savePrefs(); await apply(); if(typeof openAppearance === "function") openAppearance(); }
@@ -75,7 +76,7 @@ function pickPc(){
     inp.addEventListener("change", async () => { const file = inp.files[0]; inp.value = ""; if(!file) return;
       if(!/^(image|video)\//.test(file.type)){ toast(x("bad"), "", "warn"); return; }
       if(file.size > 250e6){ toast(x("big"), file.name, "warn"); return; }
-      const n = await ODFS.main.write(imgFolder(), file.name, file, file.type); toast(x("saved"), n.n, "ok"); setFile(n.id); }); }
+      const n = await ODFS.main.write(imgFolder(/^video\//.test(file.type)), file.name, file, file.type); toast(x("saved"), n.n, "ok"); setFile(n.id); }); }
   inp.click();
 }
 function run(act, d){

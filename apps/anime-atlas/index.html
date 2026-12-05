@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/od-bridge.js" data-app="anime-atlas"></script>
+<script src="../../shared/od-bridge.js" data-app="anime-atlas"></script><script src="../../shared/od-i18n.js"></script><script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anime Atlas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='%23EC5A80' transform='rotate(-6 32 32)'/%3E%3Cpath d='M32 15l5 10.4 11.3 1.4-8.3 7.8 2.2 11.2L32 40.3l-10.2 5.5 2.2-11.2-8.3-7.8 11.3-1.4z' fill='%23fff' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -1253,7 +1253,7 @@ function statsHtml(){
     <div class="stat"><b>${nf.format(watched.length)}</b><span>animes vistos</span></div>
     <div class="stat"><b>${nf.format(eps)}</b><span>episódios</span></div>
     <div class="stat"><b>${days >= 1 ? nf.format(Math.round(days*10)/10) : nf.format(Math.round(mins/60))}</b><span>${days >= 1 ? "dias assistindo" : "horas assistindo"}</span></div>
-    <div class="stat"><b>${avg != null ? avg.toLocaleString("pt-BR",{maximumFractionDigits:1}) : "—"}</b><span>nota média</span></div>
+    <div class="stat"><b>${avg != null ? avg.toLocaleString((window.ODi18n?ODi18n.locale():"pt-BR"),{maximumFractionDigits:1}) : "—"}</b><span>nota média</span></div>
     <div class="stat"><b>${nf.format(list.filter(a=>a.my.status==="quero").length)}</b><span>na fila “quero ver”</span></div>
   </div>`;
 }
@@ -1619,7 +1619,7 @@ function renderPart(a, p){
     ["Duração", p.duration ? p.duration + (p.format === "MOVIE" ? " min" : " min/ep") : ""],
     ["Temporada", [SEASON[p.season], p.year].filter(Boolean).join(" ")],
     ["Estúdio", (p.studios||[]).join(", ")],
-    ["Nota no AniList", p.averageScore ? (p.averageScore/10).toLocaleString("pt-BR") + " / 10" : ""]
+    ["Nota no AniList", p.averageScore ? (p.averageScore/10).toLocaleString((window.ODi18n?ODi18n.locale():"pt-BR")) + " / 10" : ""]
   ].filter(([,v]) => v);
   const total = p.episodes || "?";
   let castHtml = "";
@@ -1692,7 +1692,7 @@ function renderDetail(){
     ["Direção", a.director || ""],
     ["Classificação", a.rating || ""],
     ["Fonte original", SOURCE[a.source] || a.source],
-    [`Nota no ${a.srcName || "AniList"}`, a.averageScore ? (a.averageScore/10).toLocaleString("pt-BR") + " / 10" + (a.my.score != null ? ` (você ${fmtD(a.my.score - a.averageScore/10)})` : "") : ""]
+    [`Nota no ${a.srcName || "AniList"}`, a.averageScore ? (a.averageScore/10).toLocaleString((window.ODi18n?ODi18n.locale():"pt-BR")) + " / 10" + (a.my.score != null ? ` (você ${fmtD(a.my.score - a.averageScore/10)})` : "") : ""]
   ].filter(([,v]) => v);
   const mg = a.manga;
   const total = a.episodes || "?";
@@ -1887,8 +1887,8 @@ const MONTHS_FULL = ["janeiro","fevereiro","março","abril","maio","junho","julh
 const GENRE_PT = {Action:"Ação",Adventure:"Aventura",Comedy:"Comédia",Drama:"Drama",Ecchi:"Ecchi",Fantasy:"Fantasia",Horror:"Terror","Mahou Shoujo":"Garota mágica",Mecha:"Mecha",Music:"Música",Mystery:"Mistério",Psychological:"Psicológico",Romance:"Romance","Sci-Fi":"Ficção científica","Slice of Life":"Slice of life",Sports:"Esportes",Supernatural:"Sobrenatural",Thriller:"Suspense"};
 function genrePT(g){ return GENRE_PT[g] || g; }
 function todayISO(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-function fmtD(d){ return (d > 0 ? "+" : "−") + Math.abs(d).toLocaleString("pt-BR",{minimumFractionDigits:1, maximumFractionDigits:1}); }
-function fmt1(n){ return n.toLocaleString("pt-BR",{maximumFractionDigits:1}); }
+function fmtD(d){ return (d > 0 ? "+" : "−") + Math.abs(d).toLocaleString((window.ODi18n?ODi18n.locale():"pt-BR"),{minimumFractionDigits:1, maximumFractionDigits:1}); }
+function fmt1(n){ return n.toLocaleString((window.ODi18n?ODi18n.locale():"pt-BR"),{maximumFractionDigits:1}); }
 const TIERS = ["S","A","B","C","D"];
 const TIER_COLOR = {S:"#FF8FA3",A:"#FFB86B",B:"#FFE074",C:"#9FE3A8",D:"#8CC8FF"};
 const STARTER_TAGS = ["conforto","chorei","vi com amigos","rever um dia","obra-prima"];
@@ -2460,7 +2460,7 @@ function rxCounts(now){
     const to = +el.dataset.count, dec = +el.dataset.dec || 0, dl = +el.dataset.d || .3;
     let p = rx.reduce ? 1 : Math.max(0, Math.min(1, (now - rx.mount - dl * 1.5) / 1.9));
     const v = to * (1 - Math.pow(1 - p, 3));
-    el.textContent = v.toLocaleString("pt-BR", {minimumFractionDigits:dec, maximumFractionDigits:dec});
+    el.textContent = v.toLocaleString((window.ODi18n?ODi18n.locale():"pt-BR"), {minimumFractionDigits:dec, maximumFractionDigits:dec});
     return p < 1;
   });
 }
@@ -2843,7 +2843,7 @@ function renderNotices(){
   miscSheet.dataset.view = "notices";
   const byId = new Map(state.animes.map(a => [a.id, a]));
   const list = state.notices.slice().sort((a,b) => (a.type === "new" ? 0 : 1) - (b.type === "new" ? 0 : 1) || (a.at || 0) - (b.at || 0));
-  const when = state.newsCheckedAt ? new Date(state.newsCheckedAt).toLocaleString("pt-BR",{day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "nunca";
+  const when = state.newsCheckedAt ? new Date(state.newsCheckedAt).toLocaleString((window.ODi18n?ODi18n.locale():"pt-BR"),{day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "nunca";
   const inbox = retroInbox();
   const retroHtml = inbox.map(r => { const it = retroItems(r.kind, r.year, r.month, false), top = it.slice().sort((a,b) => (b.score ?? -1) - (a.score ?? -1))[0] || {};
     return `<div class="notice retro-notice">${thumb(top, "th")}<div style="min-width:0"><span class="k">Retrospectiva</span><b>Ver a retrospectiva de ${esc(retroLabel(r))}</b>

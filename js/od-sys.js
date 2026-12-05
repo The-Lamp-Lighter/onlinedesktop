@@ -59,6 +59,7 @@ function quickHtml(){
     ${sw("qs-sound", prefs.sound, x("sound"))}
     ${sw("qs-dnd", prefs.dnd, x("dnd"))}
     ${sw("qs-dark", dark, x("dark"))}
+    ${window.ODLite ? sw("qs-lite", prefs.lite, ODLite.label()) : ""}
     ${sw("qs-rm", prefs.rm, x("rm"))}
     ${sw("qs-hc", prefs.hc, x("hc"))}
     <p class="lbl-h" style="margin:12px 0 6px">${esc(x("size"))}</p>
@@ -149,6 +150,7 @@ function init(){
     const id = e.target.id, on = e.target.checked;
     if(id === "qs-sound"){ prefs.sound = on; savePrefs(); if(on) SND.unlock(); }
     if(id === "qs-dnd"){ prefs.dnd = on; savePrefs(); }
+    if(id === "qs-lite" && window.ODLite){ ODLite.set(on); }
     if(id === "qs-rm"){ prefs.rm = on; savePrefs(); applyA11y(); }
     if(id === "qs-hc"){ prefs.hc = on; savePrefs(); applyA11y(); }
     if(id === "qs-dark"){ prefs.mode = on ? "dark" : "light"; savePrefs(); applySkin(); sendPrefs(true); if(st.active === "home") renderHome(); }

@@ -11,6 +11,7 @@
      OnlineDesktop → app
        prefs     { lang, mode, skin, accent }   idioma, claro/escuro, skin e cor de destaque
        ping      pede um "hello"
+       log       { level, msg }  (erro/aviso do app, mostrado no terminal)
      app → OnlineDesktop
        hello     { app }
        key       { key, alt, shift }           atalhos repassados (Alt+K, Alt+I, Alt+1…9, Alt+H)
@@ -73,18 +74,46 @@
   let inOD = false;
   try{ inOD = window.parent !== window && !!window.parent; }catch(e){ inOD = true; }
   let prefs = {lang:"pt-BR", mode:"auto", skin:"aurora"};
+
+  /* Modo leve: sem animações/desfoque e no máximo ~30 quadros por segundo (liga/desliga conforme prefs.lite) */
+  const raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window), lastRun = new WeakMap(), rmap = new Map(); let rseq = 0;
+  window.requestAnimationFrame = cb => {
+    const id = ++rseq;
+    const tick = t => {
+      if(prefs.lite && typeof cb === "function"){ const l = lastRun.get(cb); if(l !== undefined && t - l < 30){ rmap.set(id, raf0(tick)); return; } lastRun.set(cb, t); }
+      rmap.delete(id); cb(t);
+    };
+    rmap.set(id, raf0(tick)); return id;
+  };
+  window.cancelAnimationFrame = id => { const r = rmap.get(id); if(r !== undefined){ caf0(r); rmap.delete(id); } else caf0(id); };
+  function applyLite(){
+    let el = document.getElementById("od-lite-css");
+    if(prefs.lite){
+      if(!el){ el = document.createElement("style"); el.id = "od-lite-css"; el.textContent = "*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"; (document.head || document.documentElement).appendChild(el); }
+    }else if(el) el.remove();
+    document.documentElement.classList.toggle("od-lite", !!prefs.lite);
+  }
   try{ Object.assign(prefs, JSON.parse(localStorage.getItem("od:prefs") || "{}")); }catch(e){}
   const subs = {};
   const emit = (n, v) => (subs[n] || []).forEach(f => { try{ f(v); }catch(e){ console.error(e); } });
   const send = (type, data) => { if(inOD) try{ window.parent.postMessage(Object.assign({od:type, app:APP}, data || {}), "*"); }catch(e){} };
   document.documentElement.lang = prefs.lang || "pt-BR";
   if(inOD) document.documentElement.classList.add("in-od");
+  /* erros e avisos do app vão para o terminal do sistema */
+  if(inOD){
+    const fm = a => { try{ return a.map(v => v instanceof Error ? (v.stack || v.message) : typeof v === "object" ? JSON.stringify(v) : String(v)).join(" ").slice(0, 600); }catch(e){ return "?"; } };
+    window.addEventListener("error", e => send("log", {level:"error", msg:(e.message || "error") + (e.filename ? " (" + String(e.filename).split("/").slice(-2).join("/") + ":" + e.lineno + ")" : "")}));
+    window.addEventListener("unhandledrejection", e => send("log", {level:"error", msg:"promise: " + fm([e.reason])}));
+    ["error", "warn"].forEach(k => { const o = console[k]; console[k] = function(){ try{ send("log", {level:k, msg:fm([].slice.call(arguments))}); }catch(e){} return o.apply(this, arguments); }; });
+  }
+
 
   window.addEventListener("message", e => {
     const d = e.data; if(!d || typeof d.od !== "string" || e.source !== window.parent) return;
     if(d.od === "prefs"){
       const old = prefs; prefs = Object.assign({}, prefs, d.prefs || {});
       document.documentElement.lang = prefs.lang;
+      applyLite();
       emit("prefs", prefs);
       if(old.lang !== prefs.lang) emit("lang", prefs.lang);
       if(old.mode !== prefs.mode || d.force) emit("mode", prefs.mode);
@@ -99,7 +128,7 @@
     if((e.ctrlKey || e.metaKey) && !e.altKey && k === "s"){ e.preventDefault(); send("key", {key:"save"}); return; }
     if(k === "f5" || ((e.ctrlKey || e.metaKey) && !e.altKey && k === "r")){ e.preventDefault(); send("key", {key:"reload"}); return; }
     if(!e.altKey || e.ctrlKey || e.metaKey) return;
-    if(k === "k" || k === "i" || k === "h" || k === "l" || /^[1-9]$/.test(k)){ e.preventDefault(); send("key", {key:k}); }
+    if(k === "k" || k === "i" || k === "h" || k === "l" || k === "t" || /^[1-9]$/.test(k)){ e.preventDefault(); send("key", {key:k}); }
   }, true);
 
   // botão direito: dentro do OnlineDesktop o menu é o do sistema (Shift + botão direito abre o do navegador)

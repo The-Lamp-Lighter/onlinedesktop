@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<script src="../../shared/od-bridge.js" data-app="tafeito"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../../shared/od-bridge.js" data-app="tafeito"></script><script src="../../shared/od-i18n.js"></script><script src="i18n.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Táfeito</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239a78ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235b3fd6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22122%22%20r%3D%2250%22%20fill%3D%22%23ff9c54%22/%3E%3Ccircle%20cx%3D%22380%22%20cy%3D%22122%22%20r%3D%2250%22%20fill%3D%22%23ff9c54%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22282%22%20r%3D%22162%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M182%20288l54%2054%20100-118%22%20fill%3D%22none%22%20stroke%3D%22%237c5cff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f6f3ff;--card:#fff;--ink:#2a2745;--mut:#7b779a;--pri:#7c5cff;--acc:#ff9c54;--line:#e4defa;--hd:linear-gradient(120deg,#7c5cff,#a259ff 55%,#ff9c54);--hdt:#fff;--r:16px;--font:system-ui,Segoe UI,sans-serif}
@@ -109,13 +109,13 @@ function hoje(){view=new Date();sel=iso(view);draw()}function mes(n){view=new Da
 function alarmOn(a,d){const x=new Date(d+'T00:00'),s=new Date(a.date+'T00:00'),w=x.getDay();
  if(a.repeat=='once')return a.date==d;if(x<s)return false;
  return a.repeat=='daily'||(a.repeat=='weekly'&&w==s.getDay())||(a.repeat=='weekdays'&&w>0&&w<6)}
-function draw(){const y=view.getFullYear(),m=view.getMonth();$('#mt').textContent=cap(view.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
- let h=['D','S','T','Q','Q','S','S'].map(x=>`<div class=wd>${x}</div>`).join('');const f=new Date(y,m,1).getDay(),td=iso(new Date());
+function draw(){const y=view.getFullYear(),m=view.getMonth();$('#mt').textContent=cap(view.toLocaleDateString((window.ODi18n?ODi18n.locale():'pt-BR'),{month:'long',year:'numeric'}));
+ let h=((window.ODi18n&&ODi18n.lang===1)?['S','M','T','W','T','F','S']:(window.ODi18n&&ODi18n.lang===2)?['D','L','M','X','J','V','S']:['D','S','T','Q','Q','S','S']).map(x=>`<div class=wd>${x}</div>`).join('');const f=new Date(y,m,1).getDay(),td=iso(new Date());
  for(let i=-f;i<42-f;i++){const d=new Date(y,m,1+i),k=iso(d),its=S.items.filter(t=>t.date==k),al=S.alarms.some(a=>alarmOn(a,k));
   h+=`<div class="day ${d.getMonth()!=m?'o':''} ${k==td?'t':''} ${k==sel?'s':''} ${d.getDay()%6==0?'w':''}" onclick="sel='${k}';draw()"><span class=n>${d.getDate()}</span>${al?'<span class=bell>⏰</span>':''}${its.slice(0,2).map(t=>`<div class="chip ${t.done?'d':''}" style="--c:${t.color||'#9b97bd'}">${E(t.text)}</div>`).join('')}${its.length>2?`<div class=mut style="font-size:11px">+${its.length-2} mais</div>`:''}</div>`}
  $('#g').innerHTML=h;side()}
 function side(){const its=S.items.filter(t=>t.date==sel),als=S.alarms.filter(a=>alarmOn(a,sel)).sort((a,b)=>a.time<b.time?-1:1);
- const dn=cap(new Date(sel+'T00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+ const dn=cap(new Date(sel+'T00:00').toLocaleDateString((window.ODi18n?ODi18n.locale():'pt-BR'),{weekday:'long',day:'numeric',month:'long'}));
  $('#side').innerHTML=`<h3 style="margin-top:0">${dn}</h3>
  ${its.length?`<div class=pb><i style="width:${its.filter(t=>t.done).length/its.length*100}%"></i></div><p class=mut style="margin:0 0 8px">${its.filter(t=>t.done).length}/${its.length} feitas${its.every(t=>t.done)?' — lenda! 🏆':''}</p>`:''}
  <input id="nt" placeholder="O que você vai fingir que esqueceu?" onkeydown="if(event.key=='Enter')add()">
@@ -158,7 +158,7 @@ function playSound(a){stopSnd();if(a.sound=='custom'&&a.soundData){const au=new 
  const pat={beep:[[880,.15]],sino:[[1320,.5],[990,.5]],sirene:[[700,.3],[1000,.3]],arcade:[[523,.1],[659,.1],[784,.1],[1047,.2]]}[a.sound]||[[880,.2]];
  let on=true,i=0,t;const step=()=>{if(!on)return;const[f,d]=pat[i++%pat.length],o=AC.createOscillator(),g=AC.createGain();o.type=a.sound=='sirene'?'sawtooth':'sine';o.frequency.value=f;
   g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);t=setTimeout(step,d*1000+(i%pat.length?0:350))};step();stopSnd=()=>{on=false;clearTimeout(t)}}
-function fire(a,test){const now=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+function fire(a,test){const now=new Date().toLocaleTimeString((window.ODi18n?ODi18n.locale():'pt-BR'),{hour:'2-digit',minute:'2-digit'});
  if(a.mode=='discreto'){if('Notification'in window&&Notification.permission=='granted')new Notification('⏰ '+now,{body:a.msg});toast('⏰ '+E(a.msg));return}
  playSound(a);const bg=a.bg?`background-image:linear-gradient(#0006,#0006),url(${a.bg})`:'background:linear-gradient(135deg,#7c5cff,#ff9c54)';
  if(a.mode=='normal'){const d=document.createElement('div');d.className='toast pop';d.style.cssText=bg+';background-size:cover';
