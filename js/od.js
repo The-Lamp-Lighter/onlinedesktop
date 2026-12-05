@@ -486,6 +486,7 @@ function openAppearance(){
     <label class="check"><input type="checkbox" id="intros-opt" ${prefs.intros !== false ? "checked" : ""}> ${esc(t("intros"))}</label>
     ${window.ODX ? ODX.appearanceHtml() : ""}
     ${window.ODWall ? ODWall.html() : ""}
+    ${window.ODLockBg ? ODLockBg.html() : ""}
     ${window.ODAqua ? ODAqua.settingsHtml() : ""}
     <p class="lbl-h">${esc(t("skins"))}</p>
     <div class="skin-grid">${SKINS.map(s => { const p = s[effMode() === "dark" ? "d" : "l"], lk = s.lock && !owns(s.lock);
@@ -679,7 +680,7 @@ function run(act, d){
     case "man-go": ODManual.go(+d.i); break;
     case "lock": closePops(); if(window.ODLock) ODLock.lock(); break;
     case "pw-change": if(window.ODLock) ODLock.panel("pw"); break;
-    default: if(window.ODTerm && ODTerm.runAct(act)) break; if(window.ODApps && ODApps.run(act, d)) break; if(window.ODSys && ODSys.run(act, d)) break; if(window.ODX) ODX.run(act, d);
+    default: if(window.ODLockBg && ODLockBg.run(act, d)) break; if(window.ODTerm && ODTerm.runAct(act)) break; if(window.ODApps && ODApps.run(act, d)) break; if(window.ODSys && ODSys.run(act, d)) break; if(window.ODX) ODX.run(act, d);
   }
 }
 function openProfileKeep(){ const ph = draftPhoto, av = draftAvatar, n = $("#pf-name").value; openProfile(); draftPhoto = ph; draftAvatar = av; $("#pf-name").value = n; refreshProfileAv(); }

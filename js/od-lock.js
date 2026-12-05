@@ -81,6 +81,7 @@ function wrap(inner){
   const v = typeof OD_VERSION !== "undefined" ? OD_VERSION : "";
   dl.dataset.s = G.screen; const keep = inp; dl.innerHTML = `<div class="lk-orbs"><i></i><i></i><i></i></div><div class="lk-time"><b id="lk-t"></b><span id="lk-d"></span></div>${inner}<div class="lk-foot">OnlineDesktop · ${E(x("ver"))} ${E(v)}${foot}</div>`;
   dl.appendChild(keep); tick();
+  if(window.ODLockBg){ try{ ODLockBg.mount(dl, G.hint && G.hint.lk); }catch(e){ console.warn("lockbg", e); } }
 }
 function tick(){
   const n = new Date(), tt = dl && dl.querySelector("#lk-t"), dd = dl && dl.querySelector("#lk-d"); if(!tt) return;
@@ -230,7 +231,7 @@ async function doSave(o){
   if(booted && window.ODStats) ODStats.flush();
   const D = SES.disk, rev = ODStore.rev, t0 = performance.now();
   if(ODStore.mode === "memory") D.setSys(ODStore.snapshot());   // antes de entrar, vale o que o disco já tem
-  if(booted && st.profile){ D.hint = Object.assign({}, D.hint, {name:st.profile.name, avatar:st.profile.avatar}); }
+  if(booted && st.profile){ D.hint = Object.assign({}, D.hint, {name:st.profile.name, avatar:st.profile.avatar, lk:(typeof prefs !== "undefined" && prefs.lockStyle) || ""}); }
   const {blob, idx} = await D.build();
   let wrote = false;
   if(SES.handle && !o.download){
