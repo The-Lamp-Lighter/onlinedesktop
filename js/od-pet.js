@@ -25,7 +25,7 @@ const ITEMS = [
 const ACC_UNLOCK = {sprout:0, scarf:3, bow:7, glasses:14, hat:21, crown:40};   // dias juntos
 
 /* ---------- dados ---------- */
-const DEF = () => ({v:1, name:"", seed:Math.random().toString(36).slice(2, 10), born:"", on:true, sound:true, act:1, x:null, days:{}, dreams:{}, gifts:[], acc:{worn:["sprout"]}, mood:{e:.75, a:.4, c:.5}, firsts:{}, last:""});
+const DEF = () => ({v:1, name:"", seed:Math.random().toString(36).slice(2, 10), born:"", on:true, sound:true, act:1, size:1, room:null, x:null, days:{}, dreams:{}, gifts:[], acc:{worn:["sprout"]}, mood:{e:.75, a:.4, c:.5}, firsts:{}, last:""});
 let D = null, dirty = 0, saveT = 0;
 function load(){ try{ const j = ODStore.getItem(KEY); D = j ? Object.assign(DEF(), JSON.parse(j)) : DEF(); }catch(e){ D = DEF(); } if(!D.name) D.name = PetArt.look(D.seed).name; }
 function save(now){ dirty = 1; if(now){ flush(); return; } clearTimeout(saveT); saveT = setTimeout(flush, 1800); }
@@ -82,7 +82,9 @@ function react(name, ms, icon, sound){ if(!ready || P.mode === "sleep") return; 
 
 /* ---------- modos ---------- */
 function setMode(m, o){ o = o || {}; P.mode = m; P.t = performance.now() + (o.dur || 0); P.reason = o.reason || ""; if(!P.faceT || performance.now() > P.faceT) face(baseFace()); if(m === "sleep") bubble("💤", 0, true); else if(bub && bub.textContent === "💤") bub.classList.remove("on"); }
-const homeX = () => innerWidth - W - 110;   // longe do atalho do Terminal (canto direito)
+const exW = () => W * (scale - 1) / 2;   // sobra visual de cada lado quando ele está maior/menor
+const gscale = () => (1 + Math.min(.15, bondDays() * .0025)) * cl(+(D && D.size) || 1, .6, 2);
+const homeX = () => innerWidth - W - exW() - 110;   // longe do atalho do Terminal (canto direito)
 const floorY = x => { // altura do chão (topo do bichinho) — chão da tela ou cima do mini rádio
   let g = innerHeight - H - 6; const m = document.getElementById("radio-mini");
   if(m){ const r = m.getBoundingClientRect(), cx = x + W / 2; if(cx > r.left + 12 && cx < r.right - 12 && P.y + H <= r.top + 20) g = Math.min(g, r.top - H + 14); }
@@ -94,7 +96,7 @@ function pickNext(){
   if(act === 0 && Math.random() < .6){ setMode("sit", {dur:rnd(5000, 9000)}); return; }
   const opts = [["wander", act === 0 ? .1 : .34], ["sit", .2], ["look", .18], ["yawn", e < .55 ? .16 : .03], ["peek", act ? .06 : 0], ["hop", act === 2 ? .12 : .03], ["hum", .05], ["nap", e < .3 ? .6 : (hr >= 23 || hr < 5 ? .12 : .01)]];
   let r = Math.random() * opts.reduce((a, o) => a + o[1], 0), k = "sit"; for(const o of opts){ if((r -= o[1]) <= 0){ k = o[0]; break; } }
-  if(k === "wander"){ P.tx = cl(rnd(100, innerWidth - W - 90), 90, innerWidth - W - 80); P.dir = P.tx > P.x ? 1 : -1; setMode("walk"); }
+  if(k === "wander"){ P.tx = cl(rnd(100, innerWidth - W - 90), 90 + exW(), Math.max(100, innerWidth - W - exW() - 80)); P.dir = P.tx > P.x ? 1 : -1; setMode("walk"); }
   else if(k === "sit") setMode("sit", {dur:rnd(5000, 11000)});
   else if(k === "look"){ setMode("idle", {dur:rnd(3500, 6500)}); P.lookAround = performance.now() + 3200; if(Math.random() < .4) bubble("❓", 1200); }
   else if(k === "yawn"){ setMode("idle", {dur:2400}); face("yawn", 2300); snd("yawn"); D.mood.e = cl(D.mood.e - .02, 0, 1); }
@@ -157,7 +159,7 @@ function frame(ts){
   // soneca por ociosidade
   if(P.mode !== "sleep" && !P.drag && !P.home && !locked && now - lastIn > 120000 && !radioOn){ nap("idle"); }
   // prender dentro da tela
-  if(P.mode !== "peek" && !P.drag) P.x = cl(P.x, -4, innerWidth - W + 4);
+  if(P.mode !== "peek" && !P.drag) P.x = cl(P.x, -4 + exW(), innerWidth - W - exW() + 4);
   // aplicar
   const scx = SP.sx.v * (1 + br * .5), scy = SP.sy.v * (1 - br);
   art.pose({sx:scx * (P.dir < 0 ? 1 : 1), sy:scy, rot:SP.rot.v, dy:dyp});
@@ -248,7 +250,7 @@ function onActivate(id){
 function setHome(b){
   if(!ready) return; P.home = !!b;
   if(b){ P.hidden = true; root.style.opacity = "0"; root.style.pointerEvents = "none"; setTimeout(() => { if(P.home) root.style.display = "none"; }, 350); bubble("", 1); }
-  else { P.hidden = false; root.style.display = ""; P.x = cl(P.x, 10, innerWidth - W - 10); void root.offsetWidth; root.style.opacity = "1"; root.style.pointerEvents = ""; P.ground = true; setMode("idle", {dur:1800}); face("happy", 1600); bubble("✨", 1400); snd("happy"); schedule(); }
+  else { P.hidden = false; root.style.display = ""; P.x = cl(P.x, 10 + exW(), innerWidth - W - exW() - 10); void root.offsetWidth; root.style.opacity = "1"; root.style.pointerEvents = ""; P.ground = true; setMode("idle", {dur:1800}); face("happy", 1600); bubble("✨", 1400); snd("happy"); schedule(); }
 }
 function onRadio(s){
   const on = !!(s && s.playing);
@@ -286,14 +288,14 @@ function mount(){
   bub = document.createElement("div"); bub.className = "pb"; root.appendChild(bub);
   const host = document.createElement("div"); host.style.cssText = "width:100%;height:100%"; root.insertBefore(host, bub);
   art = PetArt.create(host, {seed:D.seed, accs:unlocked().filter(a => D.acc.worn.includes(a)), label:D.name});
-  scale = 1 + Math.min(.15, bondDays() * .0025);
+  scale = gscale();
   document.body.appendChild(root);
   const svg = art.el; svg.addEventListener("pointerdown", onDown); svg.addEventListener("pointermove", onMove); svg.addEventListener("pointerup", onUp); svg.addEventListener("pointercancel", onUp);
   svg.addEventListener("dblclick", e => { e.preventDefault(); open(); });
   root.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pet(); } });
   addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; lastIn = Date.now(); if(P.mode === "sleep" && !P.reason && Math.hypot(mx - P.x - W / 2, my - P.y - H / 2) < 90 && P.napReason === "idle") wake(); }, {passive:true});
   addEventListener("keydown", () => { lastIn = Date.now(); if(P.mode === "sleep" && !P.reason && P.napReason === "idle") wake(); }, {passive:true});
-  addEventListener("resize", () => { P.x = cl(P.x, 0, innerWidth - W); });
+  addEventListener("resize", () => { P.x = cl(P.x, exW(), innerWidth - W - exW()); });
   addEventListener("error", () => { if(ready && !quiet() && P.mode !== "sleep" && !P.home) react("worry", 2600, "💧", "sad"); });
   addEventListener("beforeunload", flush); document.addEventListener("visibilitychange", () => { if(document.hidden) flush(); else schedule(); });
   ready = true; locked = document.body.classList.contains("locked"); watchBody();
@@ -316,11 +318,12 @@ function hello(){
 function show(){ D.on = true; save(); if(root){ P.hidden = false; P.home = false; root.style.display = ""; enter(); } else mount(); }
 function hide(){ D.on = false; save(); if(root){ P.hidden = true; root.style.display = "none"; } }
 function open(){ try{ openApp("pet"); }catch(e){} }
-function refresh(){ if(!art) return; art.accs(unlocked().filter(a => D.acc.worn.includes(a))); scale = 1 + Math.min(.15, bondDays() * .0025); }
+function refresh(){ if(!art) return; art.accs(unlocked().filter(a => D.acc.worn.includes(a))); scale = gscale(); }
+function setSize(v){ D.size = cl(Math.round((+v || 1) * 20) / 20, .6, 2); scale = gscale(); if(root){ P.x = cl(P.x, exW(), innerWidth - W - exW()); } save(); }
 function rename(n){ D.name = String(n || "").trim().slice(0, 18) || PetArt.look(D.seed).name; if(root) root.setAttribute("aria-label", D.name); save(); }
 
 window.ODPet = {
-  data:() => D, save, items:ITEMS, unlock:ACC_UNLOCK, unlocked, bondDays, refresh, rename, show, hide, open, setHome, collect, day,
+  data:() => D, save, items:ITEMS, unlock:ACC_UNLOCK, unlocked, bondDays, refresh, rename, setSize, size:() => D ? cl(+D.size || 1, .6, 2) : 1, show, hide, open, setHome, collect, day,
   say:(face_, icon) => react(face_ || "happy", 1800, icon), nap:() => nap("cmd"), wake, pet, snd,
   on:() => !!(D && D.on), mood:() => D && D.mood, name:() => D && D.name, mounted:() => !!root
 };
