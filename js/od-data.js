@@ -3,7 +3,7 @@
    Catálogo: apps, skins, itens da Coleção e textos nos 3 idiomas.
    Para adicionar um app: uma entrada em APPS e uma pasta em apps/<id>/.
    ========================================================================== */
-const OD_VERSION = "1.7.0";
+const OD_VERSION = "1.7.1";
 
 const ICONS = {
   logo:`<svg viewBox="0 0 100 100"><defs><linearGradient id="odbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241B55"/><stop offset="1" stop-color="#0E0B1F"/></linearGradient><linearGradient id="odg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF6FB1"/></linearGradient><radialGradient id="odgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5FE3FF" stop-opacity=".9"/><stop offset="1" stop-color="#5FE3FF" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#odbg)"/><circle cx="50" cy="50" r="28" fill="none" stroke="url(#odg)" stroke-width="9"/><circle cx="72.6" cy="33.5" r="12" fill="#150F33"/><circle cx="72.6" cy="33.5" r="7.5" fill="#5FE3FF"/><circle cx="72.6" cy="33.5" r="16" fill="url(#odgl)"/></svg>`,
@@ -51,8 +51,6 @@ const APPS = [
     desc:{"pt-BR":"Um quadro para soltar notas, imagens e links, e arrastar do seu jeito.", en:"A board to drop notes, images and links, and drag them your way.", es:"Un tablero para soltar notas, imágenes y enlaces, y arrastrarlos a tu manera."}},
   {id:"arquivos", name:"Arquivos", group:"tools", url:"apps/arquivos/index.html", color:"#6A7BFF",
     desc:{"pt-BR":"O disco do seu sistema: pastas, prévias, lixeira e discos .odisk conectados.", en:"Your system's disk: folders, previews, trash and connected .odisk drives.", es:"El disco de tu sistema: carpetas, vistas previas, papelera y discos .odisk conectados."}},
-  {id:"nebulosa", name:"Nebulosa Workspace", group:"tools", external:"https://nebulosaworkspace.com.br/", color:"#9B6BFF",
-    desc:{"pt-BR":"Programas gratuitos que funcionam no navegador. Abre o site em outra janela.", en:"Free programs that run in the browser. Opens the site in a new window.", es:"Programas gratuitos que funcionan en el navegador. Abre el sitio en otra ventana."}},
   {id:"terminal", name:"Terminal", group:"tools", url:"apps/terminal/index.html", color:"#3a3470",
     desc:{"pt-BR":"Controle o sistema inteiro por comandos. Todo erro e evento aparece aqui. Atalho: Alt+T.", en:"Control the whole system with commands. Every error and event shows up here. Shortcut: Alt+T.", es:"Controla todo el sistema con comandos. Cada error y evento aparece aquí. Atajo: Alt+T."}},
   {id:"postais", name:"Postais", group:"day", url:"apps/postais/index.html", color:"#8fb6e8",
