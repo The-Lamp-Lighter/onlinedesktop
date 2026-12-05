@@ -147,10 +147,11 @@ function manageHtml(){
     <div class="row" style="margin-top:16px"><button class="btn pri" data-act="app-add">+ ${esc(x("addBtn"))}</button></div></div>`;
 }
 
+function favStar(id){ const on = typeof isFav === "function" && isFav(id), tt = esc(t(on ? "favDel" : "favAdd")); return `<span class="fav${on ? " on" : ""}" role="button" data-act="fav" data-app="${esc(id)}" aria-pressed="${on}" title="${tt}" aria-label="${tt}">${on ? "★" : "☆"}</span>`; }
 function homeHtml(){
   const L = st.userApps || [];
   return `<section class="sec"><div class="sec-h"><h2>${esc(x("sec"))}</h2><span style="display:flex;gap:8px">${L.length ? `<button class="btn sm" data-act="app-manage">${esc(x("manageBtn"))}</button>` : ""}<button class="btn sm" data-act="app-add">+ ${esc(x("addBtn"))}</button></span></div>
-    <div class="apps">${L.map(u => `<button class="app-card${frames[u.id] ? " is-open" : ""}" style="--c:${esc(u.color)}" data-act="open" data-app="${esc(u.id)}"><span class="ic">${icon(u.id)}</span><span class="t"><h3>${esc(u.name)}</h3><p>${esc(hostOf(u.url))}</p></span></button>`).join("")}
+    <div class="apps">${L.map(u => `<button class="app-card${frames[u.id] ? " is-open" : ""}" style="--c:${esc(u.color)}" data-act="open" data-app="${esc(u.id)}"><span class="ic">${icon(u.id)}</span><span class="t"><h3>${esc(u.name)}</h3><p>${esc(hostOf(u.url))}</p></span>${favStar(u.id)}</button>`).join("")}
       <button class="app-card add" data-act="app-add"><span class="ic"><svg viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="18" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6" opacity=".5"/><path d="M32 20v24M20 32h24" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span><span class="t"><h3>${esc(x("add"))}</h3><p>${esc(x("hint").split(".")[0] === x("hint") ? "" : "")}https://…</p></span></button></div></section>`;
 }
 

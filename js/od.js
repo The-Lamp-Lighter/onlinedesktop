@@ -249,7 +249,7 @@ document.addEventListener("contextmenu", e => {
 /* ---------- início ---------- */
 let clockT;
 const isFav = id => Array.isArray(prefs.favs) && prefs.favs.includes(id);
-const appCard = a => `<button class="app-card${frames[a.id] ? " is-open" : ""}" style="--c:${a.color}" data-act="open" data-app="${a.id}"><span class="ic">${icon(a.id)}</span><span class="t"><h3>${esc(a.name)}</h3><p>${esc(L(a.desc))}</p></span><span class="open">${frames[a.id] ? "●" : esc(t("open"))}</span><span class="fav${isFav(a.id) ? " on" : ""}" role="button" data-act="fav" data-app="${a.id}" aria-pressed="${isFav(a.id)}" title="${esc(t(isFav(a.id) ? "favDel" : "favAdd"))}" aria-label="${esc(t(isFav(a.id) ? "favDel" : "favAdd"))}">${isFav(a.id) ? "★" : "☆"}</span></button>`;
+const appCard = window.appCard = a => `<button class="app-card${frames[a.id] ? " is-open" : ""}" style="--c:${a.color}" data-act="open" data-app="${a.id}"><span class="ic">${icon(a.id)}</span><span class="t"><h3>${esc(a.name)}</h3><p>${esc(a.desc ? L(a.desc) : (() => { try{ return new URL(a.url).hostname; }catch(e){ return ""; } })())}</p></span><span class="open">${frames[a.id] ? "●" : esc(t("open"))}</span><span class="fav${isFav(a.id) ? " on" : ""}" role="button" data-act="fav" data-app="${a.id}" aria-pressed="${isFav(a.id)}" title="${esc(t(isFav(a.id) ? "favDel" : "favAdd"))}" aria-label="${esc(t(isFav(a.id) ? "favDel" : "favAdd"))}">${isFav(a.id) ? "★" : "☆"}</span></button>`;
 function favSection(){
   const list = (prefs.favs || []).map(appById).filter(Boolean);
   return `<section class="sec"><div class="sec-h"><h2>★ ${esc(t("g_fav"))}</h2></div>${list.length ? `<div class="apps">${list.map(appCard).join("")}</div>` : `<p class="fav-empty">${esc(t("favEmpty"))}</p>`}</section>`;
