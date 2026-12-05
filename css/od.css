@@ -738,3 +738,35 @@ html.lite .lkb-ken,html.lite .lkb-aur i{animation:none}
 #rail-tip{position:fixed;z-index:70;translate:0 -50%;white-space:nowrap;background:var(--panel2);color:var(--ink);padding:6px 12px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 26px -10px rgba(0,0,0,.45);border:1px solid var(--line);opacity:0;pointer-events:none;transform:translateX(-4px);transition:opacity .15s,transform .15s}
 #rail-tip.on{opacity:1;transform:none}body.immersed #rail-tip,body.locked #rail-tip{display:none}
 .it .how{display:block;margin-top:4px;color:var(--ink);opacity:.8;line-height:1.35}.it .how b{color:var(--acc)}
+
+/* ---------- barra de busca da Home ---------- */
+.sbar{position:relative;display:flex;align-items:center;gap:6px;margin:16px 0 4px;padding:6px 6px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 30px -22px var(--acc2);transition:border-color .2s,box-shadow .2s}
+.sbar:focus-within{border-color:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 22%,transparent)}
+.sbar input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:10px 6px;outline:0}
+.sbar input::-webkit-search-cancel-button{display:none}
+.sbar .se{display:flex;align-items:center;gap:4px;border:0;background:transparent;cursor:pointer;padding:4px 6px;border-radius:999px;color:var(--mut)}
+.sbar .se:hover{background:var(--panel2)}.sbar .se .ic{width:28px;height:28px;display:block}.sbar .se .ic svg,.se-menu .ic svg{width:100%;height:100%;display:block}.sbar .se i{font-style:normal;font-size:11px}
+.sbar .go{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.sbar .go:hover{transform:scale(1.07)}.sbar .go svg{width:20px;height:20px}
+.se-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:20;width:max-content;min-width:240px;max-width:min(340px,90vw);padding:8px;border-radius:18px;border:1px solid var(--line);background:var(--panel);box-shadow:0 24px 50px -20px rgba(10,5,40,.55);backdrop-filter:blur(14px)}
+.se-menu[hidden]{display:none}
+.se-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 10px;border-radius:12px;cursor:pointer;text-align:left}
+.se-menu button:hover{background:var(--panel2)}.se-menu .ic{width:26px;height:26px;flex:none}.se-menu button b{margin-left:auto;color:var(--acc2)}
+.se-menu p{margin:6px 8px 2px;font-size:12px;line-height:1.4;color:var(--mut)}
+.clock .clean-go{margin-top:10px}
+
+/* ---------- limpar a home ---------- */
+body.clean #rail,body.clean #top{opacity:0;pointer-events:none}
+body.clean #rail{translate:-100% 0}body.clean #top{translate:0 -100%}
+body.clean #stage{left:0;top:0}
+body.clean #home{visibility:hidden;overflow:hidden}
+#clean-w{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+body.clean #clean-w:not([hidden]){display:flex}
+#clean-w b{font-family:var(--display);font-weight:600;font-size:clamp(64px,13vw,170px);line-height:1;letter-spacing:-.02em}
+#clean-w span{font-size:clamp(15px,2vw,24px);text-transform:capitalize;opacity:.9}
+#clean-x{position:fixed;left:16px;bottom:16px;z-index:80;display:none;gap:8px;align-items:flex-end;opacity:.28;transition:opacity .25s}
+body.clean #clean-x{display:flex}#clean-x:hover,#clean-x:focus-within{opacity:1}
+#clean-x button{border:0;border-radius:999px;padding:10px 14px;background:rgba(20,12,50,.62);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px)}
+#clean-x button span{font-weight:500;font-size:12px;opacity:.8;margin-left:4px}
+.cx-m{position:absolute;left:0;bottom:calc(100% + 10px);min-width:190px;padding:12px 14px;border-radius:16px;background:rgba(20,12,50,.82);color:#fff;backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:8px;font-size:14px}
+.cx-m[hidden]{display:none}.cx-m label{display:flex;gap:8px;align-items:center;cursor:pointer}

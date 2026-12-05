@@ -21,19 +21,37 @@ const STATIONS = [
   {id:"box",     emoji:"🎠", mhz:"106.1", c:["#ffd1ec","#ffe9a8"], n:{"pt-BR":"Caixinha de Música","en":"Music Box","es":"Caja de Música"},
     d:{"pt-BR":"Melodias de ninar que nunca se repetem.","en":"Lullabies that never repeat.","es":"Nanas que nunca se repiten."}}
 ];
+/* Estações de verdade (stream pela internet). O endereço do stream é editável pelo usuário: as das rádios EBC
+   ficam sem endereço até serem coladas (a página delas só carrega o stream por script). */
+const REAL = [
+  {id:"nacional", real:true, emoji:"📡", mhz:"EBC", c:["#9ee6b8","#5fb7e8"], page:"https://radionacional.ebc.com.br/sobre", url:"",
+    n:{"pt-BR":"Rádio Nacional","en":"Rádio Nacional","es":"Rádio Nacional"}, d:{"pt-BR":"Rádio pública (EBC). Ao vivo, de verdade.","en":"Public radio (EBC). Live, for real.","es":"Radio pública (EBC). En vivo, de verdad."}},
+  {id:"mecam", real:true, emoji:"🎻", mhz:"AM 800", c:["#ffd9a0","#e89bb0"], page:"https://radiomec.ebc.com.br/", url:"",
+    n:{"pt-BR":"Rádio MEC AM","en":"Rádio MEC AM","es":"Rádio MEC AM"}, d:{"pt-BR":"Rádio pública (EBC): música e cultura. Ao vivo.","en":"Public radio (EBC): music and culture. Live.","es":"Radio pública (EBC): música y cultura. En vivo."}}
+];
+STATIONS.push(...REAL);
+let custom = []; // [{id,name,url}] criadas pelo usuário
+const customToSt = c => ({id:c.id, real:true, custom:true, emoji:"📻", mhz:"WEB", c:["#c9d3ff","#a7e0d0"], url:c.url, n:{"pt-BR":c.name,"en":c.name,"es":c.name}, d:{"pt-BR":c.url,"en":c.url,"es":c.url}});
 const byId = id => STATIONS.find(s => s.id === id) || STATIONS[0];
 const LANG = () => (typeof prefs !== "undefined" && prefs.lang) || "pt-BR";
 const nameOf = s => s.n[LANG()] || s.n["pt-BR"];
 
 /* ---------- estado ---------- */
-let S = {st:"lofi", vol:.7, auto:false, mini:false, x:null, y:null};
+let S = {st:"lofi", vol:.7, auto:false, mini:false, x:null, y:null, urls:{}, custom:[]};
+let au = null, auErr = ""; // <audio> das estações reais
 let ctx = null, master = null, wet = null, an = null, comp = null, noiseBuf = null;
 let inst = null, timer = 0, nextT = 0, stepN = 0, playing = false, sleepT = 0, sleepAt = 0, autoT = 0;
 const subs = new Set();
 const emit = () => subs.forEach(f => { try{ f(state()); }catch(e){} });
-const state = () => ({playing, st:S.st, vol:S.vol, auto:S.auto, mini:S.mini, sleepAt, name:nameOf(byId(S.st)), station:byId(S.st)});
-function loadPrefs(){ try{ if(typeof prefs !== "undefined" && prefs.radio) S = Object.assign(S, prefs.radio); }catch(e){} }
-function savePrefsNow(){ try{ if(typeof prefs !== "undefined"){ prefs.radio = {st:S.st, vol:S.vol, auto:S.auto, mini:S.mini, x:S.x, y:S.y}; if(typeof savePrefs === "function") savePrefs(); } }catch(e){} }
+const state = () => ({playing, err:auErr, st:S.st, vol:S.vol, auto:S.auto, mini:S.mini, sleepAt, name:nameOf(byId(S.st)), station:byId(S.st)});
+function loadPrefs(){
+  try{ if(typeof prefs !== "undefined" && prefs.radio) S = Object.assign(S, prefs.radio); }catch(e){}
+  S.urls = S.urls || {}; S.custom = Array.isArray(S.custom) ? S.custom : [];
+  REAL.forEach(r => { if(S.urls[r.id]) r.url = S.urls[r.id]; });
+  S.custom.forEach(c => { if(!STATIONS.some(x => x.id === c.id)) STATIONS.push(customToSt(c)); });
+  if(!STATIONS.some(x => x.id === S.st)) S.st = "lofi";
+}
+function savePrefsNow(){ try{ if(typeof prefs !== "undefined"){ prefs.radio = {st:S.st, vol:S.vol, auto:S.auto, mini:S.mini, x:S.x, y:S.y, urls:S.urls, custom:S.custom}; if(typeof savePrefs === "function") savePrefs(); } }catch(e){} }
 
 /* ---------- áudio: base ---------- */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -262,6 +280,9 @@ function resolve(){ return S.auto ? autoPick() : S.st; }
 
 function play(id){
   if(id && !S.auto) S.st = id; else if(id && S.auto){ S.auto = false; S.st = id; }
+  const cur = byId(S.st);
+  if(cur.real && !S.auto) return playReal(cur);
+  stopReal();
   if(!boot()) return false;
   if(ctx.state === "suspended") ctx.resume();
   const real = resolve(); if(S.auto) S.st = real;
@@ -270,7 +291,20 @@ function play(id){
   clearInterval(autoT); autoT = setInterval(() => { if(playing && S.auto){ const r = autoPick(); if(r !== inst.id){ S.st = r; startInst(r); emit(); renderMini(); } } }, 60000);
   savePrefsNow(); emit(); renderMini(); startViz(); return true;
 }
+function stopReal(){ if(au){ try{ au.pause(); au.removeAttribute("src"); au.load(); }catch(e){} au = null; } auErr = ""; }
+function playReal(st){
+  stopInst(true); clearInterval(timer); clearInterval(autoT); stopReal();
+  if(!st.url){ playing = false; auErr = "nourl"; savePrefsNow(); emit(); renderMini(); return false; }
+  au = new Audio(); au.preload = "none"; au.volume = S.vol * S.vol; au.src = st.url;
+  const mine = au; playing = true; auErr = "load";
+  au.addEventListener("playing", () => { if(au === mine){ auErr = ""; emit(); renderMini(); } });
+  au.addEventListener("error", () => { if(au === mine){ playing = false; auErr = "fail"; emit(); renderMini(); } });
+  au.addEventListener("stalled", () => { if(au === mine && playing){ auErr = "load"; emit(); } });
+  au.play().catch(() => { if(au === mine && auErr === "load"){ /* espera o evento error */ } });
+  savePrefsNow(); startViz(); emit(); renderMini(); return true;
+}
 function pause(){
+  if(au){ playing = false; stopReal(); clearTimeout(sleepT); sleepT = 0; sleepAt = 0; emit(); renderMini(); return; }
   if(!playing) return; playing = false; clearInterval(timer); clearInterval(autoT); stopInst(false);
   clearTimeout(sleepT); sleepT = 0; sleepAt = 0;
   emit(); renderMini();
@@ -278,16 +312,18 @@ function pause(){
 function toggle(){ playing ? pause() : play(); }
 function tune(id){ if(playing) play(id); else { S.auto = false; S.st = id; savePrefsNow(); emit(); renderMini(); } }
 function step(d){ const i = STATIONS.findIndex(s => s.id === S.st); const n = STATIONS[(i + d + STATIONS.length) % STATIONS.length].id; S.auto = false; tune(n); }
-function setVol(v){ S.vol = Math.max(0, Math.min(1, v)); if(master) master.gain.setTargetAtTime(S.vol * S.vol, ctx.currentTime, .05); savePrefsNow(); emit(); }
+function setVol(v){ S.vol = Math.max(0, Math.min(1, v)); if(au) au.volume = S.vol * S.vol; if(master) master.gain.setTargetAtTime(S.vol * S.vol, ctx.currentTime, .05); savePrefsNow(); emit(); }
 function setAuto(b){ S.auto = !!b; if(playing) play(); else { if(S.auto) S.st = autoPick(); savePrefsNow(); emit(); renderMini(); } }
 function setMini(b){ S.mini = !!b; savePrefsNow(); emit(); renderMini(); }
 function sleep(min){
   clearTimeout(sleepT); sleepT = 0; sleepAt = 0;
-  if(min > 0){ sleepAt = Date.now() + min * 60000; sleepT = setTimeout(() => { if(master){ master.gain.setTargetAtTime(0, ctx.currentTime, 4); } setTimeout(() => { pause(); if(master) master.gain.value = S.vol * S.vol; }, 9000); }, min * 60000 - 9000 > 0 ? min * 60000 - 9000 : 0); }
+  if(min > 0){ sleepAt = Date.now() + min * 60000; sleepT = setTimeout(() => { if(master && !au){ master.gain.setTargetAtTime(0, ctx.currentTime, 4); } setTimeout(() => { pause(); if(master) master.gain.value = S.vol * S.vol; }, 9000); }, min * 60000 - 9000 > 0 ? min * 60000 - 9000 : 0); }
   emit();
 }
 function levels(n){
-  const out = new Array(n).fill(0); if(!an || !playing) return out;
+  const out = new Array(n).fill(0);
+  if(au){ if(!playing || auErr) return out; const t = Date.now() / 1000; for(let i = 0; i < n; i++) out[i] = .28 + .22 * Math.sin(t * (2.1 + i * .37) + i) + .12 * Math.sin(t * 5.3 + i * 2); return out; }
+  if(!an || !playing) return out;
   const d = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(d);
   const per = Math.max(1, Math.floor(d.length * .7 / n));
   for(let i = 0; i < n; i++){ let s = 0; for(let j = 0; j < per; j++) s += d[Math.min(d.length - 1, 1 + i * per + j)]; out[i] = s / per / 255; }
@@ -348,7 +384,7 @@ function renderMini(){
   mini.style.setProperty("--rm1", s.c[0]); mini.style.setProperty("--rm2", s.c[1]);
   mini.classList.toggle("on", playing);
   mini.querySelector(".rm-scr b").textContent = s.emoji + " " + nameOf(s) + (S.auto ? " ·auto" : "");
-  mini.querySelector(".rm-scr small").textContent = s.mhz + " MHz";
+  mini.querySelector(".rm-scr small").textContent = s.real ? (auErr === "nourl" ? "sem endereço" : auErr === "fail" ? "não tocou" : auErr === "load" ? "conectando…" : s.mhz) : s.mhz + " MHz";
   mini.querySelector(".rm-pp").textContent = playing ? "⏸" : "▶";
   startViz();
 }
@@ -372,7 +408,26 @@ function startViz(){ if(viz || !vizCv) return; viz = requestAnimationFrame(drawV
 document.addEventListener("visibilitychange", () => { if(!document.hidden && playing) startViz(); });
 
 function init(){ loadPrefs(); if(S.auto) S.st = autoPick(); renderMini(); }
-const api = {STATIONS, state, play, pause, toggle, tune, next:() => step(1), prev:() => step(-1), setVol, setAuto, setMini, sleep, levels, nameOf,
+function setUrl(id, url){
+  url = (url || "").trim(); if(url && !/^https?:\/\//i.test(url)) return false;
+  const r = STATIONS.find(x => x.id === id && x.real); if(!r) return false;
+  r.url = url; if(r.custom){ const c = S.custom.find(x => x.id === id); if(c){ c.url = url; r.d = {"pt-BR":url, en:url, es:url}; } } else S.urls[id] = url;
+  savePrefsNow(); if(S.st === id && (playing || auErr)) { if(url) playReal(r); else { stopReal(); playing = false; auErr = "nourl"; } }
+  emit(); renderMini(); return true;
+}
+function addCustom(name, url){
+  name = (name || "").trim().slice(0, 40); url = (url || "").trim();
+  if(!name || !/^https?:\/\//i.test(url)) return null;
+  const c = {id:"c" + Date.now().toString(36), name, url}; S.custom.push(c); const st = customToSt(c); STATIONS.push(st);
+  savePrefsNow(); emit(); return st.id;
+}
+function removeCustom(id){
+  const i = S.custom.findIndex(x => x.id === id); if(i < 0) return;
+  if(S.st === id){ if(playing) pause(); S.st = "lofi"; }
+  S.custom.splice(i, 1); const j = STATIONS.findIndex(x => x.id === id); if(j >= 0) STATIONS.splice(j, 1);
+  savePrefsNow(); emit(); renderMini();
+}
+const api = {STATIONS, setUrl, addCustom, removeCustom, state, play, pause, toggle, tune, next:() => step(1), prev:() => step(-1), setVol, setAuto, setMini, sleep, levels, nameOf,
   on(f){ subs.add(f); return () => subs.delete(f); }, init};
 window.ODRadio = api;
 setTimeout(init, 900);

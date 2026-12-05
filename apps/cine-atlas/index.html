@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.11.1" data-app="cine-atlas"></script>
+<script src="../../shared/od-bridge.js?v=1.12.0" data-app="cine-atlas"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cine Atlas</title>
-<link rel="stylesheet" href="../../shared/od-app.css?v=1.11.1">
+<link rel="stylesheet" href="../../shared/od-app.css?v=1.12.0">
 <style>
 .poster{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;transition:.2s;background-size:cover;background-position:center}
 .poster:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
@@ -21,7 +21,7 @@
 .podium .m{font-size:26px;margin-top:6px}
 h2.sec{font-size:15px;margin:22px 0 10px;color:var(--mut)}
 </style></head><body><div class="app" id="app"></div>
-<script src="../../shared/od-app.js?v=1.11.1"></script>
+<script src="../../shared/od-app.js?v=1.12.0"></script>
 <script>
 const TXT={title:["Cine Atlas","Cine Atlas","Cine Atlas"],add:["+ Adicionar","+ Add","+ Añadir"],dbq:["Buscar","Search","Buscar"],search:["Buscar título…","Search title…","Buscar título…"],
 all:["Tudo","All","Todo"],film:["Filmes","Movies","Películas"],serie:["Séries","Series","Series"],
@@ -81,4 +81,4 @@ document.addEventListener("change",e=>{if(e.target.id==="so"){sort=e.target.valu
 if(window.OD)OD.on("lang",()=>render());
 render();
 </script>
-<script src="db.js?v=1.11.1"></script></body></html>
+<script src="db.js?v=1.12.0"></script></body></html>

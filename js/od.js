@@ -142,13 +142,14 @@ function ensureFrame(id){
 function openApp(id){
   if(!appById(id)) return;
   const ap = appById(id);
-  if(!ap.external){ st.visited = st.visited || []; if(!st.visited.includes(id)){ st.visited.push(id); saveState(); if(window.ODX) ODX.check(); } }
+  if(!ap.external && !ap.search){ st.visited = st.visited || []; if(!st.visited.includes(id)){ st.visited.push(id); saveState(); if(window.ODX) ODX.check(); } }
   if(ap.external){ window.open(ap.external, "_blank", "noopener"); return; } // atalho: abre o site em outra janela
   if(!st.tabs.includes(id)) st.tabs.push(id);
   ensureFrame(id); activate(id);
 }
 function activate(id){
-  if(window.ODStats) ODStats.opened(id);
+  if(window.ODStats && !(appById(id) || {}).search) ODStats.opened(id);
+  if(id !== "home" && window.ODHomebar && ODHomebar.isClean()) ODHomebar.setClean(false);
   const wasImm = document.body.classList.contains("immersed");
   st.active = id; saveState();
   for(const [k, f] of Object.entries(frames)) f.el.classList.toggle("on", k === id);
@@ -274,8 +275,9 @@ function renderHome(){
       <span data-act="profile" title="${esc(t("profile"))}">${avatarHtml(84)}</span>
       <div class="hero-txt"><h1>${name ? t("hello", `<b>${esc(name)}</b>`) : esc(t("helloAnon"))}</h1><p>${esc(t("tagline"))}</p><p class="anyos">🌐 ${esc(t("anyOS"))}</p>
         ${open.length ? `<div class="chips">${open.map(id => `<button class="chip" data-act="tab" data-app="${id}"><span class="ic">${icon(id)}</span>${esc(appById(id).name)}</button>`).join("")}</div>` : ""}</div>
-      <div class="clock"><b id="clock-t"></b><span id="clock-d"></span>${window.ODX ? ODX.homeExtras() : ""}</div>
+      <div class="clock"><b id="clock-t"></b><span id="clock-d"></span>${window.ODX ? ODX.homeExtras() : ""}${window.ODHomebar ? ODHomebar.cleanBtn() : ""}</div>
     </div>
+    ${window.ODHomebar ? ODHomebar.html() : ""}
     ${window.ODX ? ODX.banner() : ""}
     ${contHtml}
     ${favSection()}${groups}
@@ -722,6 +724,7 @@ function shortcut(k, e){
   else if(k === "i"){ e && e.preventDefault(); run("immersion"); }
   else if(k === "t"){ e && e.preventDefault(); if(window.ODTerm) ODTerm.toggle(); }
   else if(k === "h"){ e && e.preventDefault(); activate("home"); }
+  else if(k === "d"){ e && e.preventDefault(); if(window.ODHomebar){ if(st.active !== "home") activate("home"); ODHomebar.toggle(); } }
   else if(k === "l"){ e && e.preventDefault(); run("lock"); }
   else if(k === "save"){ if(window.ODLock) ODLock.save({manual:true}); }
   else if(k === "reload"){ if(window.ODLock) ODLock.reload(); else location.reload(); }
