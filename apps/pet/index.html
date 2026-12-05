@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.10.0" data-app="pet"></script>
+<script src="../../shared/od-bridge.js?v=1.11.0" data-app="pet"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casinha</title>
-<link rel="stylesheet" href="../../shared/od-app.css?v=1.10.0">
+<link rel="stylesheet" href="../../shared/od-app.css?v=1.11.0">
 <style>
 #app{--pa:#8f7be0;--pb:#f2a8b8;--on:#fff;--pa-soft:color-mix(in srgb,var(--pa) 14%,transparent);--card:color-mix(in srgb,var(--panel) 92%,var(--pa));--acc:var(--pa)}
 body{background:radial-gradient(1000px 520px at 12% -8%,color-mix(in srgb,var(--pa) 20%,transparent),transparent 70%),radial-gradient(800px 460px at 100% 0,color-mix(in srgb,var(--pb) 22%,transparent),transparent 70%),var(--bg)}
@@ -23,7 +23,7 @@ body{background:radial-gradient(1000px 520px at 12% -8%,color-mix(in srgb,var(--
 .tabs .chip{border:0;background:transparent;padding:7px 14px}.tabs .chip:hover{background:var(--pa-soft)}.tabs .chip.on{background:var(--pa);box-shadow:0 6px 14px -6px var(--pa)}
 /* barra do quarto */
 .bar2{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.bar2 .sp{flex:1}
-.stage{width:min(100%,calc(52vh*16/9));margin:0 auto;padding:9px;border-radius:30px;background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--pb) 30%,#fff));box-shadow:0 26px 50px -30px var(--pa),0 0 0 1px color-mix(in srgb,var(--pa) 22%,transparent)}
+.stage{width:min(100%,calc((100vh - 290px)*16/9),1180px);min-width:min(100%,560px);margin:0 auto;padding:9px;border-radius:30px;background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--pb) 30%,#fff));box-shadow:0 26px 50px -30px var(--pa),0 0 0 1px color-mix(in srgb,var(--pa) 22%,transparent)}
 [data-theme=dark] .stage{background:linear-gradient(145deg,#2c2458,#20193f)}
 /* quarto */
 .rm{position:relative;container-type:inline-size;aspect-ratio:16/9;overflow:hidden;border-radius:22px;isolation:isolate;user-select:none;-webkit-user-select:none}
@@ -41,7 +41,8 @@ body{background:radial-gradient(1000px 520px at 12% -8%,color-mix(in srgb,var(--
 @keyframes fl{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.1)}}
 .hint{margin:10px 2px 0;text-align:center;color:var(--mut);font-size:13px}
 /* painel de decoração */
-.ed{margin:14px auto 0;max-width:min(100%,calc(52vh*16/9 + 18px));border:1px solid color-mix(in srgb,var(--pa) 25%,var(--line));border-radius:22px;background:var(--card);overflow:hidden;box-shadow:0 18px 40px -32px var(--pa)}
+.hg{display:block}@media (min-width:1080px){.hg.edit{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}.hg.edit .stage{width:100%;max-width:none}.hg.edit .ed{margin:0}.hg.edit .ed .bd{max-height:calc(100vh - 330px)}}
+.ed{margin:14px auto 0;max-width:1180px;border:1px solid color-mix(in srgb,var(--pa) 25%,var(--line));border-radius:22px;background:var(--card);overflow:hidden;box-shadow:0 18px 40px -32px var(--pa)}
 .ed .tt{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--pa) 7%,var(--panel))}
 .ed .tt button{flex:1;border:0;background:transparent;border-radius:12px;padding:8px 10px;font-weight:600;cursor:pointer;color:var(--mut);font-size:14px}.ed .tt button.on{background:var(--pa);color:var(--on);box-shadow:0 6px 14px -8px var(--pa)}
 .ed .bd{padding:14px;max-height:320px;overflow:auto}
@@ -55,19 +56,19 @@ input[type=range]{accent-color:var(--pa);width:100%}
 .cr{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.cr b{width:90px;font-size:13px}.sws{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sq{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}.sq.on{box-shadow:0 0 0 2.5px var(--pa)}
 input[type=color]{width:34px;height:28px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.lr{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:5px 8px;cursor:pointer;font-size:12.5px;color:inherit;text-align:left}.lr span{width:34px;height:28px;flex:none;display:grid;place-items:center;font-size:20px}.lr span svg{max-width:100%;max-height:100%;width:auto;height:auto}.lr.on{border-color:var(--pa);background:var(--pa-soft)}
 .pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-top:6px}
 .pre button{border:1.5px solid var(--line);border-radius:16px;background:var(--panel);padding:12px 8px;cursor:pointer;font-weight:600;display:grid;gap:4px;justify-items:center;color:inherit}.pre button:hover{border-color:var(--pa)}.pre button span{font-size:26px}
 .h4{margin:14px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:700}.h4:first-child{margin-top:0}
 .sg{display:inline-flex;gap:3px;padding:3px;border-radius:99px;background:color-mix(in srgb,var(--pa) 10%,var(--panel));border:1px solid var(--line);flex-wrap:wrap}.sg button{border:0;background:transparent;border-radius:99px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:13px;color:var(--mut)}.sg button.on{background:var(--pa);color:var(--on)}
 /* moods / diário */
-.timeline{position:relative;margin-left:6px;padding-left:22px;border-left:2px solid color-mix(in srgb,var(--pa) 28%,var(--line))}
+.tl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:10px}.tl2 .day{margin:0}
 .day{position:relative;display:grid;grid-template-columns:92px 1fr;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:10px}
-.day:before{content:"";position:absolute;left:-30px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--pa);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--pa)}
 .day .d{font:700 19px Unbounded,Outfit,sans-serif}.day .d small{display:block;font:400 12px Outfit,sans-serif;opacity:.6}
 .stamps{display:flex;flex-wrap:wrap;gap:6px}.st{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--pa) 11%,var(--panel));font-size:13px;border:1px solid color-mix(in srgb,var(--pa) 18%,var(--line))}
 .say{margin-top:6px;opacity:.78;font-style:italic;font-size:13.5px}
-.heat{display:grid;grid-auto-flow:column;grid-auto-columns:14px;justify-content:start;grid-template-rows:repeat(7,14px);gap:4px;margin:6px 0 6px;overflow:auto;padding-bottom:4px}
-.heat i{width:14px;height:14px;border-radius:4px;background:color-mix(in srgb,var(--pa) 9%,var(--line))}.heat i.l1{background:color-mix(in srgb,var(--pa) 28%,var(--panel))}.heat i.l2{background:color-mix(in srgb,var(--pa) 50%,var(--panel))}.heat i.l3{background:color-mix(in srgb,var(--pa) 75%,var(--panel))}.heat i.l4{background:var(--pa)}
+.heat{display:grid;grid-auto-flow:column;grid-auto-columns:16px;justify-content:start;grid-template-rows:repeat(7,16px);gap:4px;margin:6px 0 6px;overflow:auto;padding-bottom:4px}
+.heat i{width:16px;height:16px;border-radius:4px;background:color-mix(in srgb,var(--pa) 9%,var(--line))}.heat i.l1{background:color-mix(in srgb,var(--pa) 28%,var(--panel))}.heat i.l2{background:color-mix(in srgb,var(--pa) 50%,var(--panel))}.heat i.l3{background:color-mix(in srgb,var(--pa) 75%,var(--panel))}.heat i.l4{background:var(--pa)}
 .lgd{display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--mut);margin-bottom:16px}.lgd i{width:12px;height:12px;border-radius:3px;display:inline-block}
 /* sonhos */
 .dreams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px 18px;padding:6px 4px}
@@ -93,10 +94,10 @@ input[type=color]{width:34px;height:28px;border:0;padding:0;background:none;bord
 .faq{line-height:1.6;color:var(--mut);font-size:13.5px;padding:10px 4px 20px}
 @media (max-width:620px){.day{grid-template-columns:1fr}.szb{grid-template-columns:1fr}.fld{grid-template-columns:70px 1fr 46px}.hero{padding:12px}.rings{gap:10px}}
 </style></head><body><div class="app" id="app"></div>
-<script src="../../shared/od-app.js?v=1.10.0"></script>
-<script src="../../shared/pet-art.js?v=1.10.0"></script>
-<script src="dream.js?v=1.10.0"></script>
-<script src="room.js?v=1.10.0"></script>
+<script src="../../shared/od-app.js?v=1.11.0"></script>
+<script src="../../shared/pet-art.js?v=1.11.0"></script>
+<script src="dream.js?v=1.11.0"></script>
+<script src="room.js?v=1.11.0"></script>
 <script>
 const T={
  title:["Casinha","Casinha","Casinha"],home:["Casa","Home","Casa"],diary:["Diário","Diary","Diario"],dreams:["Sonhos","Dreams","Sueños"],coll:["Coleção","Collection","Colección"],set:["Ajustes","Settings","Ajustes"],
@@ -104,6 +105,7 @@ const T={
  together:["{0} dias juntos","{0} days together","{0} días juntos"],together1:["1 dia juntos","1 day together","1 día juntos"],e:["Energia","Energy","Energía"],a:["Carinho","Affection","Cariño"],c:["Curiosidade","Curiosity","Curiosidad"],
  pet:["Fazer carinho","Pet","Acariciar"],rename:["Nome","Name","Nombre"],ok:["Salvar","Save","Guardar"],
  diaryHint:["Ele anota o dia em poucos símbolos. Quanto mais você usa o sistema, mais quadradinhos acendem.","It notes the day in a few symbols. The more you use the system, the more squares light up.","Anota el día en pocos símbolos. Cuanto más usas el sistema, más cuadritos se encienden."],
+ stDays:["dias juntos","days together","días juntos"],stTime:["tempo total","total time","tiempo total"],stPet:["carinhos","pets","caricias"],stDream:["sonhos","dreams","sueños"],stGift:["presentes","gifts","regalos"],
  less:["menos","less","menos"],more:["mais","more","más"],
  none:["Nada por aqui ainda.","Nothing here yet.","Aún no hay nada."],
  dHint:["Todo dia ele sonha com o que viveu ontem e o sonho vira uma aquarela. Eles aparecem na manhã seguinte.","Every day he dreams about what happened yesterday, and the dream becomes a watercolor. They show up the next morning.","Cada día sueña con lo que vivió ayer y el sueño se vuelve acuarela. Aparecen a la mañana siguiente."],
@@ -130,7 +132,7 @@ const T={
  floor:["Piso","Floor","Suelo"],ftype:{planks:["Madeira","Wood","Madera"],tiles:["Azulejo","Tiles","Baldosa"],carpet:["Carpete","Carpet","Alfombra"],checker:["Xadrez","Checker","Damero"]},
  time:["Hora do dia","Time of day","Hora del día"],tm:{auto:["Automática","Auto","Auto"],day:["Dia","Day","Día"],dusk:["Entardecer","Dusk","Atardecer"],night:["Noite","Night","Noche"]},
  pres:["Modelos prontos","Ready-made rooms","Cuartos listos"],clear:["Esvaziar quarto","Empty room","Vaciar cuarto"],rst:["Voltar ao padrão","Back to default","Volver al original"],
- petIn:["Bichinho","Pet","Bichito"],added:["Adicionado","Added","Añadido"]};
+ petIn:["Bichinho","Pet","Bichito"],inRoom:["No quarto","In the room","En el cuarto"],stackHint:["Objeto escondido atrás de outro? Escolha aqui, ou use Alt + clique para alternar entre os empilhados.","Object hidden behind another? Pick it here, or Alt + click to cycle through stacked ones.","¿Objeto escondido detrás de otro? Elígelo aquí, o Alt + clic para alternar entre los apilados."],added:["Adicionado","Added","Añadido"]};
 const t=(k,...a)=>{let s=A.t({"pt-BR":T[k][0],en:T[k][1],es:T[k][2]});a.forEach((v,i)=>s=s.replace("{"+i+"}",v));return s};
 const tx=(arr)=>A.t({"pt-BR":arr[0],en:arr[1],es:arr[2]});
 const L=()=>A.lang(),li=()=>({"pt-BR":0,en:1,es:2}[L()]||0);
@@ -176,8 +178,8 @@ let roomEl=null,petEl=null,drag=null,jump=0,vy=0,exprT=0,hk=0;
 const ITS=()=>ROOM().items;
 const itemOf=id=>id==="pet"?ROOM().pet:ITS().find(i=>i.id===id);
 const fullCtx=()=>Object.assign(ctx(),{time:PetRoom.time(ROOM())});
-function placePet(){const p=ROOM().pet;petEl.style.cssText=`left:${p.x}%;top:${p.y}%;width:${(20*p.s).toFixed(2)}cqw;aspect-ratio:120/112;z-index:${Math.round(p.y*10+(p.z||0)*100)};transform:translate(-50%,-100%)`}
-function placeAny(id){if(id==="pet")placePet();else{const it=itemOf(id),el=roomEl.querySelector(`.ri[data-id="${id}"]`);if(it&&el)PetRoom.place(el,it)}}
+function placePet(){const p=ROOM().pet;petEl.style.cssText=`left:${p.x}%;top:${p.y}%;width:${(20*p.s).toFixed(2)}cqw;aspect-ratio:120/112;z-index:${E.on&&E.sel==="pet"?4000:Math.round(p.y*10+(p.z||0)*100)};transform:translate(-50%,-100%)`}
+function placeAny(id){if(id==="pet")placePet();else{const it=itemOf(id),el=roomEl.querySelector(`.ri[data-id="${id}"]`);if(it&&el){PetRoom.place(el,it);if(E.on&&E.sel===id)el.style.zIndex=4000}}}
 function refGlows(){roomEl.querySelector(".rm-glows").innerHTML=PetRoom.glows(ROOM(),fullCtx())}
 function drawRoom(){
   PetRoom.render(roomEl,ROOM(),ctx());
@@ -185,8 +187,8 @@ function drawRoom(){
   art=PetArt.create(petEl.querySelector(".pa"),{seed,accs:wornList(),label:D.name});
   roomEl.classList.toggle("edit",E.on);markSel();
 }
-function markSel(){roomEl.querySelectorAll(".ri.sel").forEach(e=>{e.classList.remove("sel");const h=e.querySelector(".hd");h&&h.remove()});
-  if(!E.on||!E.sel)return;const el=roomEl.querySelector(`.ri[data-id="${E.sel}"]`);if(!el){E.sel=null;return}el.classList.add("sel");const h=document.createElement("i");h.className="hd";el.appendChild(h)}
+function markSel(){roomEl.querySelectorAll(".ri.sel").forEach(e=>{e.classList.remove("sel");const h=e.querySelector(".hd");h&&h.remove();placeAny(e.dataset.id)});
+  if(!E.on||!E.sel)return;const el=roomEl.querySelector(`.ri[data-id="${E.sel}"]`);if(!el){E.sel=null;return}el.classList.add("sel");el.style.zIndex=4000;const h=document.createElement("i");h.className="hd";el.appendChild(h)}
 function snap(){E.hist.push(JSON.stringify(ROOM()));if(E.hist.length>60)E.hist.shift();bar()}
 function undo(){const j=E.hist.pop();if(!j)return;D.room=JSON.parse(j);P.save();drawRoom();panel();bar()}
 function select(id,go){E.sel=id;markSel();if(go&&id&&E.tab==="objs")E.tab="sel";else if(!id&&E.tab==="sel")E.tab="objs";panel()}
@@ -197,8 +199,8 @@ function mut(fn,after){snap();fn();placeAny(E.sel);refGlows();P.save();if(after)
 function bar(){const u=A.$("#b-undo");if(u)u.disabled=!E.hist.length}
 function home(v){
   v.innerHTML=`<div class="bar2"><button class="btn ${E.on?"pri":""}" id="b-ed">${E.on?"✓ "+t("done"):"✏️ "+t("deco")}</button><button class="btn" id="b-undo" ${E.hist.length?"":"disabled"} style="${E.on?"":"display:none"}">↶ ${t("undo")}</button><span class="sp"></span><button class="btn" id="b-pet" style="${E.on?"display:none":""}">💕 ${t("pet")}</button></div>
-  <div class="stage"><div class="rm" id="room" tabindex="0" aria-label="${A.esc(D.name)}"></div></div>
-  <div id="edp"></div><p class="hint" id="hint" style="${E.on?"display:none":""}">${A.esc(D.name)} · ${P.bondDays()===1?t("together1"):t("together",P.bondDays())}</p>`;
+  <div class="hg ${E.on?"edit":""}"><div><div class="stage"><div class="rm" id="room" tabindex="0" aria-label="${A.esc(D.name)}"></div></div></div>
+  <div id="edp"></div></div><p class="hint" id="hint" style="${E.on?"display:none":""}">${A.esc(D.name)} · ${P.bondDays()===1?t("together1"):t("together",P.bondDays())}</p>`;
   roomEl=A.$("#room");drawRoom();panel();
   const R=PR();let rp=ctx().radio,tick=0;
   roomEl.addEventListener("pointermove",e=>{if(E.on||drag)return;const r=petEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/240);art.look(dx/d*3.6*k,dy/d*3*k)});
@@ -211,7 +213,8 @@ function home(v){
   A.$("#b-undo").onclick=undo;
   /* arrastar / redimensionar */
   roomEl.addEventListener("pointerdown",e=>{
-    if(!E.on)return;const hd=e.target.closest(".hd"),el=e.target.closest(".ri");
+    if(!E.on)return;const hd=e.target.closest(".hd");let el=e.target.closest(".ri");
+    if(el&&e.altKey&&!hd){const st=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest&&n.closest(".ri")).filter((n,i,a)=>n&&a.indexOf(n)===i&&roomEl.contains(n));const i=st.findIndex(n=>n.dataset.id===E.sel);el=st[(i+1)%st.length]||el}
     if(!el){select(null);return}
     const id=el.dataset.id;if(E.sel!==id)select(id,true);
     const it=itemOf(id);if(!it)return;const r=roomEl.getBoundingClientRect();
@@ -236,6 +239,10 @@ function home(v){
 /* ---- painel de decoração ---- */
 const sq=(key,val)=>`<div class="sws">${PetRoom.SW.map(c=>`<button class="sq${c.toLowerCase()===String(val).toLowerCase()?" on":""}" data-col="${key}" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<input type="color" data-colin="${key}" value="${/^#[0-9a-f]{6}$/i.test(val)?val:"#ffffff"}"></div>`;
 const chipsOf=(attr,obj,cur)=>Object.keys(obj).map(k=>`<button class="chip${cur===k?" on":""}" data-${attr}="${k}">${tx(obj[k])}</button>`).join("");
+function listHtml(){
+  const cx=Object.assign(ctx(),{time:"day",now:new Date()}),R=ROOM();
+  const row=(id,th,nm)=>`<button class="lr${E.sel===id?" on":""}" data-pick="${id}"><span>${th}</span>${A.esc(nm)}</button>`;
+  return `<div class="h4">${t("inRoom")}</div><div class="lst">${row("pet","🐣",D.name)}${R.items.map(it=>{const d=PetRoom.def(it.k);return d?row(it.id,PetRoom.svgOf(it,cx),tx(d.n)):""}).join("")}</div><p class="hint" style="text-align:left;margin-top:10px">${t("stackHint")}</p>`}
 function panel(){
   const p=A.$("#edp");if(!p)return;if(!E.on){p.innerHTML="";return}
   const tb=[["objs",t("tObj")],["sel",t("tSel")],["room",t("tRoom")]];
@@ -244,7 +251,7 @@ function panel(){
     const cx=ctx();b=`<div class="cats">${PetRoom.CATS.map(c=>`<button class="chip${E.cat===c[0]?" on":""}" data-cat="${c[0]}">${c[1]} ${tx(c[2])}</button>`).join("")}</div><div class="pal">${PetRoom.CAT.filter(d=>d.cat===E.cat).map(d=>`<button class="pi" data-add="${d.k}"><span class="th">${PetRoom.svgOf(PetRoom.make(d.k),Object.assign({},cx,{time:"day",now:new Date()}))}</span>${A.esc(tx(d.n))}</button>`).join("")}</div><p class="hint" style="margin-top:12px">${t("edHint")}</p>`}
   else if(E.tab==="sel"){
     const id=E.sel,it=id&&itemOf(id);
-    if(!it)b=`<p class="mut" style="margin:6px 0">${t("nosel")}</p>`;
+    if(!it)b=`<p class="mut" style="margin:6px 0 12px">${t("nosel")}</p>`;
     else if(id==="pet")b=`<div class="h4">🐣 ${t("petIn")}</div><div class="fld"><b>${t("fSize")}</b><input type="range" id="f-s" min="40" max="240" step="5" value="${Math.round(it.s*100)}"><output>${Math.round(it.s*100)}%</output></div><div class="acts"><button class="btn sm" data-a="back">${t("back")}</button><button class="btn sm" data-a="front">${t("front")}</button><button class="btn sm" data-a="auto">${t("auto")}</button></div>`;
     else{const d=PetRoom.def(it.k);b=`<div class="h4">${A.esc(tx(d.n))}</div>
       <div class="fld"><b>${t("fSize")}</b><input type="range" id="f-s" min="30" max="400" step="5" value="${Math.round(it.s*100)}"><output>${Math.round(it.s*100)}%</output></div>
@@ -257,7 +264,8 @@ function panel(){
     <div class="h4">${t("floor")}</div><div class="cr"><b>${t("fCol")}</b>${sq("fc",R.floor.c)}</div><div class="cr"><b>${t("floor")}</b><div class="cats" style="margin:0">${chipsOf("ft",T.ftype,R.floor.type||"planks")}</div></div>
     <div class="h4">${t("time")}</div><div class="cats">${chipsOf("tm",T.tm,R.time||"auto")}</div>
     <div class="acts"><button class="btn sm" data-a="clear">${t("clear")}</button><button class="btn sm" data-a="reset">${t("rst")}</button></div>`}
-  p.innerHTML=`<div class="ed up"><div class="tt">${tb.map(([k,n])=>`<button class="${E.tab===k?"on":""}" data-et="${k}">${n}</button>`).join("")}</div><div class="bd">${b}</div></div>`;
+  if(E.tab==="sel")b+=listHtml();
+  p.innerHTML=`<div class="ed"><div class="tt">${tb.map(([k,n])=>`<button class="${E.tab===k?"on":""}" data-et="${k}">${n}</button>`).join("")}</div><div class="bd">${b}</div></div>`;
 }
 function roomChanged(){PetRoom.paint(roomEl,ROOM());PetRoom.tick(roomEl,ROOM(),ctx());refGlows();P.save()}
 function setCol(key,v){
@@ -284,13 +292,15 @@ function sentence(d){
 }
 function diary(v){
   const keys=Object.keys(D.days).sort().reverse(),today=A.today();
-  let html=`<p class="mut" style="margin-top:0">${t("diaryHint")}</p><div class="heat" id="heat"></div><div class="lgd">${t("less")} <i style="background:color-mix(in srgb,var(--pa) 9%,var(--line))"></i><i style="background:color-mix(in srgb,var(--pa) 28%,var(--panel))"></i><i style="background:color-mix(in srgb,var(--pa) 50%,var(--panel))"></i><i style="background:color-mix(in srgb,var(--pa) 75%,var(--panel))"></i><i style="background:var(--pa)"></i> ${t("more")}</div>`;
-  html+=keys.length?`<div class="timeline">`+keys.slice(0,40).map(k=>{const d=D.days[k];const apps=Object.entries(d.apps||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>appInfo(id)).filter(Boolean);
+  const tot=Object.values(D.days).reduce((a,d)=>({m:a.m+(d.mins||0),p:a.p+(d.pet||0)}),{m:0,p:0});
+  const stats=[[P.bondDays(),t("stDays")],[hm(tot.m),t("stTime")],[tot.p,t("stPet")],[Object.keys(D.dreams).length,t("stDream")],[new Set(D.gifts.map(g=>g.i)).size+"/"+P.items.length,t("stGift")]];
+  let html=`<div class="stats">${stats.map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div><p class="mut" style="margin-top:0">${t("diaryHint")}</p><div class="heat" id="heat"></div><div class="lgd">${t("less")} <i style="background:color-mix(in srgb,var(--pa) 9%,var(--line))"></i><i style="background:color-mix(in srgb,var(--pa) 28%,var(--panel))"></i><i style="background:color-mix(in srgb,var(--pa) 50%,var(--panel))"></i><i style="background:color-mix(in srgb,var(--pa) 75%,var(--panel))"></i><i style="background:var(--pa)"></i> ${t("more")}</div>`;
+  html+=keys.length?`<div class="tl2">`+keys.slice(0,40).map(k=>{const d=D.days[k];const apps=Object.entries(d.apps||{}).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>appInfo(id)).filter(Boolean);
     const st=[d.mins>=1?`<span class="st">🕐 ${hm(d.mins)}</span>`:"",...Object.entries(d.radio||{}).map(([s,m])=>{const R=PR(),x=R&&R.STATIONS.find(q=>q.id===s);return x?`<span class="st">${x.emoji} ${Math.round(m)}min</span>`:""}),
       ...apps.map(a=>`<span class="st">▪ ${A.esc(a.n)}</span>`),d.pet?`<span class="st">💕 ${d.pet}</span>`:"",d.naps?`<span class="st">💤 ${d.naps}</span>`:"",d.gifts?`<span class="st">🎁 ${d.gifts}</span>`:""].join("");
     return `<div class="day"><div class="d">${k.slice(8)}/${k.slice(5,7)}<small>${k===today?"•":k.slice(0,4)}</small></div><div><div class="stamps">${st||"·"}</div><div class="say">${A.esc(sentence(d))}</div></div></div>`}).join("")+`</div>`:`<p class="mut">${t("none")}</p>`;
   v.innerHTML=html;
-  const h=A.$("#heat");const now=new Date();now.setHours(12,0,0,0);const wd=now.getDay();const total=7*12;
+  const h=A.$("#heat");const now=new Date();now.setHours(12,0,0,0);const wd=now.getDay();const total=7*26;
   for(let i=total-1;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i-(6-wd));const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const e=document.createElement("i");const m=(D.days[k]&&D.days[k].mins)||0;e.className=m>=90?"l4":m>=40?"l3":m>=10?"l2":m>=1?"l1":"";e.title=k+(m?" · "+hm(m):"");if(d>now)e.style.opacity=".25";h.appendChild(e)}
 }
 /* ---- sonhos ---- */
@@ -341,6 +351,7 @@ app.addEventListener("click",e=>{
     dd.style.width="min(700px,94vw)";PetDream.render(A.$("#bg"),d,{scale:1,seed,colors:colors()});A.$("#x").onclick=()=>dd.close();A.$("#s1").onclick=()=>saveDream(k,true);A.$("#s2").onclick=()=>saveDream(k,false);return}
   /* editor */
   if(b.dataset.et){E.tab=b.dataset.et;panel();return}
+  if(b.dataset.pick){select(b.dataset.pick);return}
   if(b.dataset.cat){E.cat=b.dataset.cat;panel();return}
   if(b.dataset.add){addItem(b.dataset.add);return}
   if(b.dataset.a&&E.on){doAct(b.dataset.a);if(b.dataset.a!=="del"&&b.dataset.a!=="clear"&&b.dataset.a!=="reset"&&b.dataset.a!=="dup")panel();return}

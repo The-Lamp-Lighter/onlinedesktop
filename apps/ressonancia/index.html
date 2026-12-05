@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.10.0" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.10.0"></script><script src="i18n.js?v=1.10.0"></script>
+<script src="../../shared/od-bridge.js?v=1.11.0" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.11.0"></script><script src="i18n.js?v=1.11.0"></script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ressonância: um visualizador de som que reage a qualquer áudio, com 10 skins, tremor na batida e jogo do dinossauro em sala com amigos.">
@@ -772,7 +772,6 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S={sens:store.get('sens',1),tremor:store.get('trem',reduce?0:40),speed:store.get('spd',reduce?.6:1)};
 
 function bandAt(f){f=clamp(f,0,1)*(NB-1);const i=f|0,j=i+1<NB?i+1:i;return A.bands[i]+(A.bands[j]-A.bands[i])*(f-i)}
-function histAt(d,f){const fr=hist[(hp-clamp(d|0,0,HN-1)+HN)%HN];f=clamp(f,0,1)*(NB-1);const i=f|0,j=i+1<NB?i+1:i;return fr[i]+(fr[j]-fr[i])*(f-i)}
 const mirror=f=>Math.abs((((f%2)+2)%2)-1);
 const loopBand=th=>bandAt(mirror(th/Math.PI));
 
@@ -1071,7 +1070,6 @@ function sideRender(){
   npCover.src=i.cover;npTitle.value=i.title;npTitle.readOnly=!cap;npArtist.textContent=i.artist||'';
   for(const id of['cPrev','cBack','cPlay','cFwd','cNext'])$('#'+id).disabled=cap||idle&&id!=='cPlay'&&id!=='cNext';
   npSeek.disabled=cap||!qNowTime().seek;
-  const demo_=source==='demo';
   $('#cBack').disabled=$('#cFwd').disabled=cap||!(source==='file');
   $('#qBox').hidden=cap;$('#capBox').hidden=!cap;
   npNote.hidden=!cap;
@@ -1420,7 +1418,6 @@ function analyse(dt){
 
 /* ───────────── skins ───────────── */
 const SK=[]; const skin=(name,sw,fn)=>SK.push({name,sw,fn});
-const lerpC=(a,b,t)=>a+(b-a)*t;
 
 /* 1 · Prisma — faixas de cor em anel, como as camadas de um prisma */
 skin('Prisma','conic-gradient(from 210deg,#1e90ff,#3a2aa0,#ff5a2a,#ffd23f,#5bd06f,#1e90ff)',(g,w,h,dark,F)=>{

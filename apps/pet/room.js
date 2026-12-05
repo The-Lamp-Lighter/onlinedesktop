@@ -127,7 +127,7 @@ const I = (k, x, y, s, c, c2, r, f, z) => { const it = make(k, x, y); if(s) it.s
 function timeOf(room){ const t = room && room.time || "auto"; if(t !== "auto") return t; const h = new Date().getHours(); return h >= 19 || h < 6 ? "night" : (h >= 17 || h < 8) ? "dusk" : "day"; }
 const TINT = {day:["transparent", "normal"], dusk:["linear-gradient(rgba(255,140,90,.22),rgba(255,110,150,.16))", "normal"], night:["rgba(30,30,96,.4)", "multiply"]};
 
-function zOf(it, d){ const base = d.flat ? -1000 : (d.wall && !(it.z > 0)) ? -500 : 0; return Math.round(base + it.y * 10 + (it.z || 0) * 100); }
+function zOf(it, d){ const z = (it.z || 0) * 100; if(d.flat) return Math.round(-1200 + it.y + z); if(d.wall && !(it.z > 0)) return Math.round(-600 + it.y * 4 + z); return Math.round(it.y * 10 + z); }
 function place(el, it){
   const d = BYK[it.k]; if(!d) return;
   el.style.cssText = `left:${it.x}%;top:${it.y}%;width:${(d.w * it.s).toFixed(2)}cqw;aspect-ratio:100/${d.vh};z-index:${zOf(it, d)};transform:translate(-50%,-100%) rotate(${it.r || 0}deg)`;

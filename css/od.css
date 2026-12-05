@@ -50,7 +50,7 @@ body.glow-on::after{content:"";position:fixed;inset:0;z-index:89;pointer-events:
 .rail-btn.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink)}
 .rail-btn.on::before{content:"";position:absolute;left:-12px;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--grad)}
 .rail-btn.open::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--acc3)}
-.rail-btn .tip{position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;white-space:nowrap;background:var(--panel2);color:var(--ink);padding:6px 11px;border-radius:10px;font-size:13px;font-weight:600;
+.rail-btn .tip{display:none;position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;white-space:nowrap;background:var(--panel2);color:var(--ink);padding:6px 11px;border-radius:10px;font-size:13px;font-weight:600;
   box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .15s,translate .15s;border:1px solid var(--line)}
 .rail-btn:hover .tip{opacity:1;translate:4px -50%}
 .rail-btn .dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 3px var(--bg2)}
@@ -175,7 +175,7 @@ button.chip:hover{border-color:var(--acc)}
 .app-card .ic{width:62px;height:62px;flex:none;position:relative;filter:drop-shadow(0 8px 14px color-mix(in srgb,var(--c) 45%,transparent));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .app-card:hover .ic{transform:rotate(-6deg) scale(1.06)}
 .app-card .ic svg{width:100%;height:100%}
-.app-card .t{position:relative;min-width:0}
+.app-card .t{position:relative;min-width:0;padding-right:24px}
 .app-card h3{margin:2px 0 4px;font-size:18px;font-weight:700}
 .app-card p{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
 .app-card .open{position:absolute;right:14px;top:14px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c);opacity:0;transition:opacity .2s}
@@ -286,9 +286,6 @@ dialog::backdrop{background:rgba(8,5,20,.55);backdrop-filter:blur(6px)}
 .bk-hero .big{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;background:var(--grad);color:#fff;box-shadow:0 12px 24px -12px var(--acc2)}
 .bk-hero .big svg{width:30px;height:30px}
 .bk-hero p{margin:0 0 10px;line-height:1.55}
-.bk-stat{display:grid;gap:6px;margin:14px 0;padding:14px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
-.bk-stat b{font-weight:700}
-.warn-box{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#FFB23F 14%,var(--panel2));border:1px solid color-mix(in srgb,#FFB23F 45%,var(--line));font-size:13.5px;line-height:1.5;margin-top:12px}
 
 /* popovers */
 .pop{position:fixed;z-index:50;top:calc(var(--top) + 6px);width:min(360px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:10px;animation:dlgIn .25s cubic-bezier(.3,1.4,.5,1)}
@@ -731,3 +728,13 @@ html.lite .lkb-ken,html.lite .lkb-aur i{animation:none}
 .lkb-t span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font-size:11.5px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.6));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .lkb-t.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent)}
 .lkb-t.mine{background:var(--panel2);display:grid;place-items:center}
+
+/* favoritos, dica da barra lateral, coleções */
+.app-card .fav{position:absolute;right:12px;bottom:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--mut);opacity:.45;cursor:pointer;transition:opacity .2s,transform .2s,color .2s,background .2s}
+.app-card:hover .fav,.app-card .fav:focus-visible{opacity:1}.app-card .fav:hover{background:color-mix(in srgb,#ffc53d 25%,transparent);color:#e0a000;transform:scale(1.15)}
+.app-card .fav.on{opacity:1;color:#f0b400;text-shadow:0 0 12px rgba(255,200,60,.6)}
+.fav-empty{margin:0;padding:16px 18px;border:1.5px dashed var(--line);border-radius:18px;color:var(--mut);background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.hero .anyos{margin:6px 0 0;font-size:13px;color:var(--mut)}
+#rail-tip{position:fixed;z-index:70;translate:0 -50%;white-space:nowrap;background:var(--panel2);color:var(--ink);padding:6px 12px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 10px 26px -10px rgba(0,0,0,.45);border:1px solid var(--line);opacity:0;pointer-events:none;transform:translateX(-4px);transition:opacity .15s,transform .15s}
+#rail-tip.on{opacity:1;transform:none}body.immersed #rail-tip,body.locked #rail-tip{display:none}
+.it .how{display:block;margin-top:4px;color:var(--ink);opacity:.8;line-height:1.35}.it .how b{color:var(--acc)}

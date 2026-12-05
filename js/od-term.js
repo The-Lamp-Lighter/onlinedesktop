@@ -26,7 +26,6 @@ function emit(lvl, src, msg){
   if(seen()) paintLine(r); else if(lvl === "err" || lvl === "warn"){ UN++; chipPaint(); }
 }
 const say = (msg, lvl) => paintLine({t:new Date(), lvl:lvl || "", src:"", msg:String(msg)});
-const sayH = h => paintLine({t:new Date(), lvl:"", src:"", msg:"", html:h});
 function chipPaint(){ if(!chip) return; chip.hidden = !UN; chip.querySelector("span").textContent = UN > 99 ? "99+" : UN; }
 
 function hook(){

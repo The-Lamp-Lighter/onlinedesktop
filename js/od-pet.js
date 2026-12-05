@@ -156,6 +156,8 @@ function frame(ts){
     if(P.t && now > P.t && (P.mode === "idle" || P.mode === "sit")) pickNext();
     if(P.mode === "sleep" && P.t && now > P.t && !P.reason) wake();
   }
+  // cócegas nunca ficam presas (ponteiro perdido, troca de tela…)
+  if(P.mode === "tickle" && (!P.down || now - (P.tickleAt || 0) > 6000)){ P.tickling = false; P.down = null; setMode("idle", {dur:2000}); face("content", 900); bubble("", 1); }
   // soneca por ociosidade
   if(P.mode !== "sleep" && !P.drag && !P.home && !locked && now - lastIn > 120000 && !radioOn){ nap("idle"); }
   // prender dentro da tela
@@ -176,7 +178,7 @@ function onDown(e){
   if(e.button > 0) return; e.preventDefault(); lastIn = Date.now();
   const r = root.getBoundingClientRect(); P.down = {x:e.clientX, y:e.clientY, t:performance.now(), moved:false, dx:e.clientX - P.x, dy:e.clientY - P.y};
   try{ art.el.setPointerCapture(e.pointerId); }catch(_){}
-  clearTimeout(P.holdT); P.holdT = setTimeout(() => { if(P.down && !P.down.moved && !P.drag){ P.tickling = true; setMode("tickle"); face("tickle", 0); snd("giggle"); bubble("😆", 0, true); D.mood.a = cl(D.mood.a + .05, 0, 1); } }, 650);
+  clearTimeout(P.holdT); P.holdT = setTimeout(() => { if(P.down && !P.down.moved && !P.drag){ P.tickling = true; P.tickleAt = performance.now(); setMode("tickle"); face("tickle", 0); snd("giggle"); bubble("😆", 0, true); D.mood.a = cl(D.mood.a + .05, 0, 1); } }, 650);
 }
 function onMove(e){
   mx = e.clientX; my = e.clientY; lastIn = Date.now();
@@ -276,21 +278,22 @@ const CSS = `
 #od-pet svg{pointer-events:auto;cursor:grab;filter:drop-shadow(0 6px 8px rgba(30,20,70,.22))}
 #od-pet svg:active{cursor:grabbing}
 #od-pet:focus-visible{outline:2px solid var(--acc,#8f7be0);outline-offset:4px;border-radius:14px}
-#od-pet .pb{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:18px;line-height:1;padding:4px 8px;border-radius:12px;background:#fff;box-shadow:0 4px 12px rgba(30,20,70,.2);opacity:0;pointer-events:none;white-space:nowrap}
-#od-pet .pb.on{opacity:1}
-#od-pet .pb.pop{animation:petPop .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes petPop{0%{transform:translateX(-50%) scale(.3)}100%{transform:translateX(-50%) scale(1)}}
+#od-pet .pbub{position:absolute;left:50%;top:-40px;width:max-content;min-width:44px;height:44px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;justify-content:center;font:26px/1 "Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;border-radius:22px;background:#fff;color:#2a2140;box-shadow:0 8px 20px -6px rgba(30,20,70,.45),0 0 0 1px rgba(30,20,70,.06);opacity:0;pointer-events:none;white-space:nowrap;transform-origin:50% 100%;transform:translateX(-50%) scale(var(--ibs,1))}
+#od-pet .pbub:after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:0 0 4px 0;box-shadow:3px 3px 5px -3px rgba(30,20,70,.3)}
+#od-pet .pbub.on{opacity:1}
+#od-pet .pbub.pop{animation:petPop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes petPop{0%{transform:translateX(-50%) scale(calc(var(--ibs,1)*.3))}100%{transform:translateX(-50%) scale(var(--ibs,1))}}
 body.locked #od-pet{display:none}`;
 function mount(){
   if(root) return; load(); const first = !D.born;
   if(!document.getElementById("pet-css")){ const s = document.createElement("style"); s.id = "pet-css"; s.textContent = CSS; document.head.appendChild(s); }
   root = document.createElement("div"); root.id = "od-pet"; root.tabIndex = 0; root.setAttribute("role", "button"); root.setAttribute("aria-label", D.name);
-  bub = document.createElement("div"); bub.className = "pb"; root.appendChild(bub);
+  bub = document.createElement("div"); bub.className = "pbub"; root.appendChild(bub);
   const host = document.createElement("div"); host.style.cssText = "width:100%;height:100%"; root.insertBefore(host, bub);
   art = PetArt.create(host, {seed:D.seed, accs:unlocked().filter(a => D.acc.worn.includes(a)), label:D.name});
-  scale = gscale();
+  scale = gscale(); fixBub();
   document.body.appendChild(root);
-  const svg = art.el; svg.addEventListener("pointerdown", onDown); svg.addEventListener("pointermove", onMove); svg.addEventListener("pointerup", onUp); svg.addEventListener("pointercancel", onUp);
+  const svg = art.el; svg.addEventListener("pointerdown", onDown); svg.addEventListener("pointermove", onMove); svg.addEventListener("pointerup", onUp); svg.addEventListener("pointercancel", onUp); svg.addEventListener("lostpointercapture", e => { if(P.down) onUp(e); });
   svg.addEventListener("dblclick", e => { e.preventDefault(); open(); });
   root.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pet(); } });
   addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; lastIn = Date.now(); if(P.mode === "sleep" && !P.reason && Math.hypot(mx - P.x - W / 2, my - P.y - H / 2) < 90 && P.napReason === "idle") wake(); }, {passive:true});
@@ -318,8 +321,9 @@ function hello(){
 function show(){ D.on = true; save(); if(root){ P.hidden = false; P.home = false; root.style.display = ""; enter(); } else mount(); }
 function hide(){ D.on = false; save(); if(root){ P.hidden = true; root.style.display = "none"; } }
 function open(){ try{ openApp("pet"); }catch(e){} }
-function refresh(){ if(!art) return; art.accs(unlocked().filter(a => D.acc.worn.includes(a))); scale = gscale(); }
-function setSize(v){ D.size = cl(Math.round((+v || 1) * 20) / 20, .6, 2); scale = gscale(); if(root){ P.x = cl(P.x, exW(), innerWidth - W - exW()); } save(); }
+function fixBub(){ if(root) root.style.setProperty("--ibs", (1 / Math.max(.6, scale)).toFixed(3)); }
+function refresh(){ if(!art) return; art.accs(unlocked().filter(a => D.acc.worn.includes(a))); scale = gscale(); fixBub(); }
+function setSize(v){ D.size = cl(Math.round((+v || 1) * 20) / 20, .6, 2); scale = gscale(); fixBub(); if(root){ P.x = cl(P.x, exW(), innerWidth - W - exW()); } save(); }
 function rename(n){ D.name = String(n || "").trim().slice(0, 18) || PetArt.look(D.seed).name; if(root) root.setAttribute("aria-label", D.name); save(); }
 
 window.ODPet = {

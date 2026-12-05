@@ -95,6 +95,15 @@ function renderRail(){
   $("#rail-home").classList.toggle("on", st.active === "home");
   $("#rail-me").innerHTML = avatarHtml(42);
 }
+/* dica flutuante dos ícones da barra lateral (fora do trilho, que tem rolagem e cortava o texto) */
+(function(){
+  const tip = document.createElement("div"); tip.id = "rail-tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip);
+  const off = () => tip.classList.remove("on");
+  const show = b => { const tx = ((b.querySelector(".tip") || {}).textContent || b.getAttribute("aria-label") || "").trim(); if(!tx){ off(); return; } const r = b.getBoundingClientRect(); tip.textContent = tx; tip.style.top = (r.top + r.height / 2) + "px"; tip.style.left = (r.right + 10) + "px"; tip.classList.add("on"); };
+  document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest("#rail .rail-btn"); if(b && e.pointerType !== "touch") show(b); else off(); });
+  document.addEventListener("focusin", e => { const b = e.target.closest && e.target.closest("#rail .rail-btn"); if(b) show(b); else off(); });
+  document.addEventListener("pointerdown", off); document.addEventListener("focusout", off); addEventListener("blur", off); document.addEventListener("scroll", off, true);
+})();
 let prevTabs = null;
 function renderTabs(){
   const tabs = window.ODTabs ? ODTabs.order(st.tabs.filter(appById)) : st.tabs.filter(appById);
@@ -239,13 +248,19 @@ document.addEventListener("contextmenu", e => {
 
 /* ---------- início ---------- */
 let clockT;
+const isFav = id => Array.isArray(prefs.favs) && prefs.favs.includes(id);
+const appCard = a => `<button class="app-card${frames[a.id] ? " is-open" : ""}" style="--c:${a.color}" data-act="open" data-app="${a.id}"><span class="ic">${icon(a.id)}</span><span class="t"><h3>${esc(a.name)}</h3><p>${esc(L(a.desc))}</p></span><span class="open">${frames[a.id] ? "●" : esc(t("open"))}</span><span class="fav${isFav(a.id) ? " on" : ""}" role="button" data-act="fav" data-app="${a.id}" aria-pressed="${isFav(a.id)}" title="${esc(t(isFav(a.id) ? "favDel" : "favAdd"))}" aria-label="${esc(t(isFav(a.id) ? "favDel" : "favAdd"))}">${isFav(a.id) ? "★" : "☆"}</span></button>`;
+function favSection(){
+  const list = (prefs.favs || []).map(appById).filter(Boolean);
+  return `<section class="sec"><div class="sec-h"><h2>★ ${esc(t("g_fav"))}</h2></div>${list.length ? `<div class="apps">${list.map(appCard).join("")}</div>` : `<p class="fav-empty">${esc(t("favEmpty"))}</p>`}</section>`;
+}
 function renderHome(){
   const p = st.profile, name = p && p.name;
   const groups = GROUPS.map(g => {
     const apps = APPS.filter(a => a.group === g && !a.custom), soon = SOON.filter(s => s.group === g);
     if(!apps.length && !soon.length) return "";
     return `<section class="sec"><div class="sec-h"><h2>${esc(t("g_" + g))}</h2></div><div class="apps">
-      ${apps.map(a => `<button class="app-card${frames[a.id] ? " is-open" : ""}" style="--c:${a.color}" data-act="open" data-app="${a.id}"><span class="ic">${icon(a.id)}</span><span class="t"><h3>${esc(a.name)}</h3><p>${esc(L(a.desc))}</p></span><span class="open">${frames[a.id] ? "●" : esc(t("open"))}</span></button>`).join("")}
+      ${apps.map(appCard).join("")}
       ${soon.map(s => `<div class="app-card soon"><span class="ic">${ICONS.soon}</span><span class="t"><h3>${esc(s.name)}</h3><p>${esc(t("soon"))}</p></span></div>`).join("")}
     </div>${g === "games" ? `<p class="note">${esc(t("soonNote"))}</p>` : ""}</section>`;
   }).join("");
@@ -257,18 +272,18 @@ function renderHome(){
   $("#home").innerHTML = `
     <div class="hero">
       <span data-act="profile" title="${esc(t("profile"))}">${avatarHtml(84)}</span>
-      <div class="hero-txt"><h1>${name ? t("hello", `<b>${esc(name)}</b>`) : esc(t("helloAnon"))}</h1><p>${esc(t("tagline"))}</p>
+      <div class="hero-txt"><h1>${name ? t("hello", `<b>${esc(name)}</b>`) : esc(t("helloAnon"))}</h1><p>${esc(t("tagline"))}</p><p class="anyos">🌐 ${esc(t("anyOS"))}</p>
         ${open.length ? `<div class="chips">${open.map(id => `<button class="chip" data-act="tab" data-app="${id}"><span class="ic">${icon(id)}</span>${esc(appById(id).name)}</button>`).join("")}</div>` : ""}</div>
       <div class="clock"><b id="clock-t"></b><span id="clock-d"></span>${window.ODX ? ODX.homeExtras() : ""}</div>
     </div>
     ${window.ODX ? ODX.banner() : ""}
     ${contHtml}
-    ${groups}
+    ${favSection()}${groups}
     ${window.ODApps ? ODApps.homeHtml() : ""}
     <section class="sec duo">
       <div class="card"><h3>${esc(t("collection"))}</h3><p>${esc(t("collectionSub"))}</p>
         <div class="bar"><i style="width:${(own / ITEMS.length * 100).toFixed(1)}%"></i></div><p><b>${esc(t("collected", own, ITEMS.length))}</b></p>
-        <div class="mini-items">${preview.map(i => `<span class="${owns(i.id) ? "" : "lock"}" title="${esc(L(i.name))}">${thumbCanvas(i, 42)}</span>`).join("")}</div>
+        <div class="mini-items">${preview.map(i => `<span class="${owns(i.id) ? "" : "lock"}" title="${esc(L(i.name))}${owns(i.id) ? "" : " — 🔒 " + esc(L(i.how))}">${thumbCanvas(i, 42)}</span>`).join("")}</div>
         <div class="row" style="margin-top:14px"><button class="btn sm" data-act="collection">${esc(t("a_collection"))}</button></div></div>
       <div class="card"><h3>${esc(t("backup"))}</h3><p id="bk-l1">${window.ODLock ? esc(ODLock.fileLine()) : ""}</p>
         <p id="bk-l2" style="margin-top:6px">${esc(window.ODLock ? ODLock.statusLine() : "")}</p>
@@ -528,7 +543,7 @@ function itemCard(it){
   const srcName = it.src === "anime-atlas" ? "Anime Atlas" : it.src === "tafeito" ? "Tá Feito" : it.src === "ressonancia" ? "Ressonância" : it.src === "neon-breach" ? "Neon Breach" : it.src === "ilha" ? "Ilha de Repouso" : it.src === "orbita" ? "Órbita" : it.src === "od" ? "OnlineDesktop" : "";
   return `<div class="it${got ? "" : " lock"}${on ? " on" : ""}">${isNew ? `<span class="new">novo</span>` : ""}
     <div class="pv">${thumbCanvas(it, 176, 104)}${got ? "" : `<span class="lk-ic">${SVG.lock}</span>`}</div>
-    <div class="tx"><b>${esc(L(it.name))}</b><small>${got ? (srcName ? esc(t("from", srcName)) : "") : esc(L(it.how))}</small>${ctl}</div></div>`;
+    <div class="tx"><b>${esc(L(it.name))}</b>${got ? `<small>${srcName ? esc(t("from", srcName)) : ""}</small>` : `<small class="how">🔒 <b>${esc(t("howTo"))}:</b> ${esc(L(it.how))}</small>`}${ctl}</div></div>`;
 }
 function equip(id){
   const it = ITEMS.find(i => i.id === id); if(!it || !owns(id)) return;
@@ -641,6 +656,7 @@ function run(act, d){
   switch(act){
     case "home": activate("home"); break;
     case "open": openApp(d.app); break;
+    case "fav": { if(!appById(d.app)) break; const f = prefs.favs = (prefs.favs || []).filter(appById), i = f.indexOf(d.app); if(i >= 0) f.splice(i, 1); else f.push(d.app); savePrefs(); toast((i >= 0 ? "☆ " : "★ ") + appById(d.app).name, t(i >= 0 ? "favOff" : "favOn"), "ok"); if(st.active === "home") renderHome(); break; }
     case "tab": activate(d.app); break;
     case "close-tab": closeTab(d.app); break;
     case "immersion": setImmersed(!document.body.classList.contains("immersed")); break;
