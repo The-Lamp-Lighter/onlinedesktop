@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.12.0" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.12.0"></script><script src="i18n.js?v=1.12.0"></script>
+<script src="../../shared/od-bridge.js?v=1.12.1" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.12.1"></script><script src="i18n.js?v=1.12.1"></script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ressonância: um visualizador de som que reage a qualquer áudio, com 10 skins, tremor na batida e jogo do dinossauro em sala com amigos.">
@@ -58,7 +58,9 @@ button{font:inherit;color:inherit}
   padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));
   pointer-events:none;transition:opacity .6s ease;will-change:transform}
 #ui>*{pointer-events:auto}
-#ui.clean:not(.peek),#ui.auto:not(.peek){opacity:0}
+#ui.clean:not(.peek),#ui.auto:not(.peek),#ui.zen,#ui.zen.peek{opacity:0}
+#ui.zen,#ui.zen>*,#ui.zen.peek>*{pointer-events:none!important}
+body.zen-on .brand,body.zen-on .read{opacity:0;pointer-events:none}
 #ui.clean:not(.peek)>*,#ui.auto:not(.peek)>*{pointer-events:none}
 body.nocursor,body.nocursor *{cursor:none!important}
 body.intro #ui{opacity:0}
@@ -456,6 +458,9 @@ body.intro.intro-hud .brand,body.intro.intro-hud .read{opacity:0}
         </button>
         <button class="ib" id="bFull" aria-label="Tela cheia" title="Tela cheia (F)">
           <svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+        </button>
+        <button class="ib" id="bZen" aria-label="Modo reator" title="Modo reator: só o som, tela maior (Z)">
+          <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><circle cx="8" cy="8" r="5.4" stroke-dasharray="2 2.2"/></svg>
         </button>
         <button class="ib" id="bClean" aria-label="Ocultar interface" title="Ocultar interface (H)">
           <svg viewBox="0 0 16 16"><path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8 12.2 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.8"/></svg>
@@ -2938,7 +2943,7 @@ function frame(ts){
   const dt=Math.min(.05,Math.max(.001,(ts-last)/1000||.016));last=ts;
   analyse(dt);
   if(document.body.classList.contains('intro'))introTick(dt);
-  const dark=isDark(),clean=ui.classList.contains('clean'),introOpen=document.body.classList.contains('intro');
+  const dark=isDark(),clean=ui.classList.contains('clean')||ui.classList.contains('zen'),introOpen=document.body.classList.contains('intro');
   if((fcount++&15)===0)dockH=dock.offsetHeight||dockH;
   const tgt=(introOpen||(clean&&!Gm.on))?0:dockH*.36;cyShift+=(tgt-cyShift)*(1-Math.exp(-dt*5));
   const ao=!introOpen&&(!!document.fullscreenElement||(Gm.on&&(Gm.state==='run'||(Gm.mp&&(Gm.state==='spec'||Gm.state==='count')))));
@@ -2983,7 +2988,7 @@ function fullscreen(){try{if(document.fullscreenElement)document.exitFullscreen(
 /* HUD e cursor somem juntos quando o mouse fica parado (modo limpo, tela cheia ou jogo rodando) e voltam ao mexer */
 let peekT=0,lastPX=-9,lastPY=-9;
 function syncCursor(){
-  const hid=(ui.classList.contains('clean')||autoOn)&&!ui.classList.contains('peek')&&!document.body.classList.contains('intro');
+  const hid=(ui.classList.contains('clean')||ui.classList.contains('zen')||autoOn)&&!ui.classList.contains('peek')&&!document.body.classList.contains('intro');
   document.body.classList.toggle('nocursor',hid);
 }
 function sleepCheck(){
@@ -3000,6 +3005,21 @@ document.addEventListener('fullscreenchange',wake);
 $('#bTheme').addEventListener('click',toggleTheme);
 $('#bFull').addEventListener('click',fullscreen);
 $('#bClean').addEventListener('click',toggleClean);
+/* Modo reator: some TODA a interface (sem voltar ao mexer o mouse) e pede a imersão do OnlineDesktop para ampliar a tela. Sai com Z, Esc ou duplo clique. */
+function setZen(on){
+  on=!!on;if(on===ui.classList.contains('zen'))return;
+  ui.classList.toggle('zen',on);document.body.classList.toggle('zen-on',on);
+  ui.classList.remove('peek');syncCursor();
+  try{if(window.OD&&OD.immersive)OD.immersive(on)}catch(e){}
+}
+$('#bZen').addEventListener('click',()=>setZen(true));
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
+  if(ui.classList.contains('zen')){if(e.key==='Escape'||e.key==='z'||e.key==='Z'){e.preventDefault();e.stopPropagation();setZen(false)}return}
+  if((e.key==='z'||e.key==='Z')&&!document.body.classList.contains('intro')&&mn.hidden&&rm.hidden){e.stopPropagation();setZen(true)}
+},true);
+addEventListener('dblclick',()=>{if(ui.classList.contains('zen'))setZen(false)});
 
 const ctrl=$('#ctrl'),bCtl=$('#bCtl');
 function setCtl(open){ctrl.hidden=!open;bCtl.setAttribute('aria-expanded',String(open))}
