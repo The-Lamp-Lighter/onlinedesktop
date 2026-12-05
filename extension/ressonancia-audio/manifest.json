@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Ressonância · Áudio da guia",
+  "description": "Envia o som de uma guia (ex.: Spotify) para o Ressonância, sem a faixa de compartilhamento do Chrome.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabCapture", "activeTab", "offscreen"],
+  "background": { "service_worker": "bg.js" },
+  "action": { "default_title": "Enviar o som desta guia ao Ressonância" },
+  "content_scripts": [{
+    "matches": ["https://*.github.io/*", "http://localhost/*", "http://127.0.0.1/*"],
+    "js": ["content.js"], "all_frames": true, "run_at": "document_start"
+  }]
+}

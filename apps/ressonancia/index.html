@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.12.1" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.12.1"></script><script src="i18n.js?v=1.12.1"></script>
+<script src="../../shared/od-bridge.js?v=1.13.0" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.13.0"></script><script src="i18n.js?v=1.13.0"></script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ressonância: um visualizador de som que reage a qualquer áudio, com 10 skins, tremor na batida e jogo do dinossauro em sala com amigos.">
@@ -487,6 +487,8 @@ body.intro.intro-hud .brand,body.intro.intro-hud .read{opacity:0}
             <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.2"/><path d="M5.5 14h5M8 11v3"/></svg>Áudio do computador</button>
           <button class="sbtn" id="sInput" aria-pressed="false">
             <svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>Entrada de áudio</button>
+          <button class="sbtn" id="sExt" aria-pressed="false" title="Som de uma guia pela extensão (sem a faixa do navegador)">
+            <svg viewBox="0 0 16 16"><path d="M6.5 2.5h3v2a1.5 1.5 0 1 1 0 3v0h3v3h-2a1.5 1.5 0 1 0-3 0h-3v-3h2a1.5 1.5 0 1 0 0-3z"/></svg>Extensão</button>
           <button class="sbtn" id="sFile" aria-pressed="false">
             <svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3"/></svg>Arquivo de música</button>
           <button class="sbtn" id="sDemo" aria-pressed="false">
@@ -504,7 +506,7 @@ body.intro.intro-hud .brand,body.intro.intro-hud .read{opacity:0}
           <time id="tTime">0:00</time>
         </div>
         <p class="hint" id="popHint" hidden style="margin-bottom:8px"><button class="btn" id="popBtn" type="button" style="all:unset;cursor:pointer;color:var(--accent,#B26BFF);font-weight:700;text-decoration:underline">↗ Abrir em janela própria (necessário para capturar o áudio do computador)</button></p>
-        <p class="hint" id="hint">Chrome e Edge: escolha uma aba ou a tela inteira e marque “Compartilhar áudio”. O navegador mostra uma faixa de “compartilhando” e a página não consegue esconder. Para evitar a faixa, use “Entrada de áudio” e escolha o monitor da saída de som (Monitor of …) na lista.</p>
+        <p class="hint" id="hint">Chrome e Edge: escolha uma aba ou a tela inteira e marque “Compartilhar áudio”. O navegador mostra uma faixa de “compartilhando” no topo: ela é do próprio navegador, não existe configuração para escondê-la e nenhuma página consegue removê-la. Para ficar sem a faixa, use “Entrada de áudio” com um dispositivo que carregue o som do computador: no Windows, a “Mixagem estéreo” (se o seu driver tiver; habilite em Configurações de som › Gravação) ou um cabo virtual; no Linux, o “Monitor of …” da saída. A forma mais simples: instale a extensão da pasta extension/ressonancia-audio (veja o LEIA-ME.txt), clique no ícone dela na guia do Spotify e use a fonte “Extensão”.</p>
       </div>
       <div class="col sliders">
         <label class="sl"><span>Sensibilidade</span><output id="oSens">1,0×</output><input type="range" id="rSens" min=".4" max="2.4" step=".01" value="1"></label>
@@ -806,7 +808,7 @@ function stopSources(){
 
 /* ───────────── interface: estado e mensagens ───────────── */
 const el={status:$('#status'),trans:$('#trans'),hint:$('#hint'),bPlay:$('#bPlay'),rSeek:$('#rSeek'),tTime:$('#tTime')};
-const srcBtns={display:$('#sDisplay'),input:$('#sInput'),file:$('#sFile'),demo:$('#sDemo')};
+const srcBtns={display:$('#sDisplay'),input:$('#sInput'),ext:$('#sExt'),file:$('#sFile'),demo:$('#sDemo')};
 function say(m){el.status.textContent=m}
 function setSource(kind,msg){
   source=kind;
@@ -833,6 +835,42 @@ async function useDisplay(){
   catch(e){say(failMsg(e,'display')+(window.OD&&OD.inOD?' Dica: o botão “Abrir em janela própria” (acima) abre o Reator sozinho, onde a captura funciona.':'')+(/Firefox/.test(navigator.userAgent)?' No Firefox/FireDragon não existe captura do som do sistema: use “Entrada de áudio” e escolha “Monitor of …”.':''));return}
   if(!st.getAudioTracks().length){st.getTracks().forEach(t=>t.stop());say('Nenhum áudio foi compartilhado. Na janela de seleção, escolha uma aba ou a tela inteira e marque “Compartilhar áudio”.');return}
   attach(st,'display','Ouvindo o áudio compartilhado do computador.');
+}
+/* ───── fonte "Extensão": o som chega em pedaços (PCM) da extensão e entra no mesmo analisador ───── */
+const Ext={ok:false,on:false,node:null,q:[],qn:0,sr:48000,pos:0,off:null};
+function extHello(){window.postMessage({rzExtReq:'hello'},'*')}
+addEventListener('message',e=>{
+  const d=e.data;if(e.source!==window||!d||!d.rzExt)return;
+  if(d.t==='ready')Ext.ok=true;
+  else if(d.t==='state'){Ext.on=!!d.on;if(source==='ext'&&!d.on)say('A extensão parou de enviar o som. Clique no ícone dela na guia do Spotify para continuar.');else if(source==='ext'&&d.on&&d.title)Cap.title=d.title.replace(/^\(\d+\)\s*/,'').replace(/\s[-–•|]\s*Spotify.*$/i,'')||Cap.title}
+  else if(d.t==='pcm'&&source==='ext'&&Ext.node){
+    const bin=atob(d.d),n=bin.length>>1,f=new Float32Array(n);
+    for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;f[i]=v/32768}
+    Ext.sr=d.sr||48000;Ext.q.push(f);Ext.qn+=n;
+    while(Ext.qn>Ext.sr*.8){Ext.qn-=Ext.q.shift().length;Ext.pos=0}   // limita o atraso
+  }
+});
+window.__rzDbg=()=>{let e=0;try{an.getByteFrequencyData(fdata);e=fdata.reduce((a,b)=>a+b,0)}catch(x){}return{source,ext:Ext.ok,on:Ext.on,e,status:(el.status.textContent||'').slice(0,120)}};
+async function useExt(){
+  if(!ensureAudio()){say('Este navegador não tem Web Audio.');return}
+  Ext.ok=false;extHello();await new Promise(r=>setTimeout(r,500));
+  if(!Ext.ok){say('Não achei a extensão “Ressonância · Áudio da guia”. Instale a pasta extension/ressonancia-audio (instruções no LEIA-ME.txt) e recarregue esta página.');return}
+  stopSources();
+  Ext.q=[];Ext.qn=0;Ext.pos=0;
+  const node=ac.createScriptProcessor(2048,1,1);Ext.node=node;
+  node.onaudioprocess=e=>{
+    const out=e.outputBuffer.getChannelData(0),step=Ext.sr/ac.sampleRate;let i=0;
+    for(;i<out.length;i++){
+      let a=Ext.q[0];if(!a){break}
+      const idx=Ext.pos;out[i]=a[idx|0]||0;Ext.pos+=step;
+      while(Ext.q.length&&Ext.pos>=Ext.q[0].length){Ext.pos-=Ext.q[0].length;Ext.qn-=Ext.q[0].length;Ext.q.shift()}
+    }
+    for(;i<out.length;i++)out[i]=0;
+  };
+  node.connect(an);mute(true);srcNode={disconnect(){try{node.disconnect()}catch(e){}node.onaudioprocess=null;Ext.node=null;window.postMessage({rzExtReq:'bye'},'*')}};
+  capStart(new MediaStream(),'ext');Cap.title='Áudio da guia';Cap.sub='Extensão';
+  setSource('ext','Ouvindo a guia pela extensão. Se não houver som, clique no ícone da extensão na guia do Spotify.');
+  extHello();
 }
 const devSel=$('#devSel');
 async function useInput(devId){
@@ -1044,7 +1082,7 @@ function qDemoItems(){return DEMOS.map(d=>({id:++qid,kind:'demo',n:d.n,title:d.t
 Q.items=qDemoItems();
 const Cap={title:'',sub:'',cover:null};
 const sd=$('#side'),sdList=$('#qList'),npCover=$('#npCover'),npTitle=$('#npTitle'),npArtist=$('#npArtist'),npSeek=$('#npSeek'),npTime=$('#npTime'),npNote=$('#npNote'),cPlay=$('#cPlay');
-const isCap=()=>source==='display'||source==='input';
+const isCap=()=>source==='display'||source==='input'||source==='ext';
 function npInfo(){
   if(isCap())return{cap:true,title:Cap.title||'Áudio compartilhado',artist:Cap.sub,cover:Cap.cover||DEF_COVER};
   const it=Q.now;
@@ -3028,6 +3066,7 @@ bCtl.addEventListener('click',()=>setCtl(ctrl.hidden));
 
 srcBtns.display.addEventListener('click',useDisplay);
 srcBtns.input.addEventListener('click',()=>useInput());
+srcBtns.ext.addEventListener('click',useExt);
 srcBtns.file.addEventListener('click',()=>$('#fileIn').click());
 srcBtns.demo.addEventListener('click',()=>{if(!Q.items.some(x=>x.kind==='demo'))Q.items.push(...qDemoItems());const i=Q.items.indexOf(Q.now);playItem(i>=0&&Q.now.kind==='demo'?i:Q.items.findIndex(x=>x.kind==='demo'))});
 $('#fileIn').addEventListener('change',e=>{loadFile(e.target.files&&e.target.files[0]);e.target.value=''});

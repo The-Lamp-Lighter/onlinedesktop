@@ -1,0 +1,22 @@
+RESSONÂNCIA · ÁUDIO DA GUIA (extensão para Chrome / Edge)
+
+O que faz: manda o som de UMA guia (ex.: Spotify Web) para o Ressonância, sem a faixa
+"Compartilhando…" do navegador (só aparece um pequeno ícone de gravação na guia).
+
+Instalar (1 minuto):
+ 1. Abra chrome://extensions (no Edge: edge://extensions).
+ 2. Ative "Modo do desenvolvedor".
+ 3. Clique em "Carregar sem compactar" e escolha ESTA pasta (ressonancia-audio).
+ 4. (opcional) Fixe a extensão na barra, pelo ícone de quebra-cabeça.
+
+Usar:
+ 1. Abra a guia do Spotify e dê play.
+ 2. Com a guia do Spotify na frente, clique no ícone da extensão: aparece "ON".
+    (Você continua ouvindo normalmente. Clique de novo para parar.)
+ 3. Vá ao Ressonância e escolha a fonte "Extensão".
+
+Observações:
+ - Funciona nos sites https://*.github.io e em localhost. Para outro endereço, edite "matches"
+   em manifest.json e recarregue a extensão.
+ - Só capta a guia em que você clicou, não o computador inteiro.
+ - Se o Chrome pedir, permita. A extensão não envia nada para a internet.
