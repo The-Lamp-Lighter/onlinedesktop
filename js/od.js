@@ -127,7 +127,7 @@ function ensureFrame(id){
     ov = ODIntro.start(a, el, prefs.lang); if(ov) el.classList.add("has-intro");
   }
   ifr.addEventListener("load", () => { f.ready = true; el.classList.add("ready"); sendPrefs(false, id); if(ov) ov._finish(); });
-  ifr.src = a.url;
+  ifr.src = appUrl(a);
   return f;
 }
 function openApp(id){

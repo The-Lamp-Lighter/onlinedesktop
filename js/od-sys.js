@@ -99,7 +99,7 @@ function openTasks(){
   clearInterval(tmTimer); tmTimer = setInterval(() => { if(!dlg.open || sheet.dataset.view !== "tasks"){ clearInterval(tmTimer); return; } const sc = sheet.querySelector(".sh-body"); const y = sc ? sc.scrollTop : 0; sheet.innerHTML = tasksHtml(); const nb = sheet.querySelector(".sh-body"); if(nb) nb.scrollTop = y; }, 2500);
 }
 function suspend(id){ const f = frames[id]; if(!f || f.susp || st.active === id) return; f.susp = true; try{ f.iframe.src = "about:blank"; }catch(e){} }
-function wake(id){ const f = frames[id]; if(!f || !f.susp) return; f.susp = false; try{ f.iframe.src = appById(id).url; }catch(e){} }
+function wake(id){ const f = frames[id]; if(!f || !f.susp) return; f.susp = false; try{ f.iframe.src = appUrl(appById(id)); }catch(e){} }
 
 /* ---------- busca global ---------- */
 const plain = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

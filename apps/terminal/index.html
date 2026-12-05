@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<script src="../../shared/od-bridge.js?v=1.6.0" data-app="terminal"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal</title>
+<style>
+html,body{height:100%;margin:0;background:#0a0818;color:#d9dbf6;overflow:hidden}
+#t{position:absolute;inset:0;display:flex;flex-direction:column;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.tm-out{flex:1;overflow:auto;padding:12px 16px;white-space:pre-wrap;word-break:break-word;user-select:text}
+.tm-l{margin:0}.tm-l i{opacity:.5;font-style:normal}.tm-l b{font-weight:600;opacity:.9}
+.tm-l.err{color:#ff8c8c}.tm-l.warn{color:#ffd37a}.tm-l.ok{color:#8ff0b0}.tm-l.info{color:#9fb4ff}.tm-l.dim{opacity:.55}.tm-l.cmd{color:#fff;font-weight:600;margin-top:6px}
+.tm-in{display:flex;gap:8px;padding:8px 16px 14px;border-top:1px solid #ffffff14;flex:none;background:#0d0a20}
+.tm-ps{color:var(--acc,#9B7BFF);white-space:nowrap}
+.tm-in input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;min-width:0}
+.tm-out::-webkit-scrollbar{width:10px}.tm-out::-webkit-scrollbar-thumb{background:#ffffff22;border-radius:6px}
+#nope{padding:30px;font:15px system-ui}
+</style></head><body>
+<div id="t"></div>
+<script>
+(function(){
+  const root=document.getElementById("t");
+  let T=null;try{T=parent&&parent!==window?parent.ODTerm:null}catch(e){}
+  if(!T){root.innerHTML='<div id="nope">Abra o Terminal dentro do OnlineDesktop. / Open the Terminal inside OnlineDesktop.</div>';return}
+  try{const a=parent.PAL&&parent.PAL.acc;if(a)document.documentElement.style.setProperty("--acc",a)}catch(e){}
+  T.mount(root);
+  if(window.OD)OD.on("prefs",p=>{if(p&&p.accent)document.documentElement.style.setProperty("--acc",p.accent)});
+})();
+</script></body></html>

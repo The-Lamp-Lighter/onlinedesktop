@@ -1,8 +1,8 @@
-/* OnlineDesktop — terminal do sistema (Alt+T ou Ctrl+`)
+/* OnlineDesktop — terminal do sistema: app "Terminal" (Alt+T ou Ctrl+`)
    Tudo que dá para fazer com o mouse dá para fazer aqui. Todo erro, aviso e evento do sistema cai no registro (log),
    mesmo com o terminal fechado. Nada é gravado no navegador: o histórico vive só na memória (scripts: arquivos .sh no disco). */
 (function(){
-const L3 = (a, b, c) => [a, b, c][({"pt-BR":0, en:1, es:2}[window.prefs && prefs.lang] || 0)];
+const L3 = (a, b, c) => [a, b, c][({"pt-BR":0, en:1, es:2}[typeof prefs !== "undefined" ? prefs.lang : "pt-BR"] || 0)];
 const LOG = [], HIST = [], ALIAS = {}; let UN = 0, view = null, outEl = null, inEl = null, psEl = null, chip = null, hi = 0, cwd = "root", busy = false, inTerm = false;
 const pad = (n, w) => String(n).padStart(w || 2, "0");
 const hms = d => pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
@@ -12,17 +12,18 @@ const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : n > 1024 ?
 
 /* ---------- registro (log) ---------- */
 function paintLine(r){
-  if(!outEl) return;
-  const d = document.createElement("div"); d.className = "tm-l " + r.lvl;
+  if(!outEl || !outEl.isConnected) return;
+  const d = outEl.ownerDocument.createElement("div"); d.className = "tm-l " + r.lvl;
   d.innerHTML = r.src ? `<i>${hms(r.t)}</i> <b>${E(r.src)}</b> ${E(r.msg)}` : E(r.msg);
   if(r.html) d.innerHTML = r.html;
   const stick = outEl.scrollTop + outEl.clientHeight >= outEl.scrollHeight - 30;
   outEl.appendChild(d); while(outEl.childElementCount > 1500) outEl.firstChild.remove();
   if(stick || r.src === "$") outEl.scrollTop = outEl.scrollHeight;
 }
+const seen = () => !!(outEl && outEl.isConnected && typeof st !== "undefined" && st.active === "terminal");
 function emit(lvl, src, msg){
   const r = {t:new Date(), lvl, src, msg:String(msg).slice(0, 2000)}; LOG.push(r); if(LOG.length > 1000) LOG.shift();
-  if(view && !view.hidden) paintLine(r); else if(lvl === "err" || lvl === "warn"){ UN++; chipPaint(); }
+  if(seen()) paintLine(r); else if(lvl === "err" || lvl === "warn"){ UN++; chipPaint(); }
 }
 const say = (msg, lvl) => paintLine({t:new Date(), lvl:lvl || "", src:"", msg:String(msg)});
 const sayH = h => paintLine({t:new Date(), lvl:"", src:"", msg:"", html:h});
@@ -110,17 +111,17 @@ def("version", "sys", ["version — versão do OnlineDesktop", "version — Onli
 def("date", "sys", ["date — data e hora", "date — date and time", "date — fecha y hora"], () => new Date().toLocaleString(prefs.lang));
 def("save", "sys", ["save — salva o .odisk agora", "save — save the .odisk now", "save — guarda el .odisk ahora"], async () => { const ok = await ODLock.save({manual:true}); return ok === false ? Promise.reject(new Error(L3("não salvou", "not saved", "no se guardó"))) : L3("salvo", "saved", "guardado"); });
 def("lock", "sys", ["lock — bloqueia (pede a senha)", "lock — lock (asks the password)", "lock — bloquea (pide la contraseña)"], () => { ODLock.lock(); return ""; });
-def("exit", "sys", ["exit — salva (se preciso) e sai", "exit — save (if needed) and leave", "exit — guarda (si hace falta) y sale"], () => { toggle(false); ODLock.exit(); return ""; }, ["quit", "logout"]);
-def("reload", "sys", ["reload — recarrega o sistema", "reload — reload the system", "reload — recarga el sistema"], () => { toggle(false); ODLock.reload(); return ""; });
+def("exit", "sys", ["exit — salva (se preciso) e sai", "exit — save (if needed) and leave", "exit — guarda (si hace falta) y sale"], () => { ODLock.exit(); return ""; }, ["quit", "logout"]);
+def("reload", "sys", ["reload — recarrega o sistema", "reload — reload the system", "reload — recarga el sistema"], () => { ODLock.reload(); return ""; });
 def("disk", "sys", ["disk — estado do .odisk (arquivo, tamanho, salvamento)", "disk — .odisk status (file, size, saving)", "disk — estado del .odisk (archivo, tamaño, guardado)"], () => {
   const s = ODLock.session(), u = ODLock.stats(); if(!s) return L3("sem disco aberto", "no disk open", "sin disco abierto");
   return table([["file", s.fileName || "—"], ["status", ODLock.statusLine()], ["last save", s.last ? new Date(s.last).toLocaleTimeString() : "—"], ["files", u ? u.files : "?"], ["size", u ? fmtSize(u.bytes) : "?"], ["storage", ODStore.mode], ["dirty", ODLock.dirty ? ODLock.dirty() : "?"]]);
 }, ["status"]);
-def("stats", "sys", ["stats [reset] — tempo de uso", "stats [reset] — usage time", "stats [reset] — tiempo de uso"], a => { if(a[0] === "reset"){ ODStats.reset(); return "ok"; } toggle(false); ODStats.open(); return ""; });
-def("manual", "sys", ["manual — abre o manual", "manual — open the manual", "manual — abre el manual"], () => { toggle(false); ODManual.open(0); return ""; });
+def("stats", "sys", ["stats [reset] — tempo de uso", "stats [reset] — usage time", "stats [reset] — tiempo de uso"], a => { if(a[0] === "reset"){ ODStats.reset(); return "ok"; } ODStats.open(); return ""; });
+def("manual", "sys", ["manual — abre o manual", "manual — open the manual", "manual — abre el manual"], () => { ODManual.open(0); return ""; });
 def("tour", "sys", ["tour — mostra o passeio de boas-vindas", "tour — show the welcome tour", "tour — muestra el paseo de bienvenida"], () => { emit("info", "sys", "tour"); return L3("o passeio aparece na tela de entrada (Primeira vez?)", "the tour is on the entry screen (First time?)", "el paseo está en la pantalla de entrada (¿Primera vez?)"); });
 def("profile", "sys", ["profile — abre o perfil", "profile — open the profile", "profile — abre el perfil"], () => { run_act("profile"); return ""; });
-def("backup", "sys", ["backup — painel do disco/backup", "backup — disk/backup panel", "backup — panel del disco/backup"], () => { toggle(false); ODLock.panel(); return ""; });
+def("backup", "sys", ["backup — painel do disco/backup", "backup — disk/backup panel", "backup — panel del disco/backup"], () => { ODLock.panel(); return ""; });
 def("notices", "sys", ["notices [clear|read] — notificações do sino", "notices [clear|read] — bell notifications", "notices [clear|read] — notificaciones de la campana"], a => {
   if(a[0] === "clear"){ st.notices = []; saveState(); renderBell(); return "ok"; } if(a[0] === "read"){ st.notices.forEach(n => n.read = true); saveState(); renderBell(); return "ok"; }
   return st.notices.map(n => (n.read ? " " : "•") + " " + new Date(n.at).toLocaleString(prefs.lang) + "  " + n.title + (n.text ? " — " + n.text : "")).join("\n") || "—";
@@ -148,8 +149,8 @@ def("ps", "app", ["ps — processos (apps abertos), estado e há quanto tempo", 
 def("suspend", "app", ["suspend <app> — hiberna o app (libera memória)", "suspend <app> — hibernate the app (frees memory)", "suspend <app> — hiberna la app (libera memoria)"], a => { const p = needApp(a[0]); if(!frames[p.id]) throw new Error(L3("não está aberto", "not open", "no está abierta")); if(st.active === p.id) throw new Error(L3("é a aba ativa", "it's the active tab", "es la pestaña activa")); ODSys.suspend(p.id); return p.id + " zzz"; });
 def("wake", "app", ["wake <app> — acorda um app hibernado", "wake <app> — wake a hibernated app", "wake <app> — despierta una app hibernada"], a => { const p = needApp(a[0]); ODSys.wake(p.id); return p.id + " ✓"; });
 def("refresh", "app", ["refresh <app> — recarrega o app", "refresh <app> — reload the app", "refresh <app> — recarga la app"], a => { const p = needApp(a[0] || st.active); const f = frames[p.id]; if(!f) throw new Error(L3("não está aberto", "not open", "no está abierta")); f.iframe.src = p.url; return p.id + " ↻"; });
-def("tasks", "app", ["tasks — abre o gerenciador de tarefas", "tasks — open the task manager", "tasks — abre el administrador de tareas"], () => { toggle(false); ODSys.run("tasks"); return ""; }, ["taskmgr"]);
-def("immerse", "app", ["immerse — alterna a imersão do app ativo", "immerse — toggle immersion of the active app", "immerse — alterna la inmersión de la app activa"], () => { toggle(false); run_act("immersion"); return ""; });
+def("tasks", "app", ["tasks — abre o gerenciador de tarefas", "tasks — open the task manager", "tasks — abre el administrador de tareas"], () => { ODSys.run("tasks"); return ""; }, ["taskmgr"]);
+def("immerse", "app", ["immerse — alterna a imersão do app ativo", "immerse — toggle immersion of the active app", "immerse — alterna la inmersión de la app activa"], () => { run_act("immersion"); return ""; });
 def("app", "app", ["app add <nome> <url> [window] | app rm <id> — apps próprios", "app add <name> <url> [window] | app rm <id> — your own apps", "app add <nombre> <url> [window] | app rm <id> — apps propias"], a => {
   if(a[0] === "add"){ let url = a[2] || ""; if(!url) throw new Error("app add <nome> <url>"); if(!/^https?:\/\//i.test(url)) url = "https://" + url;
     const ua = {id:"u-" + Math.random().toString(36).slice(2, 8), name:(a[1] || "App").slice(0, 40), url, color:"#7C5CFF", mode:a[3] === "window" ? "window" : "frame", icon:"", iconUrl:"", iconOk:false};
@@ -178,9 +179,9 @@ def("fx", "look", ["fx [id on|off] — efeitos de tela", "fx [id on|off] — scr
   const it = fxs.find(i => i.id === a[0] || i.id === "fx-" + a[0]); if(!it) throw new Error("?" + a[0]); if(!owns(it.id)) throw new Error(L3("bloqueado", "locked", "bloqueado"));
   st.equip.effects[it.id] = a[1] === undefined ? !st.equip.effects[it.id] : bool(a[1]); saveState(); fxVisible(); return it.id + ": " + !!st.equip.effects[it.id]; });
 def("idle", "look", ["idle <min|0> — tempo para a tela de descanso (0 desliga)", "idle <min|0> — time before the screensaver (0 = off)", "idle <min|0> — tiempo para el salvapantallas (0 = off)"], a => { if(a[0] !== undefined) setPref("idleMin", Math.max(0, +a[0] || 0)); return "idle: " + (prefs.idleMin === undefined ? 5 : prefs.idleMin) + " min"; });
-def("screensaver", "look", ["screensaver — liga a tela de descanso agora", "screensaver — start the screensaver now", "screensaver — inicia el salvapantallas ahora"], () => { toggle(false); setTimeout(() => ODAqua.start(), 250); return ""; }, ["aquarium", "descanso"]);
-def("appearance", "look", ["appearance — abre os ajustes de aparência", "appearance — open appearance settings", "appearance — abre los ajustes de apariencia"], () => { toggle(false); openAppearance(); return ""; });
-def("palette", "look", ["palette — abre a busca (Alt+K)", "palette — open search (Alt+K)", "palette — abre la búsqueda (Alt+K)"], () => { toggle(false); openPalette(); return ""; }, ["search"]);
+def("screensaver", "look", ["screensaver — liga a tela de descanso agora", "screensaver — start the screensaver now", "screensaver — inicia el salvapantallas ahora"], () => { setTimeout(() => ODAqua.start(), 250); return ""; }, ["aquarium", "descanso"]);
+def("appearance", "look", ["appearance — abre os ajustes de aparência", "appearance — open appearance settings", "appearance — abre los ajustes de apariencia"], () => { openAppearance(); return ""; });
+def("palette", "look", ["palette — abre a busca (Alt+K)", "palette — open search (Alt+K)", "palette — abre la búsqueda (Alt+K)"], () => { openPalette(); return ""; }, ["search"]);
 
 /* configurações genéricas */
 def("get", "sys", ["get [chave] — lê preferências (sem chave: todas)", "get [key] — read preferences (no key: all)", "get [clave] — lee preferencias (sin clave: todas)"], a => a[0] ? fmt(prefs[a[0]]) : Object.entries(prefs).map(([k, v]) => k + " = " + fmt(v)).join("\n"), ["prefs"]);
@@ -248,7 +249,7 @@ function split(line){
   if(cur || has) out.push(cur); return out;
 }
 function chain(line){ const parts = []; let cur = "", q = null; for(const c of line){ if(q){ cur += c; if(c === q) q = null; } else if(c === '"' || c === "'"){ q = c; cur += c; } else if(c === ";"){ parts.push(cur); cur = ""; } else cur += c; } parts.push(cur); return parts.map(s => s.trim()).filter(Boolean); }
-function run_act(act){ toggle(false); if(typeof window.run === "function") window.run(act); }
+function run_act(act){ if(typeof window.run === "function") window.run(act); }
 let depth = 0;
 async function exec(one){
   let a = split(one); if(!a.length) return;
@@ -265,26 +266,23 @@ async function run(line, quiet){
   }
 }
 
-/* ---------- interface ---------- */
+/* ---------- interface (roda dentro do app "Terminal") ---------- */
 function ps(){ if(psEl) psEl.textContent = (st.profile && st.profile.name ? st.profile.name.toLowerCase().replace(/\s+/g, "") : "od") + "@od:" + pwd() + "$"; }
-function build(){
-  view = document.createElement("div"); view.id = "term"; view.hidden = true;
-  view.innerHTML = `<div class="tm-bar"><b>⌨ ${E(L3("Terminal", "Terminal", "Terminal"))}</b><span class="tm-hint"></span><button type="button" class="tm-b" data-t="max" title="max">⤢</button><button type="button" class="tm-b" data-t="x" title="Esc">✕</button></div><div class="tm-out" role="log" aria-live="polite"></div><form class="tm-in"><span class="tm-ps"></span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal"></form>`;
-  document.body.appendChild(view); outEl = view.querySelector(".tm-out"); inEl = view.querySelector("input"); psEl = view.querySelector(".tm-ps");
-  view.querySelector(".tm-hint").textContent = L3("digite help · Tab completa · Esc fecha", "type help · Tab completes · Esc closes", "escribe help · Tab completa · Esc cierra");
-  view.addEventListener("click", e => { const b = e.target.closest("[data-t]"); if(b){ if(b.dataset.t === "x") toggle(false); else view.classList.toggle("max"); return; } if(!getSelection().toString()) inEl.focus(); });
-  view.querySelector("form").addEventListener("submit", async e => {
+function mount(root){
+  const doc = root.ownerDocument; view = root; root.innerHTML = `<div class="tm-out" role="log" aria-live="polite"></div><form class="tm-in"><span class="tm-ps"></span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal"></form>`;
+  outEl = root.querySelector(".tm-out"); inEl = root.querySelector("input"); psEl = root.querySelector(".tm-ps"); UN = 0; chipPaint(); hi = HIST.length;
+  root.addEventListener("click", () => { if(!doc.getSelection().toString()) inEl.focus(); });
+  root.querySelector("form").addEventListener("submit", async e => {
     e.preventDefault(); const v = inEl.value; inEl.value = ""; if(!v.trim()) return;
     if(HIST[HIST.length - 1] !== v) HIST.push(v); hi = HIST.length; say(psEl.textContent + " " + v, "cmd"); busy = true; await run(v); busy = false; ps(); outEl.scrollTop = outEl.scrollHeight; });
   inEl.addEventListener("keydown", e => {
-    if(e.key === "Escape"){ e.preventDefault(); toggle(false); }
-    else if(e.key === "ArrowUp"){ e.preventDefault(); if(hi > 0) inEl.value = HIST[--hi] || ""; }
+    if(e.key === "ArrowUp"){ e.preventDefault(); if(hi > 0) inEl.value = HIST[--hi] || ""; }
     else if(e.key === "ArrowDown"){ e.preventDefault(); hi = Math.min(HIST.length, hi + 1); inEl.value = HIST[hi] || ""; }
     else if(e.key === "l" && e.ctrlKey){ e.preventDefault(); outEl.innerHTML = ""; }
     else if(e.key === "Tab"){ e.preventDefault(); complete(); }
-    e.stopPropagation(); });
-  view.addEventListener("keydown", e => e.stopPropagation());
-  LOG.slice(-60).forEach(paintLine);
+    if(!e.altKey) e.stopPropagation(); });
+  LOG.slice(-80).forEach(paintLine); say(L3("Digite help para ver os comandos. Tab completa, ↑↓ repetem.", "Type help to see the commands. Tab completes, ↑↓ repeat.", "Escribe help para ver los comandos. Tab completa, ↑↓ repiten."), "dim");
+  ps(); setTimeout(() => inEl.focus(), 30);
 }
 function complete(){
   const v = inEl.value, parts = v.split(/\s+/), last = parts[parts.length - 1], first = parts.length === 1; let pool = [];
@@ -304,25 +302,31 @@ function complete(){
   let pre = m[0]; for(const s of m) while(!lc(s).startsWith(lc(pre))) pre = pre.slice(0, -1); if(pre.length > last.length){ parts[parts.length - 1] = pre; inEl.value = parts.join(" "); }
   say(m.slice(0, 60).join("   "), "dim");
 }
+let prevTab = "home";
 function toggle(on){
-  if(!view) build(); on = on === undefined ? view.hidden : on;
-  if(on === !view.hidden) return;
-  view.hidden = !on;
-  if(on){ UN = 0; chipPaint(); ps(); outEl.scrollTop = outEl.scrollHeight; setTimeout(() => inEl.focus(), 30); }
-  else { try{ document.activeElement && document.activeElement.blur(); }catch(e){} }
+  const here = st.active === "terminal"; on = on === undefined ? !here : on;
+  if(on && !here){ prevTab = st.active || "home"; openApp("terminal"); }
+  else if(!on && here){ activate(st.tabs.includes(prevTab) && prevTab !== "terminal" ? prevTab : "home"); }
 }
 function init(){
   if(chip) return; hook();
   chip = document.createElement("button"); chip.id = "term-chip"; chip.type = "button"; chip.hidden = true; chip.innerHTML = `⌨ <span>0</span>`; chip.title = L3("Há erros/avisos no terminal", "Errors/warnings in the terminal", "Hay errores/avisos en el terminal");
-  chip.onclick = () => { toggle(true); say(L3("— erros e avisos recentes —", "— recent errors and warnings —", "— errores y avisos recientes —"), "dim"); };
+  chip.onclick = () => { toggle(true); };
   document.body.appendChild(chip);
   document.addEventListener("keydown", e => { if((e.ctrlKey && !e.altKey && !e.metaKey && (e.key === "`" || e.code === "Backquote")) ){ e.preventDefault(); toggle(); } }, true);
 }
 setTimeout(init, 900);
+/* aviso diário: "chegou o cartão-postal de hoje" (desligue com: set postalNote off) */
+setTimeout(() => { try{
+  if(prefs.postalNote === false || !window.addNotice) return;
+  const d = new Date(), k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), j = JSON.parse(ODStore.getItem("postais:v1") || "null");
+  if(j && j.cards && j.cards[k]) return;
+  addNotice({key:"postal-" + k, kind:"info", app:"postais", title:L3("📮 Chegou o cartão-postal de hoje", "📮 Today's postcard has arrived", "📮 Llegó la postal de hoy"), text:L3("Veja como o dia ficou em aquarela.", "See how the day looks in watercolor.", "Mira cómo quedó el día en acuarela."), act:"postal-open", actLabel:L3("Abrir", "Open", "Abrir")});
+}catch(e){} }, 5000);
 
 window.ODTerm = {
-  toggle, open:() => toggle(true), run:l => { toggle(true); return run(l); }, log:LOG, emit,
+  toggle, mount, open:() => toggle(true), run:l => run(l), log:LOG, emit,
   act(){ return ["terminal", L3("Terminal", "Terminal", "Terminal"), `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>`]; },
-  runAct(act){ if(act === "terminal"){ toggle(true); return true; } return false; }
+  runAct(act){ if(act === "terminal"){ toggle(true); return true; } if(act === "postal-open"){ openApp("postais"); return true; } return false; }
 };
 })();

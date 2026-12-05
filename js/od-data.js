@@ -3,7 +3,7 @@
    Catálogo: apps, skins, itens da Coleção e textos nos 3 idiomas.
    Para adicionar um app: uma entrada em APPS e uma pasta em apps/<id>/.
    ========================================================================== */
-const OD_VERSION = "1.5.0";
+const OD_VERSION = "1.6.0";
 
 const ICONS = {
   logo:`<svg viewBox="0 0 100 100"><defs><linearGradient id="odbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241B55"/><stop offset="1" stop-color="#0E0B1F"/></linearGradient><linearGradient id="odg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF6FB1"/></linearGradient><radialGradient id="odgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5FE3FF" stop-opacity=".9"/><stop offset="1" stop-color="#5FE3FF" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#odbg)"/><circle cx="50" cy="50" r="28" fill="none" stroke="url(#odg)" stroke-width="9"/><circle cx="72.6" cy="33.5" r="12" fill="#150F33"/><circle cx="72.6" cy="33.5" r="7.5" fill="#5FE3FF"/><circle cx="72.6" cy="33.5" r="16" fill="url(#odgl)"/></svg>`,
@@ -20,9 +20,12 @@ const ICONS = {
   "mural":`<svg viewBox="0 0 64 64"><defs><linearGradient id="g_mural" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD24D"/><stop offset="1" stop-color="#FF9F43"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#g_mural)"/><rect x="12" y="14" width="26" height="26" rx="3" fill="#fff" transform="rotate(-6 25 27)"/><rect x="28" y="26" width="24" height="24" rx="3" fill="#FFB3C7" transform="rotate(5 40 38)"/><circle cx="24" cy="16" r="3" fill="#E0306A"/><circle cx="42" cy="28" r="3" fill="#2E9C66"/><path d="M19 28h12M19 33h8" stroke="#8a6d00" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   tafeito:`<svg viewBox="0 0 512 512"><defs><linearGradient id="tfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a78ff"/><stop offset="1" stop-color="#5b3fd6"/></linearGradient></defs><rect width="512" height="512" rx="140" fill="url(#tfg)"/><circle cx="132" cy="122" r="50" fill="#ff9c54"/><circle cx="380" cy="122" r="50" fill="#ff9c54"/><circle cx="256" cy="282" r="162" fill="#fff"/><path d="M182 288l54 54 100-118" fill="none" stroke="#7c5cff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   nebulosa:`<svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="18" fill="#F4F0FF"/><rect x="2.8" y="2.8" width="58.4" height="58.4" rx="17.2" fill="none" stroke="#2A2750" stroke-opacity=".14" stroke-width="1.6"/><image href="assets/icons/nebulosa.png" x="11" y="11" width="42" height="42"/></svg>`,
+  "terminal":`<svg viewBox="0 0 64 64"><defs><linearGradient id="g_term" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3470"/><stop offset="1" stop-color="#0e0b24"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#g_term)"/><path d="M19 24l10 8-10 8" fill="none" stroke="#8ff0b0" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 42h13" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><rect x="2.8" y="2.8" width="58.4" height="58.4" rx="17.2" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.4"/></svg>`,
+  "postais":`<svg viewBox="0 0 64 64"><defs><linearGradient id="g_post" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c9a8"/><stop offset="1" stop-color="#8fb6e8"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#g_post)"/><rect x="12" y="19" width="40" height="27" rx="3" fill="#fffaf0" transform="rotate(-6 32 32)"/><path d="M15 40l9-9 7 6 6-5 11 8" fill="none" stroke="#6aa0d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-6 32 32)"/><circle cx="43" cy="27" r="4" fill="#f2a45e" transform="rotate(-6 32 32)"/><rect x="2.8" y="2.8" width="58.4" height="58.4" rx="17.2" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.4"/></svg>`,
   soon:`<svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="18" fill="currentColor" opacity=".12"/><rect x="3.5" y="3.5" width="57" height="57" rx="16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".45"/><path d="M32 20v13l8 5" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".7"/></svg>`
 };
 
+const appUrl = a => a.url && !a.custom ? a.url + "?v=" + OD_VERSION : a.url;
 /* group: watch | music | games | day */
 const APPS = [
   {id:"anime-atlas", name:"Anime Atlas", group:"watch", url:"apps/anime-atlas/index.html", color:"#EC5A80",
@@ -50,6 +53,10 @@ const APPS = [
     desc:{"pt-BR":"O disco do seu sistema: pastas, prévias, lixeira e discos .odisk conectados.", en:"Your system's disk: folders, previews, trash and connected .odisk drives.", es:"El disco de tu sistema: carpetas, vistas previas, papelera y discos .odisk conectados."}},
   {id:"nebulosa", name:"Nebulosa Workspace", group:"tools", external:"https://nebulosaworkspace.com.br/", color:"#9B6BFF",
     desc:{"pt-BR":"Programas gratuitos que funcionam no navegador. Abre o site em outra janela.", en:"Free programs that run in the browser. Opens the site in a new window.", es:"Programas gratuitos que funcionan en el navegador. Abre el sitio en otra ventana."}},
+  {id:"terminal", name:"Terminal", group:"tools", url:"apps/terminal/index.html", color:"#3a3470",
+    desc:{"pt-BR":"Controle o sistema inteiro por comandos. Todo erro e evento aparece aqui. Atalho: Alt+T.", en:"Control the whole system with commands. Every error and event shows up here. Shortcut: Alt+T.", es:"Controla todo el sistema con comandos. Cada error y evento aparece aquí. Atajo: Alt+T."}},
+  {id:"postais", name:"Postais", group:"day", url:"apps/postais/index.html", color:"#8fb6e8",
+    desc:{"pt-BR":"Um cartão-postal em aquarela por dia, pintado conforme o clima, a lua e a estação.", en:"One watercolor postcard a day, painted from the weather, the moon and the season.", es:"Una postal en acuarela por día, pintada según el clima, la luna y la estación."}},
   {id:"tafeito", name:"Tá Feito", group:"day", url:"apps/tafeito/index.html", color:"#7C5CFF", notice:"tafeito",
     desc:{"pt-BR":"Agenda anti-caos: pendências, alarmes, timer, listas e prancheta.", en:"Anti-chaos planner: to-dos, alarms, timer, lists and a pinboard.", es:"Agenda anti-caos: pendientes, alarmas, temporizador, listas y pizarra."}}
 ];
