@@ -3,7 +3,7 @@
    Catálogo: apps, skins, itens da Coleção e textos nos 3 idiomas.
    Para adicionar um app: uma entrada em APPS e uma pasta em apps/<id>/.
    ========================================================================== */
-const OD_VERSION = "1.16.0";
+const OD_VERSION = "1.16.1";
 
 const ICONS = {
   logo:`<svg viewBox="0 0 100 100"><defs><linearGradient id="odbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241B55"/><stop offset="1" stop-color="#0E0B1F"/></linearGradient><linearGradient id="odg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF6FB1"/></linearGradient><radialGradient id="odgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5FE3FF" stop-opacity=".9"/><stop offset="1" stop-color="#5FE3FF" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#odbg)"/><circle cx="50" cy="50" r="28" fill="none" stroke="url(#odg)" stroke-width="9"/><circle cx="72.6" cy="33.5" r="12" fill="#150F33"/><circle cx="72.6" cy="33.5" r="7.5" fill="#5FE3FF"/><circle cx="72.6" cy="33.5" r="16" fill="url(#odgl)"/></svg>`,
@@ -151,7 +151,7 @@ const AVATARS = ["🌙","⭐","🌸","🦊","🐱","🐰","🎧","🎮","👾","
 /* ---------- textos ---------- */
 const I18N = {
   "pt-BR":{
-    home:"Início", collection:"Coleção", appearance:"Aparência", search:"Buscar", profile:"Perfil", backup:"Backup", language:"Idioma",
+    home:"Início", collection:"Coleção", appearance:"Configurações", search:"Buscar", profile:"Perfil", backup:"Backup", language:"Idioma",
     notifications:"Notificações", noNotif:"Nada por aqui ainda.", clearAll:"Limpar tudo", close:"Fechar", cancel:"Cancelar", save:"Salvar",
     g_watch:"Assistir e colecionar", g_music:"Música", g_games:"Jogos", g_day:"Dia a dia", g_tools:"Ferramentas", external:"Abrir em outra janela",
     hello:"Olá, {0}", helloAnon:"Bem-vindo", tagline:"Seu desktop de entretenimento, trabalho e estudo, direto no navegador.", anyOS:"Funciona em qualquer sistema: Windows, Linux, macOS, Android… basta um navegador.", g_fav:"Favoritos", favEmpty:"Toque na ☆ de qualquer app abaixo para fixá-lo aqui e abrir mais rápido.", favAdd:"Adicionar aos favoritos", favDel:"Tirar dos favoritos", favOn:"Adicionado aos favoritos", favOff:"Removido dos favoritos", howTo:"Como desbloquear",
@@ -183,13 +183,13 @@ const I18N = {
     tf_notice:"Versão de navegador: os alarmes só tocam com o OnlineDesktop aberto (pode ficar minimizado) e não tocam com o computador desligado ou suspenso.",
     tf_download:"Para alarmes de verdade, use o Tá Feito para Windows.", tf_soon:"Link em breve", dismiss:"Entendi",
     s_ph:"Buscar apps e ações…", s_none:"Nada encontrado.", s_apps:"Apps", s_actions:"Ações",
-    a_appearance:"Abrir Aparência", a_collection:"Abrir Coleção", a_backup:"Backup e dados", a_profile:"Editar perfil", a_lang:"Trocar idioma", a_home:"Ir para o início",
+    a_appearance:"Abrir Configurações", a_collection:"Abrir Coleção", a_backup:"Backup e dados", a_profile:"Editar perfil", a_lang:"Trocar idioma", a_home:"Ir para o início",
     lang_name:"Português", stats_apps:"apps", stats_items:"coletáveis", recent:"Abertos agora", openApps:"Nenhum app aberto. Escolha um aí embaixo.",
     footer:"Feito por Lamp Lighter. Seus dados não saem deste navegador.", version:"versão {0}",
     month:["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]
   },
   en:{
-    home:"Home", collection:"Collection", appearance:"Appearance", search:"Search", profile:"Profile", backup:"Backup", language:"Language",
+    home:"Home", collection:"Collection", appearance:"Settings", search:"Search", profile:"Profile", backup:"Backup", language:"Language",
     notifications:"Notifications", noNotif:"Nothing here yet.", clearAll:"Clear all", close:"Close", cancel:"Cancel", save:"Save",
     g_watch:"Watch & collect", g_music:"Music", g_games:"Games", g_day:"Everyday", g_tools:"Tools", external:"Open in a new window",
     hello:"Hi, {0}", helloAnon:"Welcome", tagline:"Your entertainment, work and study desktop, right in the browser.", anyOS:"Works on any system: Windows, Linux, macOS, Android… all you need is a browser.", g_fav:"Favorites", favEmpty:"Tap the ☆ on any app below to pin it here for quicker access.", favAdd:"Add to favorites", favDel:"Remove from favorites", favOn:"Added to favorites", favOff:"Removed from favorites", howTo:"How to unlock",
@@ -221,13 +221,13 @@ const I18N = {
     tf_notice:"Browser version: alarms only ring while OnlineDesktop is open (it can be minimized) and won't ring with the computer off or asleep.",
     tf_download:"For real alarms, use Tá Feito for Windows.", tf_soon:"Link coming soon", dismiss:"Got it",
     s_ph:"Search apps and actions…", s_none:"Nothing found.", s_apps:"Apps", s_actions:"Actions",
-    a_appearance:"Open Appearance", a_collection:"Open Collection", a_backup:"Backup & data", a_profile:"Edit profile", a_lang:"Change language", a_home:"Go home",
+    a_appearance:"Open Settings", a_collection:"Open Collection", a_backup:"Backup & data", a_profile:"Edit profile", a_lang:"Change language", a_home:"Go home",
     lang_name:"English", stats_apps:"apps", stats_items:"collectibles", recent:"Open now", openApps:"No apps open. Pick one below.",
     footer:"Made by Lamp Lighter. Your data never leaves this browser.", version:"version {0}",
     month:["January","February","March","April","May","June","July","August","September","October","November","December"]
   },
   es:{
-    home:"Inicio", collection:"Colección", appearance:"Apariencia", search:"Buscar", profile:"Perfil", backup:"Copia de seguridad", language:"Idioma",
+    home:"Inicio", collection:"Colección", appearance:"Configuración", search:"Buscar", profile:"Perfil", backup:"Copia de seguridad", language:"Idioma",
     notifications:"Notificaciones", noNotif:"Nada por aquí todavía.", clearAll:"Borrar todo", close:"Cerrar", cancel:"Cancelar", save:"Guardar",
     g_watch:"Ver y coleccionar", g_music:"Música", g_games:"Juegos", g_day:"Día a día", g_tools:"Herramientas", external:"Abrir en otra ventana",
     hello:"Hola, {0}", helloAnon:"Bienvenido", tagline:"Tu escritorio de entretenimiento, trabajo y estudio, directo en el navegador.", anyOS:"Funciona en cualquier sistema: Windows, Linux, macOS, Android… solo necesitas un navegador.", g_fav:"Favoritos", favEmpty:"Toca la ☆ de cualquier app de abajo para fijarla aquí y abrirla más rápido.", favAdd:"Añadir a favoritos", favDel:"Quitar de favoritos", favOn:"Añadido a favoritos", favOff:"Quitado de favoritos", howTo:"Cómo desbloquear",
@@ -259,7 +259,7 @@ const I18N = {
     tf_notice:"Versión de navegador: las alarmas solo suenan con OnlineDesktop abierto (puede estar minimizado) y no suenan con la computadora apagada o suspendida.",
     tf_download:"Para alarmas de verdad, usa Tá Feito para Windows.", tf_soon:"Enlace pronto", dismiss:"Entendido",
     s_ph:"Buscar apps y acciones…", s_none:"No se encontró nada.", s_apps:"Apps", s_actions:"Acciones",
-    a_appearance:"Abrir Apariencia", a_collection:"Abrir Colección", a_backup:"Copia y datos", a_profile:"Editar perfil", a_lang:"Cambiar idioma", a_home:"Ir al inicio",
+    a_appearance:"Abrir Configuración", a_collection:"Abrir Colección", a_backup:"Copia y datos", a_profile:"Editar perfil", a_lang:"Cambiar idioma", a_home:"Ir al inicio",
     lang_name:"Español", stats_apps:"apps", stats_items:"coleccionables", recent:"Abiertas ahora", openApps:"Ninguna app abierta. Elige una abajo.",
     footer:"Hecho por Lamp Lighter. Tus datos no salen de este navegador.", version:"versión {0}",
     month:["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"]

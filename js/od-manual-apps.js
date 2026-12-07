@@ -87,7 +87,7 @@ window.ODManualApps = {
 <li><b>Notificações e chamadas:</b> o app permite microfone e câmera (o navegador pergunta). Notificações do WhatsApp só chegam enquanto a aba estiver aberta; o sino do OnlineDesktop não recebe as do WhatsApp.</li>
 <li><b>Firefox e derivados:</b> ainda não há versão da extensão. Use Chrome ou Edge, ou abra o WhatsApp numa janela do navegador (botão no cartão).</li>
 <li>Não quer o app? Desligue em <b>Gerenciar apps</b>.</li></ul>`],
-["🧰","Gerenciar apps",`<p>Mostra todos os apps do sistema e os seus links, e deixa você escolher o que aparece. Fica em <b>Aparência › Gerenciar apps</b> (o botão <b>Aparência</b>, no topo), na busca (${K("Alt")}+${K("K")}, digite “gerenciar”) e no botão <b>Gerenciar</b> dos seus apps por link, no Início.</p>
+["🧰","Gerenciar apps",`<p>Mostra todos os apps do sistema e os seus links, e deixa você escolher o que aparece. Fica em <b>Configurações › Gerenciar apps</b> (o botão <b>Configurações</b>, no topo), na busca (${K("Alt")}+${K("K")}, digite “gerenciar”) e no botão <b>Gerenciar</b> dos seus apps por link, no Início.</p>
 <ul><li><b>Apps do sistema:</b> cada um tem um interruptor. <b>Desligado</b>, o app some por completo: sai da barra lateral, do Início, da busca e do terminal, a aba dele é fechada e ele para de mandar avisos. Os dados dele continuam guardados.</li>
 <li><b>Ligar de novo:</b> basta ligar o interruptor no mesmo menu. Tudo volta como estava. Há também <b>Ligar todos</b>.</li>
 <li><b>Seus links:</b> cada app que você criou por link tem <b>Editar</b> e <b>Remover</b>. Remover apaga o link (não há como desfazer; é só criar de novo) e o app some do sistema.</li>
@@ -179,7 +179,7 @@ window.ODManualApps = {
 <li><b>Notifications and calls:</b> the app allows microphone and camera (the browser asks). WhatsApp notifications only arrive while the tab is open; the OnlineDesktop bell does not receive WhatsApp's.</li>
 <li><b>Firefox and derivatives:</b> there is no extension version yet. Use Chrome or Edge, or open WhatsApp in a browser window (button on the card).</li>
 <li>Don't want the app? Turn it off in <b>Manage apps</b>.</li></ul>`],
-["🧰","Manage apps",`<p>Shows every system app and your links, and lets you choose what appears. It lives in <b>Appearance › Manage apps</b> (the <b>Appearance</b> button, on top), in search (${K("Alt")}+${K("K")}, type “manage”) and in the <b>Manage</b> button of your link apps, on Home.</p>
+["🧰","Manage apps",`<p>Shows every system app and your links, and lets you choose what appears. It lives in <b>Settings › Manage apps</b> (the <b>Settings</b> button, on top), in search (${K("Alt")}+${K("K")}, type “manage”) and in the <b>Manage</b> button of your link apps, on Home.</p>
 <ul><li><b>System apps:</b> each has a switch. <b>Off</b>, the app vanishes completely: it leaves the side rail, Home, search and terminal, its tab is closed and it stops sending notices. Its data stays stored.</li>
 <li><b>Turn it back on:</b> just flip the switch in the same menu. Everything returns as it was. There is also <b>Turn all on</b>.</li>
 <li><b>Your links:</b> each app you made from a link has <b>Edit</b> and <b>Remove</b>. Remove deletes the link (no undo; just create it again) and the app leaves the system.</li>
@@ -271,7 +271,7 @@ window.ODManualApps = {
 <li><b>Notificaciones y llamadas:</b> la app permite micrófono y cámara (el navegador pregunta). Las notificaciones de WhatsApp solo llegan con la pestaña abierta; la campana de OnlineDesktop no recibe las de WhatsApp.</li>
 <li><b>Firefox y derivados:</b> aún no hay versión de la extensión. Usa Chrome o Edge, o abre WhatsApp en una ventana del navegador (botón de la tarjeta).</li>
 <li>¿No quieres la app? Apágala en <b>Gestionar apps</b>.</li></ul>`],
-["🧰","Gestionar apps",`<p>Muestra todas las apps del sistema y tus enlaces, y te deja elegir qué aparece. Está en <b>Apariencia › Gestionar apps</b> (el botón <b>Apariencia</b>, arriba), en la búsqueda (${K("Alt")}+${K("K")}, escribe “gestionar”) y en el botón <b>Gestionar</b> de tus apps por enlace, en el Inicio.</p>
+["🧰","Gestionar apps",`<p>Muestra todas las apps del sistema y tus enlaces, y te deja elegir qué aparece. Está en <b>Configuración › Gestionar apps</b> (el botón <b>Configuración</b>, arriba), en la búsqueda (${K("Alt")}+${K("K")}, escribe “gestionar”) y en el botón <b>Gestionar</b> de tus apps por enlace, en el Inicio.</p>
 <ul><li><b>Apps del sistema:</b> cada una tiene un interruptor. <b>Apagada</b>, la app desaparece por completo: sale de la barra lateral, del Inicio, de la búsqueda y del terminal, se cierra su pestaña y deja de enviar avisos. Sus datos siguen guardados.</li>
 <li><b>Volver a encenderla:</b> basta con activar el interruptor en el mismo menú. Todo vuelve como estaba. También hay <b>Encender todas</b>.</li>
 <li><b>Tus enlaces:</b> cada app que creaste por enlace tiene <b>Editar</b> y <b>Quitar</b>. Quitar borra el enlace (no se puede deshacer; solo créalo de nuevo) y la app sale del sistema.</li>

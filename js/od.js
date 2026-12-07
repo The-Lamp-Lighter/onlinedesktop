@@ -220,7 +220,7 @@ function shimOk(id, flag){
 }
 
 /* ---------- botão direito: o menu do navegador some e entra o do OnlineDesktop ---------- */
-const CTXS = {home:["Início","Home","Inicio"], search:["Pesquisar","Search","Buscar"], look:["Aparência","Appearance","Apariencia"], save:["Salvar sistema","Save system","Guardar sistema"], lock:["Bloquear","Lock","Bloquear"], stats:["Estatísticas de uso","Usage statistics","Estadísticas de uso"], manual:["Manual","Manual","Manual"],
+const CTXS = {home:["Início","Home","Inicio"], search:["Pesquisar","Search","Buscar"], look:["Configurações","Settings","Configuración"], save:["Salvar sistema","Save system","Guardar sistema"], lock:["Bloquear","Lock","Bloquear"], stats:["Estatísticas de uso","Usage statistics","Estadísticas de uso"], manual:["Manual","Manual","Manual"],
   reload:["Recarregar este app","Reload this app","Recargar esta app"], imm:["Modo imersão","Immersion mode","Modo inmersión"], pop:["Abrir em janela própria","Open in its own window","Abrir en ventana propia"], close:["Fechar esta aba","Close this tab","Cerrar esta pestaña"], sys:["Sistema","System","Sistema"]};
 let sysMenu = null;
 function hideSysMenu(){ if(sysMenu) sysMenu.hidden = true; }
@@ -497,6 +497,7 @@ dlg.addEventListener("cancel", e => { if(sheet.dataset.view === "welcome") e.pre
 function openAppearance(){
   const m = prefs.mode;
   openSheet("appearance", head(t("appearance")) + `<div class="sh-body">
+    ${window.ODSys ? ODSys.settingsHtml() : ""}
     ${window.ODLite ? ODLite.html() : ""}
     <p class="lbl-h">${esc(t("mode"))}</p>
     <div class="seg">${["light", "dark", "auto"].map(k => `<button class="${m === k ? "on" : ""}" data-act="set-mode" data-mode="${k}">${esc(t(k))}</button>`).join("")}</div>

@@ -784,3 +784,5 @@ body.clean #clean-x{display:flex}#clean-x:hover,#clean-x:focus-within{opacity:1}
 .mg-sw input:checked+i{background:var(--acc)}.mg-sw input:checked+i:after{transform:translateX(18px)}
 .mg-sw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
 .ee-steps{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.qs-box{display:flex;flex-direction:column}
+#sheet .qs-grid{margin-top:4px}

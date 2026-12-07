@@ -1,7 +1,7 @@
 /* OnlineDesktop — funções do sistema: busca global, continuar, ajustes rápidos, tarefas, sons, acessibilidade */
 (function(){
 const S = {
-  quick:["Ajustes rápidos","Quick settings","Ajustes rápidos"],
+  quick:["Ajustes rápidos","Quick settings","Ajustes rápidos"], general:["Geral","General","General"], actions:["Ações","Actions","Acciones"], look:["Aparência","Appearance","Apariencia"],
   sound:["Sons do sistema","System sounds","Sonidos del sistema"], dnd:["Não perturbe","Do not disturb","No molestar"],
   rm:["Menos movimento","Reduce motion","Menos movimiento"], hc:["Alto contraste","High contrast","Alto contraste"],
   dark:["Modo escuro","Dark mode","Modo oscuro"], size:["Tamanho do texto (Início e janelas)","Text size (Home and dialogs)","Tamaño del texto (Inicio y ventanas)"],
@@ -53,33 +53,25 @@ function applyA11y(){
 
 /* ---------- ajustes rápidos ---------- */
 const sw = (id, on, label) => `<label class="qs-sw"><span>${esc(label)}</span><input type="checkbox" id="${id}" ${on ? "checked" : ""}><i></i></label>`;
-function quickHtml(){
-  const dark = effMode() === "dark";
-  return `<h3>${esc(x("quick"))}</h3>
+function settingsHtml(){
+  const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  return `<p class="lbl-h">${esc(x("general"))}</p><div class="qs-box">
     ${sw("qs-sound", prefs.sound, x("sound"))}
     ${sw("qs-dnd", prefs.dnd, x("dnd"))}
-    ${sw("qs-dark", dark, x("dark"))}
-    ${window.ODLite ? sw("qs-lite", prefs.lite, ODLite.label()) : ""}
     ${sw("qs-rm", prefs.rm, x("rm"))}
-    ${sw("qs-hc", prefs.hc, x("hc"))}
+    ${sw("qs-hc", prefs.hc, x("hc"))}</div>
     <p class="lbl-h" style="margin:12px 0 6px">${esc(x("size"))}</p>
     <div class="seg qs-zoom">${[.9, 1, 1.15, 1.3].map(z => `<button class="${(prefs.zoom || 1) === z ? "on" : ""}" data-qz="${z}">${Math.round(z * 100)}%</button>`).join("")}</div>
+    <p class="lbl-h">${esc(x("actions"))}</p>
     <div class="qs-grid">
-      <button data-qa="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${esc(x("lock"))}</button>
-      <button data-qa="aqua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 8-6 12-3l6-3-2 6 2 6-6-3c-4 3-9 2-12-3z"/><circle cx="8.5" cy="11" r=".8"/></svg>${esc(x("aqua"))}</button>
-      <button data-qa="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>${esc(x("tasks"))}</button>
-      <button data-qa="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.5-2-.6-1.2 0-2.5 1.5-2.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>${esc(x("look"))}</button>
-      <button data-qa="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>${esc(x("save"))}</button>
-      <button data-qa="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>${esc(x("exit"))}</button>
-    </div>`;
+      <button data-qa="lock">${ic('<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}${esc(x("lock"))}</button>
+      <button data-qa="aqua">${ic('<path d="M3 12c3-5 8-6 12-3l6-3-2 6 2 6-6-3c-4 3-9 2-12-3z"/><circle cx="8.5" cy="11" r=".8"/>')}${esc(x("aqua"))}</button>
+      <button data-qa="tasks">${ic('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>')}${esc(x("tasks"))}</button>
+      <button data-qa="save">${ic('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>')}${esc(x("save"))}</button>
+      <button data-qa="exit">${ic('<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>')}${esc(x("exit"))}</button>
+    </div>
+    <p class="lbl-h">${esc(x("look"))}</p>`;
 }
-let qpop, qbtn;
-function toggleQuick(){
-  if(!qpop.hidden){ qpop.hidden = true; return; }
-  closePops(); qpop.innerHTML = quickHtml();
-  const r = qbtn.getBoundingClientRect(); qpop.style.right = Math.max(8, innerWidth - r.right) + "px"; qpop.style.left = "auto"; qpop.hidden = false;
-}
-
 /* ---------- gerenciador de tarefas ---------- */
 const born = {};
 let tmTimer = 0;
@@ -137,29 +129,19 @@ function homeHtml(){
 function wrap(name, fn){ const orig = window[name]; if(typeof orig !== "function") return; window[name] = function(){ const r = orig.apply(this, arguments); try{ fn.apply(this, arguments); }catch(e){} return r; }; }
 function init(){
   applyA11y();
-  /* botão de ajustes rápidos */
-  const acts = document.querySelector(".top-acts"), lockBtn = document.getElementById("btn-lock");
-  qbtn = document.createElement("button"); qbtn.className = "tb ic"; qbtn.id = "btn-quick"; qbtn.title = x("quick"); qbtn.setAttribute("aria-label", x("quick"));
-  qbtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>`;
-  acts.insertBefore(qbtn, lockBtn);
-  qpop = document.createElement("div"); qpop.id = "pop-quick"; qpop.className = "pop"; qpop.hidden = true; document.body.appendChild(qpop);
-  qbtn.addEventListener("click", e => { e.stopPropagation(); toggleQuick(); });
-  document.addEventListener("click", e => { if(!qpop.hidden && !e.target.closest("#pop-quick") && !e.target.closest("#btn-quick")) qpop.hidden = true; }, true);
-  document.addEventListener("keydown", e => { if(e.key === "Escape") qpop.hidden = true; });
-  qpop.addEventListener("change", e => {
-    const id = e.target.id, on = e.target.checked;
+  /* configurações: interruptores e ações (ficam dentro da folha Configurações) */
+  document.addEventListener("change", e => {
+    const id = e.target.id, on = e.target.checked; if(!id || id.indexOf("qs-") !== 0) return;
     if(id === "qs-sound"){ prefs.sound = on; savePrefs(); if(on) SND.unlock(); }
     if(id === "qs-dnd"){ prefs.dnd = on; savePrefs(); }
-    if(id === "qs-lite" && window.ODLite){ ODLite.set(on); }
     if(id === "qs-rm"){ prefs.rm = on; savePrefs(); applyA11y(); }
     if(id === "qs-hc"){ prefs.hc = on; savePrefs(); applyA11y(); }
-    if(id === "qs-dark"){ prefs.mode = on ? "dark" : "light"; savePrefs(); applySkin(); sendPrefs(true); if(st.active === "home") renderHome(); }
   });
-  qpop.addEventListener("click", e => {
-    const z = e.target.closest("[data-qz]"); if(z){ prefs.zoom = +z.dataset.qz; savePrefs(); applyA11y(); qpop.innerHTML = quickHtml(); return; }
-    const a = e.target.closest("[data-qa]"); if(!a) return; qpop.hidden = true;
-    const k = a.dataset.qa;
-    if(k === "lock") run("lock"); else if(k === "aqua") setTimeout(() => window.ODAqua && ODAqua.start(), 250); else if(k === "tasks") openTasks(); else if(k === "look") openAppearance(); else if(k === "save") run("save"); else if(k === "exit") run("exit");
+  document.addEventListener("click", e => {
+    const z = e.target.closest("[data-qz]"); if(z){ prefs.zoom = +z.dataset.qz; savePrefs(); applyA11y(); z.parentNode.querySelectorAll("[data-qz]").forEach(b => b.classList.toggle("on", b === z)); return; }
+    const a = e.target.closest("[data-qa]"); if(!a) return;
+    const k = a.dataset.qa; if(dlg.open) dlg.close();
+    if(k === "lock") run("lock"); else if(k === "aqua") setTimeout(() => window.ODAqua && ODAqua.start(), 250); else if(k === "tasks") openTasks(); else if(k === "save") run("save"); else if(k === "exit") run("exit");
   });
   /* tarefas: botões */
   document.addEventListener("click", e => {
@@ -181,7 +163,7 @@ function init(){
 }
 
 window.ODSys = {
-  init, search, homeHtml, applyA11y, sound:SND, suspend, wake,
+  init, search, homeHtml, applyA11y, settingsHtml, sound:SND, suspend, wake,
   run(act){ if(act === "tasks"){ openTasks(); return true; } if(act === "bell-read"){ st.notices.forEach(n => n.read = true); saveState(); renderBell(); closePops(); return true; } return false; },
   label: x
 };
