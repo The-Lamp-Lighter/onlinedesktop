@@ -2,7 +2,7 @@
    ser embutido (X-Frame-Options e Content-Security-Policy). Escopo mínimo: só os sites da lista
    (SITES) e só quando o pedido vem de um endereço do OnlineDesktop (ORIGINS). */
 const SITES = ["web.whatsapp.com"];
-const DEFAULT_ORIGINS = ["localhost", "127.0.0.1", "the-lamp-lighter.github.io"];
+const DEFAULT_ORIGINS = ["localhost", "127.0.0.1"];
 
 async function apply() {
   const { origins } = await chrome.storage.local.get("origins");
@@ -16,6 +16,16 @@ async function apply() {
         { header: "x-frame-options", operation: "remove" },
         { header: "content-security-policy", operation: "remove" },
         { header: "content-security-policy-report-only", operation: "remove" }
+      ]},
+      condition: { requestDomains: SITES, initiatorDomains: initiators, resourceTypes: ["sub_frame"] }
+    },{
+      id: 2, priority: 1,
+      action: { type: "modifyHeaders", requestHeaders: [
+        { header: "sec-fetch-dest", operation: "set", value: "document" },
+        { header: "sec-fetch-site", operation: "set", value: "none" },
+        { header: "sec-fetch-mode", operation: "set", value: "navigate" },
+        { header: "sec-fetch-user", operation: "set", value: "?1" },
+        { header: "referer", operation: "remove" }
       ]},
       condition: { requestDomains: SITES, initiatorDomains: initiators, resourceTypes: ["sub_frame"] }
     }]

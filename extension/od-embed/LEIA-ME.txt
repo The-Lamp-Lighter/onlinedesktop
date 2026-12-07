@@ -1,11 +1,15 @@
-OnlineDesktop — Liberar sites em iframe (versão de TESTE 0.1.0)
+OnlineDesktop — Liberar sites em iframe (versão 0.4.0)
 
 Instalar (Chrome ou Edge, no computador):
-1. Extraia este .zip (ou a pasta extension/od-embed do projeto) para uma pasta fixa.
-2. Abra chrome://extensions (no Edge: edge://extensions).
-3. Ligue o "Modo do desenvolvedor" (canto superior direito).
-4. Clique em "Carregar sem compactação" e escolha a pasta da extensão (a que tem o manifest.json).
-5. Clique em "Detalhes" da extensão > "Opções da extensão" e confira que o endereço onde o OD está hospedado
-   está na lista (ex.: seunome.github.io). Só o domínio, sem https:// nem caminho. Salve.
-   Se for testar localmente, localhost já vem na lista.
-6. Abra o OD, clique no app "WhatsApp (teste)" na barra lateral e escaneie o QR code.
+1. Extraia o .zip numa pasta fixa (não apague depois).
+2. Abra chrome://extensions (no Edge: edge://extensions) e ligue o "Modo do desenvolvedor".
+3. Clique em "Carregar sem compactação" e escolha a pasta da extensão (a que tem o manifest.json).
+4. Fixe a extensão na barra (ícone de quebra-cabeça > alfinete).
+
+Avisar à extensão qual é o seu OnlineDesktop (uma vez só):
+5. Abra o OnlineDesktop (a aba dele) e clique no ícone da extensão.
+6. Clique em "Este site é o meu OnlineDesktop". Pronto, sem digitar endereço.
+7. Recarregue o OnlineDesktop (Ctrl+F5), abra o app WhatsApp e escaneie o QR code.
+
+Atualizar uma versão antiga da extensão: substitua os arquivos na mesma pasta, abra chrome://extensions e clique
+no botão de recarregar (seta circular) da extensão. Depois recarregue o OnlineDesktop com Ctrl+F5.

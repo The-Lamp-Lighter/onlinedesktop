@@ -1,10 +1,45 @@
 {
   "manifest_version": 3,
   "name": "OnlineDesktop — Liberar sites em iframe",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "description": "Permite que o OnlineDesktop abra sites escolhidos (ex.: WhatsApp Web) dentro dos seus apps. Só age quando o pedido vem do OnlineDesktop.",
-  "permissions": ["declarativeNetRequest", "storage"],
-  "host_permissions": ["https://web.whatsapp.com/*"],
-  "background": {"service_worker": "bg.js"},
-  "options_page": "options.html"
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "OnlineDesktop — liberar este site",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAit39mXTgt357jmqv3LM5ZhlE3fgxfNVL3YVy7TmRkybBK2n4HGsQdaTcD1iQh5n9hP8qcSZXRo24fwGAgMulrF+b7KlqokVA4WZqI6jI7zhXJqHVHRfXia8CUTKdbUyyOaX5gtbirN6l9tz/qwifqsaQv+JeTmtmjbi00Yc7mG8aOkuzwKXzhgVSYYD1UuBQUAviE6jTSjQi4BXVg6HhfmTltWg65FXJUcaRmTGXZ+l15DCSzd4huxw1FRD0T4QR1LOHJwTHIpInpJwSvAF5sb44QPu1BLbDqT6JhFpjD4UMYv4WEAFVU/IkWcKtbJVr8gAu9YEf3TIwhMviL/gsTQIDAQAB",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "ok.json"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
 }
