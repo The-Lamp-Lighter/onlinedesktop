@@ -24,9 +24,11 @@ const STATIONS = [
 /* Estações de verdade (stream pela internet). O endereço do stream é editável pelo usuário: as das rádios EBC
    ficam sem endereço até serem coladas (a página delas só carrega o stream por script). */
 const REAL = [
-  {id:"nacional", real:true, emoji:"📡", mhz:"EBC", c:["#9ee6b8","#5fb7e8"], page:"https://radionacional.ebc.com.br/sobre", url:"",
+  {id:"nacional", real:true, emoji:"📡", mhz:"EBC", c:["#9ee6b8","#5fb7e8"], page:"https://radionacional.ebc.com.br/", url:"https://aovivo.ebc.com.br/embed-audio.html?emissora=radio-nacional-do-rio-de-janeiro",
     n:{"pt-BR":"Rádio Nacional","en":"Rádio Nacional","es":"Rádio Nacional"}, d:{"pt-BR":"Rádio pública (EBC). Ao vivo, de verdade.","en":"Public radio (EBC). Live, for real.","es":"Radio pública (EBC). En vivo, de verdad."}},
-  {id:"mecam", real:true, emoji:"🎻", mhz:"AM 800", c:["#ffd9a0","#e89bb0"], page:"https://radiomec.ebc.com.br/", url:"",
+  {id:"nacionalsp", real:true, emoji:"🌆", mhz:"EBC SP", c:["#b8e6ff","#c9a7ff"], page:"https://radionacional.ebc.com.br/", url:"https://aovivo.ebc.com.br/embed-audio.html?emissora=radio-nacional-sao-paulo",
+    n:{"pt-BR":"Rádio Nacional SP","en":"Rádio Nacional SP","es":"Rádio Nacional SP"}, d:{"pt-BR":"Rádio pública (EBC), de São Paulo. Ao vivo.","en":"Public radio (EBC), São Paulo. Live.","es":"Radio pública (EBC), São Paulo. En vivo."}},
+  {id:"mecam", real:true, emoji:"🎻", mhz:"AM 800", c:["#ffd9a0","#e89bb0"], page:"https://radiomec.ebc.com.br/", url:"https://aovivo.ebc.com.br/embed-audio.html?emissora=radio-mec-am",
     n:{"pt-BR":"Rádio MEC AM","en":"Rádio MEC AM","es":"Rádio MEC AM"}, d:{"pt-BR":"Rádio pública (EBC): música e cultura. Ao vivo.","en":"Public radio (EBC): music and culture. Live.","es":"Radio pública (EBC): música y cultura. En vivo."}}
 ];
 STATIONS.push(...REAL);
@@ -43,7 +45,8 @@ let ctx = null, master = null, wet = null, an = null, comp = null, noiseBuf = nu
 let inst = null, timer = 0, nextT = 0, stepN = 0, playing = false, sleepT = 0, sleepAt = 0, autoT = 0;
 const subs = new Set();
 const emit = () => subs.forEach(f => { try{ f(state()); }catch(e){} });
-const state = () => ({playing, err:auErr, st:S.st, vol:S.vol, auto:S.auto, mini:S.mini, sleepAt, name:nameOf(byId(S.st)), station:byId(S.st)});
+const isEmbed = u => /^https?:\/\/[^?#]*(embed|\.html?)([?#].*)?$/i.test(u || "") || /aovivo\.ebc\.com\.br/i.test(u || "");
+const state = () => ({playing, err:auErr, embed:(()=>{const c = byId(S.st); return c.real && isEmbed(c.url) ? c.url : ""})(), st:S.st, vol:S.vol, auto:S.auto, mini:S.mini, sleepAt, name:nameOf(byId(S.st)), station:byId(S.st)});
 function loadPrefs(){
   try{ if(typeof prefs !== "undefined" && prefs.radio) S = Object.assign(S, prefs.radio); }catch(e){}
   S.urls = S.urls || {}; S.custom = Array.isArray(S.custom) ? S.custom : [];
@@ -295,6 +298,7 @@ function stopReal(){ if(au){ try{ au.pause(); au.removeAttribute("src"); au.load
 function playReal(st){
   stopInst(true); clearInterval(timer); clearInterval(autoT); stopReal();
   if(!st.url){ playing = false; auErr = "nourl"; savePrefsNow(); emit(); renderMini(); return false; }
+  if(isEmbed(st.url)){ playing = false; auErr = ""; savePrefsNow(); emit(); renderMini(); return true; } /* player embutido da própria rádio: ele mesmo toca (app Rádio aberto) */
   au = new Audio(); au.preload = "none"; au.volume = S.vol * S.vol; au.src = st.url;
   const mine = au; playing = true; auErr = "load";
   au.addEventListener("playing", () => { if(au === mine){ auErr = ""; emit(); renderMini(); } });

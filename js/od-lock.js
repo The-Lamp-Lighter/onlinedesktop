@@ -206,7 +206,7 @@ async function doCreate(){
 }
 
 /* ---------- entrar: ligar a memória e carregar o resto do sistema ---------- */
-const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od.js"];
+const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual-apps.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od.js"];
 function loadRest(){ return REST.reduce((p, src) => p.then(() => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src + "?v=" + (typeof OD_VERSION !== "undefined" ? OD_VERSION : ""); s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); })), Promise.resolve()); }
 const mk = (disk, handle, fileName) => ({disk, handle, fileName, dirty:false, last:0, perm:"none", remember:false, q:Promise.resolve(), t:0, dur:0, leaving:false, remindAt:0});
 async function enter(disk, handle, fileName, o){

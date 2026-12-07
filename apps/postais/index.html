@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.13.2" data-app="postais"></script>
+<script src="../../shared/od-bridge.js?v=1.14.0" data-app="postais"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Postais</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
-<link rel="stylesheet" href="../../shared/od-app.css?v=1.13.2">
+<link rel="stylesheet" href="../../shared/od-app.css?v=1.14.0">
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
@@ -32,8 +32,8 @@
     <div class="list" id="list"></div>
   </div>
 </div>
-<script src="../../shared/od-app.js?v=1.13.2"></script>
-<script src="paint.js?v=1.13.2"></script>
+<script src="../../shared/od-app.js?v=1.14.0"></script>
+<script src="paint.js?v=1.14.0"></script>
 <script>
 const TXT={title:["Postais","Postcards","Postales"],today:["Hoje","Today","Hoy"],mine:["Meus postais","My postcards","Mis postales"],
 night:["Ver a noite","See the night","Ver la noche"],day:["Ver o dia","See the day","Ver el día"],save:["Salvar no disco","Save to disk","Guardar en el disco"],dl:["Baixar PNG","Download PNG","Descargar PNG"],
@@ -41,7 +41,7 @@ note:["Editar bilhete","Edit note","Editar nota"],loc:["Usar o clima da minha re
 ban:["Sem clima real ainda: o cartão de hoje foi pintado só com a estação e a lua.","No real weather yet: today's card was painted from the season and moon only.","Aún sin clima real: la postal de hoy se pintó solo con la estación y la luna."],
 painting:["Pintando o cartão de hoje…","Painting today's card…","Pintando la postal de hoy…"],saved:["Salvo em Imagens ✓","Saved in Images ✓","Guardado en Imágenes ✓"],nodisk:["Abra o OnlineDesktop com um disco para salvar.","Open OnlineDesktop with a disk to save.","Abre OnlineDesktop con un disco para guardar."],
 cancel:["Cancelar","Cancel","Cancelar"],ok:["Salvar","Save","Guardar"],ntitle:["Bilhete do cartão","Card note","Nota de la postal"],nph:["Escreva um recado curto…","Write a short note…","Escribe un recado corto…"],
-locfail:["Não consegui a localização.","Couldn't get the location.","No se pudo obtener la ubicación."],one:["cartão","card","postal"],many:["cartões","cards","postales"],
+locing:["Procurando a sua região…","Finding your area…","Buscando tu zona…"],approx:["Localização aproximada pela internet","Approximate location from the internet","Ubicación aproximada por internet"],cityT:["Qual é a sua cidade?","What is your city?","¿Cuál es tu ciudad?"],cityP:["O navegador não deu a localização. Digite a cidade para buscar o clima.","The browser did not share the location. Type your city to get the weather.","El navegador no compartió la ubicación. Escribe tu ciudad para obtener el clima."],cityH:["Ex.: Campinas","E.g. Campinas","Ej.: Campinas"],search:["Buscar","Search","Buscar"],none:["Nenhuma cidade encontrada.","No city found.","Ninguna ciudad encontrada."],locfail:["Não consegui a localização.","Couldn't get the location.","No se pudo obtener la ubicación."],one:["cartão","card","postal"],many:["cartões","cards","postales"],
 foot:["Cada cartão é guardado só como texto e números; a aquarela é pintada de novo, igual, toda vez que você abre.","Each card is stored only as text and numbers; the watercolor is repainted identically every time you open it.","Cada postal se guarda solo como texto y números; la acuarela se vuelve a pintar igual cada vez que la abres."]};
 const tr=k=>TXT[k][A.lang()==="en"?1:A.lang()==="es"?2:0];
 const S=A.store("postais:v1",{cards:{},salt:""});
@@ -113,6 +113,15 @@ async function thumb(b){
   if(!url){const t=document.createElement("canvas");await lock(()=>P.render(t,c,{scale:.2}));url=t.toDataURL("image/jpeg",.8);thumbs.set(key,url)}
   const ph=b.querySelector(".ph"); if(ph){const im=new Image();im.src=url;im.style.cssText="display:block;width:100%;aspect-ratio:3/2;border-radius:6px";ph.replaceWith(im)}
 }
+function cityDialog(save,done){
+  const d=A.dialog(`<h2>${tr("cityT")}</h2><p style="margin:0 0 10px;opacity:.75">${tr("cityP")}</p><input id="cy" maxlength="60" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit" placeholder="${A.esc(tr("cityH"))}"><div id="cr" style="display:grid;gap:6px;margin-top:10px"></div><div class="dlg-r"><button class="btn" id="cy-c">${tr("cancel")}</button><button class="btn pri" id="cy-s">${tr("search")}</button></div>`);
+  const find=async()=>{const q=A.$("#cy").value.trim();if(!q)return;const box=A.$("#cr");box.textContent="…";
+    try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language="+A.lang()+"&name="+encodeURIComponent(q));const j=await r.json();box.replaceChildren();
+      (j.results||[]).forEach(x=>{const b=document.createElement("button");b.className="btn";b.style.textAlign="left";b.textContent=[x.name,x.admin1,x.country].filter(Boolean).join(", ");
+        b.onclick=async()=>{save({lat:x.latitude,lon:x.longitude,name:x.name});d.close();await done()};box.appendChild(b)});
+      if(!(j.results||[]).length)box.textContent=tr("none")}catch(e){box.textContent=tr("locfail")}};
+  A.$("#cy-c").onclick=()=>d.close();A.$("#cy-s").onclick=find;A.$("#cy").onkeydown=e=>{if(e.key==="Enter")find()};setTimeout(()=>A.$("#cy").focus(),50);
+}
 async function boot(){
   A.$("#ttl").textContent="📮 "+tr("title");
   await makeToday(); sel=A.today(); alt=false; drawList();
@@ -135,11 +144,17 @@ document.addEventListener("click",async e=>{
   if(id==="b-note"){const c=S.data.cards[sel];const d=A.dialog(`<h2>${tr("ntitle")}</h2><textarea id="nt" maxlength="110" placeholder="${A.esc(tr("nph"))}">${A.esc(c.m||"")}</textarea><div class="dlg-r"><button class="btn" id="n-c">${tr("cancel")}</button><button class="btn pri" id="n-o">${tr("ok")}</button></div>`);
     A.$("#n-c").onclick=()=>d.close();A.$("#n-o").onclick=async()=>{c.m=A.$("#nt").value.trim().slice(0,110);S.save();d.close();thumbs.clear();await paintMain();drawList()}}
   if(id==="b-loc"){
+    const save=l=>{localStorage.setItem("od:wx:loc",JSON.stringify({lat:+(+l.lat).toFixed(2),lon:+(+l.lon).toFixed(2),name:l.name||""}))};
+    const done=async()=>{const d=A.today();delete S.data.cards[d];S.save();thumbs.clear();await boot()};
+    A.toast(tr("locing"));
+    /* 1) GPS/Wi-Fi do navegador  2) aproximação pelo endereço de internet  3) o usuário digita a cidade */
     try{const g=(window.parent&&parent.navigator&&parent.navigator.geolocation)||navigator.geolocation;
-      const pos=await new Promise((ok,no)=>g.getCurrentPosition(p=>ok(p.coords),no,{timeout:9000,maximumAge:36e5}));
-      localStorage.setItem("od:wx:loc",JSON.stringify({lat:+pos.latitude.toFixed(2),lon:+pos.longitude.toFixed(2)}));
-      const d=A.today();delete S.data.cards[d];S.save();thumbs.clear();await boot();
-    }catch(err){A.toast(tr("locfail"))}
+      const c=await new Promise((ok,no)=>g.getCurrentPosition(p=>ok(p.coords),no,{timeout:12000,maximumAge:36e5}));
+      save({lat:c.latitude,lon:c.longitude});await done();return}catch(err){}
+    try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
+      const r=await fetch("https://get.geojs.io/v1/ip/geo.json",{signal:ac.signal});clearTimeout(tm);const j=await r.json();
+      if(j&&j.latitude){save({lat:j.latitude,lon:j.longitude,name:j.city||""});A.toast(tr("approx")+(j.city?" ("+j.city+")":""));await done();return}}catch(err){}
+    cityDialog(save,done);
   }
 });
 if(window.OD)OD.on("lang",()=>{boot()});

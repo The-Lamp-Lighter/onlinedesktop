@@ -5,6 +5,7 @@ const S = {
   ph:["Pesquisar na web…","Search the web…","Buscar en la web…"], engine:["Trocar de buscador","Change search engine","Cambiar de buscador"], go:["Pesquisar","Search","Buscar"],
   warn:["Alguns buscadores recusam abrir dentro de outro site. Se a aba ficar em branco, use o botão ↗ da aba para abrir em janela própria.","Some engines refuse to open inside another site. If the tab stays blank, use the tab's ↗ button to open it in its own window.","Algunos buscadores se niegan a abrirse dentro de otro sitio. Si la pestaña queda en blanco, usa el botón ↗ de la pestaña."],
   clean:["Limpar a home","Clear the home","Limpiar el inicio"], back:["Voltar","Back","Volver"], opts:["O que mostrar","What to show","Qué mostrar"],
+  saver:["Tela de descanso","Screensaver","Salvapantallas"],
   clock:["Relógio","Clock","Reloj"], radio:["Mini rádio","Mini radio","Mini radio"], hint:["Esc ou Alt+D para voltar","Esc or Alt+D to go back","Esc o Alt+D para volver"]
 };
 const li = () => ({"pt-BR":0, en:1, es:2}[prefs.lang] || 0), x = k => S[k][li()];
@@ -83,6 +84,6 @@ document.addEventListener("change", ev => {
   else if(b.dataset.cl === "radio" && window.ODRadio){ ODRadio.setMini(b.checked); }
 });
 document.addEventListener("keydown", ev => { if(ev.key === "Escape" && isClean() && !ev.defaultPrevented) setClean(false); });
-function cleanBtn(){ return `<button class="btn sm clean-go" data-cl="on" title="${esc(x("clean"))} (Alt+D)">🧘 ${esc(x("clean"))}</button>`; }
+function cleanBtn(){ return `<div class="clean-row"><button class="btn sm clean-go" data-cl="on" title="${esc(x("clean"))} (Alt+D)">🧘 ${esc(x("clean"))}</button><button class="btn sm clean-go" data-act="aqua" title="${esc(x("saver"))} (Alt+S)">🐠 ${esc(x("saver"))}</button></div>`; }
 window.ODHomebar = {html, cleanBtn, search, setClean, toggle(){ if(isClean()) setClean(false); else setClean(true); }, isClean, engines:ENG};
 })();

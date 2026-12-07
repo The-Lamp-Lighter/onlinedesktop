@@ -445,6 +445,8 @@ body.entering #top{animation:slideD .7s .08s both cubic-bezier(.2,.8,.2,1)}
 .man-nav button{text-align:left;border:0;background:none;color:var(--mut);padding:9px 12px;border-radius:12px;font-weight:600;transition:background .2s,color .2s,transform .2s}
 .man-nav button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);transform:translateX(3px)}
 .man-nav button.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink)}
+.man-q{width:100%;margin:0 0 8px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;outline:0}.man-q:focus{border-color:var(--acc)}
+.man-hit{display:block;width:100%;text-align:left;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--ink);padding:10px 12px;border-radius:14px;margin:0 0 8px;cursor:pointer;font:inherit}.man-hit:hover{border-color:var(--acc)}.man-hit span{display:block;margin-top:3px;font-size:13px;color:var(--mut);line-height:1.4}
 .man-body{animation:manIn .35s both cubic-bezier(.2,.8,.2,1);line-height:1.6}
 .man-body h3{margin:0 0 10px;font-size:20px}
 .man-body h4{margin:18px 0 6px}
@@ -753,7 +755,7 @@ html.lite .lkb-ken,html.lite .lkb-aur i{animation:none}
 .se-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 10px;border-radius:12px;cursor:pointer;text-align:left}
 .se-menu button:hover{background:var(--panel2)}.se-menu .ic{width:26px;height:26px;flex:none}.se-menu button b{margin-left:auto;color:var(--acc2)}
 .se-menu p{margin:6px 8px 2px;font-size:12px;line-height:1.4;color:var(--mut)}
-.clock .clean-go{margin-top:10px}
+.clean-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
 /* ---------- limpar a home ---------- */
 body.clean #rail,body.clean #top{opacity:0;pointer-events:none}

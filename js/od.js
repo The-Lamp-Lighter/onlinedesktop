@@ -126,7 +126,7 @@ function ensureFrame(id){
     const link = (window.TAFEITO_WINDOWS_URL || "");
     note = `<div class="app-note">${SVG.info}<p>${esc(t("tf_notice"))} ${esc(t("tf_download"))}</p>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">⬇ Windows</a>` : `<span class="soon-link">⬇ ${esc(t("tf_soon"))}</span>`}<button data-act="tf-ok">${esc(t("dismiss"))}</button></div>`;
   }
-  el.innerHTML = `${note}<iframe title="${esc(a.name)}" allow="${esc(wideAllow(a.allow || "autoplay; fullscreen; clipboard-write"))}"></iframe><div class="loading"><span class="spin">${icon(id)}</span></div>`;
+  el.innerHTML = `${note}<iframe title="${esc(a.name)}" allow="${esc(wideAllow(a.allow || "autoplay; fullscreen; clipboard-write; geolocation"))}"></iframe><div class="loading"><span class="spin">${icon(id)}</span></div>`;
   $("#frames").appendChild(el);
   const ifr = el.querySelector("iframe");
   if(a.custom && window.ODApps) ODApps.decorate(el, ifr, a);
@@ -692,6 +692,8 @@ function run(act, d){
     case "tf-ok": st.tfNote = true; saveState(); $$(".app-note").forEach(n => n.remove()); break;
     case "dlg-close": dlg.close(); break;
     case "manual": closePops(); ODManual.open(); break;
+    case "fullscreen": try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){} break;
+    case "aqua": if(window.ODAqua) setTimeout(() => ODAqua.start(), 150); break;
     case "wall-disk": case "wall-pc": case "wall-clear": case "wall-set": if(window.ODWall) ODWall.run(act, d); break;
     case "stats": closePops(); if(window.ODStats) ODStats.open(); break;
     case "stats-reset": if(window.ODStats) ODStats.reset(); break;
@@ -726,6 +728,7 @@ function shortcut(k, e){
   else if(k === "h"){ e && e.preventDefault(); activate("home"); }
   else if(k === "d"){ e && e.preventDefault(); if(window.ODHomebar){ if(st.active !== "home") activate("home"); ODHomebar.toggle(); } }
   else if(k === "l"){ e && e.preventDefault(); run("lock"); }
+  else if(k === "s"){ e && e.preventDefault(); run("aqua"); }
   else if(k === "save"){ if(window.ODLock) ODLock.save({manual:true}); }
   else if(k === "reload"){ if(window.ODLock) ODLock.reload(); else location.reload(); }
   else if(/^[1-9]$/.test(k)){ e && e.preventDefault(); const id = st.tabs[+k - 1]; if(id) activate(id); }
