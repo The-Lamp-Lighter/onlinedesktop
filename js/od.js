@@ -143,6 +143,7 @@ function openApp(id){
   if(!appById(id)) return;
   const ap = appById(id);
   if(!ap.external && !ap.search){ st.visited = st.visited || []; if(!st.visited.includes(id)){ st.visited.push(id); saveState(); if(window.ODX) ODX.check(); } }
+  if(ap.needsExt && window.ODEmbedExt && !ODEmbedExt.ok){ ODEmbedExt.gate(id); return; } // precisa da extensão (WhatsApp)
   if(ap.external){ window.open(ap.external, "_blank", "noopener"); return; } // atalho: abre o site em outra janela
   if(!st.tabs.includes(id)) st.tabs.push(id);
   ensureFrame(id); activate(id);
@@ -512,6 +513,7 @@ function openAppearance(){
         ${lk ? `<span class="lk">🔒 ${esc(t("lockedSkin"))}</span>` : ""}<span class="nm"><span>${esc(s.name)}</span><span style="display:flex;gap:3px"><i style="width:10px;height:10px;border-radius:50%;background:${p.acc}"></i><i style="width:10px;height:10px;border-radius:50%;background:${p.acc2}"></i><i style="width:10px;height:10px;border-radius:50%;background:${p.acc3}"></i></span></span></button>`; }).join("")}</div>
     <p class="lbl-h">${esc(t("wallpaper"))} · ${esc(t("effects"))}</p>
     <div class="row"><button class="btn" data-act="collection">${esc(t("a_collection"))}</button></div>
+    ${window.ODManager ? `<p class="lbl-h">${esc(ODManager.label())}</p><div class="row"><button class="btn" data-act="apps-manage">${esc(ODManager.label())}</button></div>` : ""}
   </div>`);
 }
 
@@ -632,7 +634,7 @@ function renderPalette(){
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const acts = [["home", t("a_home"), SVG.home], ["appearance", t("a_appearance"), SVG.palette], ["collection", t("a_collection"), SVG.star], ["backup", t("a_backup"), SVG.cloud], ["profile", t("a_profile"), SVG.user], ["lang", t("a_lang"), SVG.globe]].concat(window.ODStats ? [["stats", ODStats.label("title"), SVG.star]] : []);
   const apps = APPS.filter(a => !q || norm(a.name + " " + L(a.desc)).includes(q)).map(a => ({act:"open", app:a.id, label:a.name, ic:icon(a.id), sub:t("g_" + a.group)}));
-  const ac = (window.ODApps ? acts.concat([ODApps.act()]) : acts).concat(window.ODTerm ? [ODTerm.act()] : []).filter(a => !q || norm(a[1]).includes(q)).map(a => ({act:a[0], label:a[1], ic:a[2]}));
+  const ac = (window.ODApps ? acts.concat([ODApps.act()]) : acts).concat(window.ODManager ? [ODManager.act()] : []).concat(window.ODTerm ? [ODTerm.act()] : []).filter(a => !q || norm(a[1]).includes(q)).map(a => ({act:a[0], label:a[1], ic:a[2]}));
   const dat = window.ODSys ? ODSys.search(q) : [];
   palItems = [...apps, ...dat, ...ac]; palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
   let i = 0;
@@ -700,7 +702,7 @@ function run(act, d){
     case "man-go": ODManual.go(+d.i); break;
     case "lock": closePops(); if(window.ODLock) ODLock.lock(); break;
     case "pw-change": if(window.ODLock) ODLock.panel("pw"); break;
-    default: if(window.ODLockBg && ODLockBg.run(act, d)) break; if(window.ODTerm && ODTerm.runAct(act)) break; if(window.ODApps && ODApps.run(act, d)) break; if(window.ODSys && ODSys.run(act, d)) break; if(window.ODX) ODX.run(act, d);
+    default: if(window.ODLockBg && ODLockBg.run(act, d)) break; if(window.ODTerm && ODTerm.runAct(act)) break; if(window.ODManager && ODManager.run(act, d)) break; if(window.ODApps && ODApps.run(act, d)) break; if(window.ODSys && ODSys.run(act, d)) break; if(window.ODX) ODX.run(act, d);
   }
 }
 function openProfileKeep(){ const ph = draftPhoto, av = draftAvatar, n = $("#pf-name").value; openProfile(); draftPhoto = ph; draftAvatar = av; $("#pf-name").value = n; refreshProfileAv(); }
@@ -772,6 +774,7 @@ addEventListener("message", e => {
 /* ---------- início ---------- */
 function renderAll(){ applyLang(); renderRail(); renderTabs(); renderBell(); if(st.active === "home" || !frames[st.active]) renderHome(); }
 function boot(){
+  if(window.ODManager) ODManager.apply();
   if(window.ODApps) ODApps.load();
   $("#rail-logo").innerHTML = icon("logo");
   applySkin(); applyLang();

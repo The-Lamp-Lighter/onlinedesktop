@@ -3,7 +3,7 @@
    Catálogo: apps, skins, itens da Coleção e textos nos 3 idiomas.
    Para adicionar um app: uma entrada em APPS e uma pasta em apps/<id>/.
    ========================================================================== */
-const OD_VERSION = "1.15.0-teste";
+const OD_VERSION = "1.16.0";
 
 const ICONS = {
   logo:`<svg viewBox="0 0 100 100"><defs><linearGradient id="odbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241B55"/><stop offset="1" stop-color="#0E0B1F"/></linearGradient><linearGradient id="odg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF6FB1"/></linearGradient><radialGradient id="odgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5FE3FF" stop-opacity=".9"/><stop offset="1" stop-color="#5FE3FF" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="23" fill="url(#odbg)"/><circle cx="50" cy="50" r="28" fill="none" stroke="url(#odg)" stroke-width="9"/><circle cx="72.6" cy="33.5" r="12" fill="#150F33"/><circle cx="72.6" cy="33.5" r="7.5" fill="#5FE3FF"/><circle cx="72.6" cy="33.5" r="16" fill="url(#odgl)"/></svg>`,
@@ -61,8 +61,8 @@ const APPS = [
     desc:{"pt-BR":"Cinco estações que tocam para sempre, geradas na hora, sem nenhum arquivo de áudio. Tem mini rádio na tela.", en:"Five stations that play forever, generated on the spot, with no audio files. Comes with an on-screen mini radio.", es:"Cinco emisoras que suenan para siempre, generadas al instante, sin archivos de audio. Con mini radio en pantalla."}},
   {id:"nebulosa", name:"Nebulosa Workspace", group:"music", url:"https://nebulosaworkspace.com.br/", color:"#6F5BFF", allow:"autoplay; fullscreen; clipboard-write; microphone; camera",
     desc:{"pt-BR":"Programas gratuitos que funcionam no navegador, abertos aqui dentro.", en:"Free programs that run in the browser, opened right here.", es:"Programas gratuitos que funcionan en el navegador, abiertos aquí dentro."}},
-  {id:"whatsapp", name:"WhatsApp (teste)", group:"music", url:"https://web.whatsapp.com/", color:"#25D366", allow:"autoplay; fullscreen; clipboard-write; microphone; camera; notifications",
-    desc:{"pt-BR":"WhatsApp Web aberto aqui dentro (precisa da extensão do OD).", en:"WhatsApp Web opened right here (needs the OD extension).", es:"WhatsApp Web abierto aquí dentro (necesita la extensión de OD)."}},
+  {id:"whatsapp", name:"WhatsApp", group:"music", url:"https://web.whatsapp.com/", color:"#25D366", needsExt:true, allow:"autoplay; fullscreen; clipboard-write; microphone; camera",
+    desc:{"pt-BR":"Suas conversas do WhatsApp Web, abertas aqui dentro (precisa da extensão do OnlineDesktop).", en:"Your WhatsApp Web chats, opened right here (needs the OnlineDesktop extension).", es:"Tus chats de WhatsApp Web, abiertos aquí dentro (necesita la extensión de OnlineDesktop)."}},
   {id:"jardim", name:"Jardim", group:"day", url:"apps/jardim/index.html", color:"#5db37c",
     desc:{"pt-BR":"Uma plantinha em aquarela que cresce com o seu uso do sistema. Regue todo dia e colecione as flores.", en:"A watercolor plant that grows as you use the system. Water it daily and collect the blooms.", es:"Una plantita en acuarela que crece con tu uso del sistema. Riégala a diario y colecciona las flores."}},
   {id:"pet", name:"Casinha", group:"day", url:"apps/pet/index.html", color:"#bba8ff",

@@ -68,6 +68,32 @@ window.ODManualApps = {
 ["🕹️","Mini-jogos",`<p>Três partidas rápidas, cada uma com recorde próprio. No menu, clique no jogo e use <b>← Voltar</b> para sair dele.</p>
 <ul><li><b>🃏 Memória:</b> 16 cartas, 8 pares. Vire duas por jogada e ache todos os pares com o mínimo de jogadas. O recorde é o menor número de jogadas.</li><li><b>⚡ Reflexo:</b> clique para começar, espere a tela ficar verde e clique o mais rápido possível. Clicar antes da hora zera a rodada. O recorde é o menor tempo em milissegundos.</li><li><b>🎵 Ritmo:</b> notas caem em 4 pistas; toque cada uma na linha com as teclas ${K("D")} ${K("F")} ${K("J")} ${K("K")} (ou clicando nos botões). A partida dura 45 segundos e acelera aos poucos. Acertos seguidos formam um <b>combo</b> que aumenta os pontos; errar ou deixar passar zera o combo. O recorde é a maior pontuação.</li></ul>
 <p>No alto aparece quantas partidas você já completou. Os recordes ficam no seu .odisk.</p>`],
+["💬","WhatsApp",`<p>O WhatsApp Web (o site oficial) aberto aqui dentro, numa aba do OnlineDesktop. Você conversa normalmente, sem sair do sistema. Como o WhatsApp proíbe que outros sites o abram dentro deles, é preciso instalar uma <b>extensão</b> no Chrome ou Edge. É um passo só, e ela é a única parte que depende do seu navegador.</p>
+<h4>Instalar a extensão (uma vez só)</h4>
+<ol><li>Clique em <b>Baixar a extensão</b> (abaixo, ou no cartão que aparece quando você abre o app sem ela) e <b>extraia</b> o .zip numa pasta que você não vá apagar.</li>
+<li>No Chrome abra <code>chrome://extensions</code> (no Edge, <code>edge://extensions</code>) e ligue o <b>Modo do desenvolvedor</b>, no canto superior direito.</li>
+<li>Clique em <b>Carregar sem compactação</b> e escolha a pasta extraída (a que tem o arquivo manifest.json).</li>
+<li>Com a aba do OnlineDesktop aberta, clique no ícone da extensão (se não aparecer, clique no quebra-cabeça e fixe) e em <b>“Este site é o meu OnlineDesktop”</b>.</li>
+<li>Recarregue o OnlineDesktop com ${K("Ctrl")}+${K("F5")}, abra o app <b>WhatsApp</b> e leia o QR code pelo celular (WhatsApp › Aparelhos conectados).</li></ol>
+<p><a class="btn pri" href="extension/od-embed-extensao.zip" download="od-embed-extensao.zip">⬇ Baixar a extensão (.zip)</a></p>
+<h4>Como funciona e é seguro?</h4>
+<ul><li>A extensão faz uma coisa: quando <b>o seu OnlineDesktop</b> pede a página do WhatsApp dentro de um quadro, ela tira os avisos de “não me abra em quadro” e ajusta alguns cabeçalhos do pedido. Em qualquer outro site, ou numa aba normal do WhatsApp, ela não faz nada.</li>
+<li>Ela <b>não lê</b> suas conversas, não guarda nada do WhatsApp e não acessa outros sites. O código é pequeno e está na pasta da extensão (bg.js), você pode ler.</li>
+<li>O WhatsApp aberto aqui é o <b>site oficial</b>, sem automação. Suas mensagens passam direto entre você e o WhatsApp.</li></ul>
+<h4>Dicas e problemas</h4>
+<ul><li><b>Mostrou um cartão pedindo a extensão:</b> o OnlineDesktop não a encontrou. Instale, ou use “Já instalei, tentar de novo”. Se você sabe que ela está instalada, “Abrir assim mesmo”.</li>
+<li><b>Página de erro do WhatsApp (“Sorry, something went wrong”):</b> a extensão está instalada mas ainda não foi liberada para este endereço. Repita o passo 4 com a aba do OnlineDesktop aberta e recarregue com ${K("Ctrl")}+${K("F5")}. Se atualizou a extensão, clique no botão de recarregar dela em chrome://extensions.</li>
+<li><b>Pediu o QR code de novo:</b> o navegador guarda o login do WhatsApp separado para cada site. Se você limpar os dados do navegador, ou ele estiver bloqueando dados de terceiros, é preciso ler o QR de novo.</li>
+<li><b>Notificações e chamadas:</b> o app permite microfone e câmera (o navegador pergunta). Notificações do WhatsApp só chegam enquanto a aba estiver aberta; o sino do OnlineDesktop não recebe as do WhatsApp.</li>
+<li><b>Firefox e derivados:</b> ainda não há versão da extensão. Use Chrome ou Edge, ou abra o WhatsApp numa janela do navegador (botão no cartão).</li>
+<li>Não quer o app? Desligue em <b>Gerenciar apps</b>.</li></ul>`],
+["🧰","Gerenciar apps",`<p>Mostra todos os apps do sistema e os seus links, e deixa você escolher o que aparece. Fica em <b>Aparência › Gerenciar apps</b> (o botão <b>Aparência</b>, no topo), na busca (${K("Alt")}+${K("K")}, digite “gerenciar”) e no botão <b>Gerenciar</b> dos seus apps por link, no Início.</p>
+<ul><li><b>Apps do sistema:</b> cada um tem um interruptor. <b>Desligado</b>, o app some por completo: sai da barra lateral, do Início, da busca e do terminal, a aba dele é fechada e ele para de mandar avisos. Os dados dele continuam guardados.</li>
+<li><b>Ligar de novo:</b> basta ligar o interruptor no mesmo menu. Tudo volta como estava. Há também <b>Ligar todos</b>.</li>
+<li><b>Seus links:</b> cada app que você criou por link tem <b>Editar</b> e <b>Remover</b>. Remover apaga o link (não há como desfazer; é só criar de novo) e o app some do sistema.</li>
+<li><b>Adicionar link:</b> abre o mesmo formulário do Início para colocar um novo site como app.</li>
+<li>A escolha é guardada no seu disco .odisk, então vale em qualquer computador onde você o abrir.</li>
+<li>Apps desligados continuam no sistema; o que sai é só a presença deles. Ao desligar o Rádio, a música para.</li></ul>`],
 ["🌌","Nebulosa Workspace",`<p>Programas gratuitos que funcionam no navegador, abertos aqui dentro: o site <b>nebulosaworkspace.com.br</b> abre na própria aba do OnlineDesktop, sem sair do sistema.</p>
 <ul><li>É um site externo, então precisa de internet. O que ele guarda (e como) é decidido pelo próprio site.</li><li>O OnlineDesktop libera para ele tela cheia, áudio, área de transferência, microfone e câmera, para os programas que usam esses recursos (o navegador ainda pede sua permissão).</li><li>Se algo não carregar dentro da aba, tente recarregar a aba ou usar o botão de abrir em janela própria da barra da aba.</li></ul>`]
 ],
@@ -134,6 +160,32 @@ window.ODManualApps = {
 ["🕹️","Mini-games",`<p>Three quick games, each with its own high score. On the menu, click a game and use <b>← Back</b> to leave it.</p>
 <ul><li><b>🃏 Memory:</b> 16 cards, 8 pairs. Flip two per move and find all the pairs in as few moves as possible. The record is the lowest number of moves.</li><li><b>⚡ Reflex:</b> click to start, wait for the screen to turn green and click as fast as you can. Clicking too early cancels the round. The record is the lowest time in milliseconds.</li><li><b>🎵 Rhythm:</b> notes fall down 4 lanes; hit each one on the line with the ${K("D")} ${K("F")} ${K("J")} ${K("K")} keys (or by clicking the buttons). A round lasts 45 seconds and gradually speeds up. Consecutive hits build a <b>combo</b> that adds more points; a miss or a note that slips by resets the combo. The record is the highest score.</li></ul>
 <p>The top shows how many rounds you've completed. Records are saved in your .odisk.</p>`],
+["💬","WhatsApp",`<p>WhatsApp Web (the official site) opened right here, in an OnlineDesktop tab. You chat as usual without leaving the system. Because WhatsApp forbids other sites from opening it inside them, you need to install an <b>extension</b> in Chrome or Edge. It is a single step, and it is the only part that depends on your browser.</p>
+<h4>Install the extension (once)</h4>
+<ol><li>Click <b>Download the extension</b> (below, or on the card that appears when you open the app without it) and <b>unzip</b> the .zip into a folder you will keep.</li>
+<li>In Chrome open <code>chrome://extensions</code> (in Edge, <code>edge://extensions</code>) and turn on <b>Developer mode</b> at the top right.</li>
+<li>Click <b>Load unpacked</b> and choose the extracted folder (the one with manifest.json).</li>
+<li>With the OnlineDesktop tab open, click the extension icon (if hidden, click the puzzle piece and pin it) and <b>“This site is my OnlineDesktop”</b>.</li>
+<li>Reload OnlineDesktop with ${K("Ctrl")}+${K("F5")}, open the <b>WhatsApp</b> app and scan the QR code with your phone (WhatsApp › Linked devices).</li></ol>
+<p><a class="btn pri" href="extension/od-embed-extensao.zip" download="od-embed-extensao.zip">⬇ Download the extension (.zip)</a></p>
+<h4>How does it work, and is it safe?</h4>
+<ul><li>The extension does one thing: when <b>your OnlineDesktop</b> asks for the WhatsApp page inside a frame, it removes the “do not open me in a frame” notices and adjusts a few request headers. On any other site, or in a normal WhatsApp tab, it does nothing.</li>
+<li>It <b>does not read</b> your chats, stores nothing from WhatsApp and does not access other sites. The code is small and sits in the extension folder (bg.js); you can read it.</li>
+<li>The WhatsApp opened here is the <b>official site</b>, with no automation. Your messages go straight between you and WhatsApp.</li></ul>
+<h4>Tips and problems</h4>
+<ul><li><b>A card asked for the extension:</b> OnlineDesktop could not find it. Install it, or use “I installed it, try again”. If you know it is installed, “Open anyway”.</li>
+<li><b>WhatsApp error page (“Sorry, something went wrong”):</b> the extension is installed but not yet allowed for this address. Repeat step 4 with the OnlineDesktop tab open and reload with ${K("Ctrl")}+${K("F5")}. If you updated the extension, click its reload button in chrome://extensions.</li>
+<li><b>Asked for the QR code again:</b> the browser keeps WhatsApp's login separate for each site. If you clear browser data, or it blocks third-party data, you must scan the QR again.</li>
+<li><b>Notifications and calls:</b> the app allows microphone and camera (the browser asks). WhatsApp notifications only arrive while the tab is open; the OnlineDesktop bell does not receive WhatsApp's.</li>
+<li><b>Firefox and derivatives:</b> there is no extension version yet. Use Chrome or Edge, or open WhatsApp in a browser window (button on the card).</li>
+<li>Don't want the app? Turn it off in <b>Manage apps</b>.</li></ul>`],
+["🧰","Manage apps",`<p>Shows every system app and your links, and lets you choose what appears. It lives in <b>Appearance › Manage apps</b> (the <b>Appearance</b> button, on top), in search (${K("Alt")}+${K("K")}, type “manage”) and in the <b>Manage</b> button of your link apps, on Home.</p>
+<ul><li><b>System apps:</b> each has a switch. <b>Off</b>, the app vanishes completely: it leaves the side rail, Home, search and terminal, its tab is closed and it stops sending notices. Its data stays stored.</li>
+<li><b>Turn it back on:</b> just flip the switch in the same menu. Everything returns as it was. There is also <b>Turn all on</b>.</li>
+<li><b>Your links:</b> each app you made from a link has <b>Edit</b> and <b>Remove</b>. Remove deletes the link (no undo; just create it again) and the app leaves the system.</li>
+<li><b>Add link:</b> opens the same form as Home to add a new site as an app.</li>
+<li>Your choice is kept in your .odisk, so it applies on any computer where you open it.</li>
+<li>Turned-off apps are still in the system; only their presence goes. Turning off Radio stops the music.</li></ul>`],
 ["🌌","Nebulosa Workspace",`<p>Free programs that run in the browser, opened right here: the <b>nebulosaworkspace.com.br</b> site opens inside the OnlineDesktop tab itself, without leaving the system.</p>
 <ul><li>It is an external site, so it needs internet. What it stores (and how) is decided by the site itself.</li><li>OnlineDesktop allows it full screen, audio, clipboard, microphone and camera, for the programs that use them (the browser still asks for your permission).</li><li>If something doesn't load inside the tab, try reloading the tab or use the open-in-its-own-window button on the tab bar.</li></ul>`]
 ],
@@ -200,6 +252,32 @@ window.ODManualApps = {
 ["🕹️","Minijuegos",`<p>Tres partidas rápidas, cada una con su propio récord. En el menú, haz clic en el juego y usa <b>← Volver</b> para salir.</p>
 <ul><li><b>🃏 Memoria:</b> 16 cartas, 8 pares. Voltea dos por jugada y encuentra todos los pares con las menos jugadas posibles. El récord es el menor número de jugadas.</li><li><b>⚡ Reflejo:</b> haz clic para empezar, espera a que la pantalla se ponga verde y haz clic lo más rápido que puedas. Si haces clic antes de tiempo, se anula la ronda. El récord es el menor tiempo en milisegundos.</li><li><b>🎵 Ritmo:</b> las notas caen por 4 carriles; toca cada una en la línea con las teclas ${K("D")} ${K("F")} ${K("J")} ${K("K")} (o haciendo clic en los botones). La partida dura 45 segundos y se acelera poco a poco. Los aciertos seguidos forman un <b>combo</b> que suma más puntos; fallar o dejar pasar una nota reinicia el combo. El récord es la mayor puntuación.</li></ul>
 <p>Arriba aparece cuántas partidas has completado. Los récords se guardan en tu .odisk.</p>`],
+["💬","WhatsApp",`<p>WhatsApp Web (el sitio oficial) abierto aquí dentro, en una pestaña de OnlineDesktop. Conversas como siempre sin salir del sistema. Como WhatsApp prohíbe que otros sitios lo abran dentro, hay que instalar una <b>extensión</b> en Chrome o Edge. Es un solo paso y es la única parte que depende de tu navegador.</p>
+<h4>Instalar la extensión (una sola vez)</h4>
+<ol><li>Pulsa <b>Descargar la extensión</b> (abajo, o en la tarjeta que aparece al abrir la app sin ella) y <b>descomprime</b> el .zip en una carpeta que conserves.</li>
+<li>En Chrome abre <code>chrome://extensions</code> (en Edge, <code>edge://extensions</code>) y activa el <b>Modo desarrollador</b>, arriba a la derecha.</li>
+<li>Pulsa <b>Cargar descomprimida</b> y elige la carpeta extraída (la que tiene manifest.json).</li>
+<li>Con la pestaña de OnlineDesktop abierta, pulsa el icono de la extensión (si no aparece, pulsa el rompecabezas y fíjala) y <b>“Este sitio es mi OnlineDesktop”</b>.</li>
+<li>Recarga OnlineDesktop con ${K("Ctrl")}+${K("F5")}, abre la app <b>WhatsApp</b> y escanea el código QR con el móvil (WhatsApp › Dispositivos vinculados).</li></ol>
+<p><a class="btn pri" href="extension/od-embed-extensao.zip" download="od-embed-extensao.zip">⬇ Descargar la extensión (.zip)</a></p>
+<h4>¿Cómo funciona y es segura?</h4>
+<ul><li>La extensión hace una sola cosa: cuando <b>tu OnlineDesktop</b> pide la página de WhatsApp dentro de un marco, quita los avisos de “no me abras en un marco” y ajusta algunas cabeceras de la petición. En cualquier otro sitio, o en una pestaña normal de WhatsApp, no hace nada.</li>
+<li><b>No lee</b> tus chats, no guarda nada de WhatsApp y no accede a otros sitios. El código es pequeño y está en la carpeta de la extensión (bg.js); puedes leerlo.</li>
+<li>El WhatsApp abierto aquí es el <b>sitio oficial</b>, sin automatización. Tus mensajes van directo entre tú y WhatsApp.</li></ul>
+<h4>Consejos y problemas</h4>
+<ul><li><b>Apareció una tarjeta pidiendo la extensión:</b> OnlineDesktop no la encontró. Instálala, o usa “Ya la instalé, reintentar”. Si sabes que está instalada, “Abrir igualmente”.</li>
+<li><b>Página de error de WhatsApp (“Sorry, something went wrong”):</b> la extensión está instalada pero aún no autorizada para esta dirección. Repite el paso 4 con la pestaña de OnlineDesktop abierta y recarga con ${K("Ctrl")}+${K("F5")}. Si actualizaste la extensión, pulsa su botón de recargar en chrome://extensions.</li>
+<li><b>Pidió el QR otra vez:</b> el navegador guarda el inicio de sesión de WhatsApp separado para cada sitio. Si borras los datos del navegador, o bloquea datos de terceros, hay que escanear el QR de nuevo.</li>
+<li><b>Notificaciones y llamadas:</b> la app permite micrófono y cámara (el navegador pregunta). Las notificaciones de WhatsApp solo llegan con la pestaña abierta; la campana de OnlineDesktop no recibe las de WhatsApp.</li>
+<li><b>Firefox y derivados:</b> aún no hay versión de la extensión. Usa Chrome o Edge, o abre WhatsApp en una ventana del navegador (botón de la tarjeta).</li>
+<li>¿No quieres la app? Apágala en <b>Gestionar apps</b>.</li></ul>`],
+["🧰","Gestionar apps",`<p>Muestra todas las apps del sistema y tus enlaces, y te deja elegir qué aparece. Está en <b>Apariencia › Gestionar apps</b> (el botón <b>Apariencia</b>, arriba), en la búsqueda (${K("Alt")}+${K("K")}, escribe “gestionar”) y en el botón <b>Gestionar</b> de tus apps por enlace, en el Inicio.</p>
+<ul><li><b>Apps del sistema:</b> cada una tiene un interruptor. <b>Apagada</b>, la app desaparece por completo: sale de la barra lateral, del Inicio, de la búsqueda y del terminal, se cierra su pestaña y deja de enviar avisos. Sus datos siguen guardados.</li>
+<li><b>Volver a encenderla:</b> basta con activar el interruptor en el mismo menú. Todo vuelve como estaba. También hay <b>Encender todas</b>.</li>
+<li><b>Tus enlaces:</b> cada app que creaste por enlace tiene <b>Editar</b> y <b>Quitar</b>. Quitar borra el enlace (no se puede deshacer; solo créalo de nuevo) y la app sale del sistema.</li>
+<li><b>Añadir enlace:</b> abre el mismo formulario del Inicio para añadir un sitio nuevo como app.</li>
+<li>Tu elección se guarda en tu .odisk, así que vale en cualquier ordenador donde lo abras.</li>
+<li>Las apps apagadas siguen en el sistema; solo se va su presencia. Al apagar la Radio, la música se detiene.</li></ul>`],
 ["🌌","Nebulosa Workspace",`<p>Programas gratuitos que funcionan en el navegador, abiertos aquí dentro: el sitio <b>nebulosaworkspace.com.br</b> se abre en la propia pestaña de OnlineDesktop, sin salir del sistema.</p>
 <ul><li>Es un sitio externo, así que necesita internet. Lo que guarda (y cómo) lo decide el propio sitio.</li><li>OnlineDesktop le permite pantalla completa, audio, portapapeles, micrófono y cámara, para los programas que los usan (el navegador igualmente pide tu permiso).</li><li>Si algo no carga dentro de la pestaña, prueba a recargarla o usa el botón de abrir en ventana propia de la barra de pestañas.</li></ul>`]
 ]
