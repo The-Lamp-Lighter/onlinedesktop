@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "OnlineDesktop — Liberar sites em iframe",
+  "version": "0.1.0",
+  "description": "Permite que o OnlineDesktop abra sites escolhidos (ex.: WhatsApp Web) dentro dos seus apps. Só age quando o pedido vem do OnlineDesktop.",
+  "permissions": ["declarativeNetRequest", "storage"],
+  "host_permissions": ["https://web.whatsapp.com/*"],
+  "background": {"service_worker": "bg.js"},
+  "options_page": "options.html"
+}
