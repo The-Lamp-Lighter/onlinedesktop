@@ -43,12 +43,19 @@ const S = {
   remindT:["Há mudanças sem salvar","Unsaved changes","Hay cambios sin guardar"], remindP:["Baixe o .odisk atualizado (Ctrl+S) para não perder o que mudou.","Download the updated .odisk (Ctrl+S) so you don't lose what changed.","Descarga el .odisk actualizado (Ctrl+S) para no perder lo que cambió."],
   safe:["Modo seguro contra falhas","Crash-safe mode","Modo seguro contra fallos"], safeHelp:["Guarda no navegador, cifrada com a sua senha, uma cópia temporária das mudanças ainda não salvas. Se a aba fechar sem querer, você pode recuperá-las ao entrar. Some quando você salva.","Keeps an encrypted temporary copy of unsaved changes in the browser. If the tab closes by accident you can recover them when you sign in. It disappears once you save.","Guarda en el navegador, cifrada con tu contraseña, una copia temporal de los cambios sin guardar. Si la pestaña se cierra sin querer, puedes recuperarlos al entrar. Desaparece al guardar."],
   recT:["Recuperar alterações?","Recover changes?","¿Recuperar cambios?"], recP:["Encontramos mudanças de {0} que não chegaram ao arquivo (a aba fechou antes de salvar).","We found changes from {0} that never reached the file (the tab closed before saving).","Encontramos cambios de {0} que no llegaron al archivo (la pestaña se cerró antes de guardar)."], recYes:["Recuperar","Recover","Recuperar"], recNo:["Descartar","Discard","Descartar"],
+  fbT:["Bem-vindo ao OnlineDesktop","Welcome to OnlineDesktop","Bienvenido a OnlineDesktop"], fbP:["Vamos deixar tudo pronto: idioma, fuso horário e teclado. Dá para mudar depois na Central do sistema.","Let's get everything ready: language, time zone and keyboard. You can change them later in the System center.","Dejemos todo listo: idioma, zona horaria y teclado. Puedes cambiarlos después en el Centro del sistema."],
+  tz:["Fuso horário","Time zone","Zona horaria"], kb:["Teclado","Keyboard","Teclado"], go:["Continuar","Continue","Continuar"],
+  osSub:["Seu sistema, protegido por senha.","Your system, protected by a password.","Tu sistema, protegido con contraseña."], osCreateT:["Crie o seu usuário","Create your user","Crea tu usuario"], osCreateP:["Escolha seu nome, um avatar e uma senha. Ela destranca o sistema e não pode ser recuperada.","Pick your name, an avatar and a password. It unlocks the system and can't be recovered.","Elige tu nombre, un avatar y una contraseña. Desbloquea el sistema y no se puede recuperar."], osCreate:["Criar usuário e entrar","Create user and sign in","Crear usuario y entrar"],
+  osForgotP:["A senha não pode ser recuperada. Você pode apagar só os dados do sistema do OD (perfil, ajustes e dados dos apps) e criar um usuário novo. Seus arquivos em disco (Documentos, Imagens…) NÃO são apagados, e uma cópia do sistema antigo fica guardada ao lado.","The password can't be recovered. You can erase only OD's system data (profile, settings and app data) and create a new user. Your files on disk (Documents, Images…) are NOT deleted, and a copy of the old system is kept next to it.","La contraseña no se puede recuperar. Puedes borrar solo los datos del sistema de OD (perfil, ajustes y datos de las apps) y crear un usuario nuevo. Tus archivos en disco (Documentos, Imágenes…) NO se borran, y se guarda una copia del sistema antiguo."],
+  osReset:["Apagar dados do sistema e começar de novo","Erase system data and start over","Borrar datos del sistema y empezar de nuevo"], osResetQ:["Começar de novo?","Start over?","¿Empezar de nuevo?"], osResetP:["Os dados do sistema do OD serão separados e você criará um usuário novo. Seus arquivos em disco continuam onde estão.","OD's system data will be set aside and you'll create a new user. Your files on disk stay where they are.","Los datos del sistema de OD se apartarán y crearás un usuario nuevo. Tus archivos en disco siguen donde están."], osResetGo:["Sim, começar de novo","Yes, start over","Sí, empezar de nuevo"],
+  osHero:["Seus dados do sistema (perfil, ajustes e apps) ficam neste arquivo, comprimido e criptografado com a sua senha. Seus arquivos são arquivos normais do disco.","Your system data (profile, settings and apps) lives in this file, compressed and encrypted with your password. Your files are normal files on disk.","Los datos de tu sistema (perfil, ajustes y apps) viven en este archivo, comprimido y cifrado con tu contraseña. Tus archivos son archivos normales del disco."],
+  osWhere:["Salvo no disco do computador","Saved on this computer's disk","Guardado en el disco del equipo"], osAuto:["Salvamento automático ligado","Autosave on","Autoguardado activado"], osSaveFail:["Não foi possível gravar no disco","Couldn't write to the disk","No se pudo escribir en el disco"],
   stats:["Estatísticas de uso","Usage statistics","Estadísticas de uso"], lock:["Bloquear","Lock","Bloquear"], ver:["versão","version","versión"]
 };
 const AV = ["🌙","⭐","🌸","🦊","🐱","🐰","🎧","🎮","👾","🍡","🍙","🪐","🔥","🌊","🍀","🦄"];
 const FS_OPEN = typeof window.showOpenFilePicker === "function", FS_SAVE = typeof window.showSaveFilePicker === "function";
 const TYPES = [{description:"OnlineDesktop disk", accept:{"application/octet-stream":[".odisk"]}}];
-let booted = false, SES = null, dl, G = {screen:"start"}, open = false, clockT, fails = 0, lang = 0, inp, legacy = false, remembered = null, ac = null;
+let OSI = null, booted = false, SES = null, dl, G = {screen:"start"}, open = false, clockT, fails = 0, lang = 0, inp, legacy = false, remembered = null, ac = null;
 const gl = () => { try{ return localStorage.getItem("odgate.lang"); }catch(e){ return null; } };
 { const l = (gl() || navigator.language || "pt").toLowerCase(); lang = l.startsWith("en") ? 1 : l.startsWith("es") ? 2 : 0; }
 const LI = () => booted ? (prefs.lang === "en" ? 1 : prefs.lang === "es" ? 2 : 0) : lang;
@@ -101,7 +108,7 @@ function screen(name, data){
   if(name === "start"){
     const warn = location.protocol === "file:" ? x("fileProto") : (!ODDisk.supported ? x("noCrypto") : "");
     inner = `<div class="lk-card"><div class="lk-av">${`<div class="gav logo">${typeof ICONS !== "undefined" ? ICONS.logo : ""}</div>`}</div>
-      <h2>OnlineDesktop</h2><p class="lk-sub">${E(x("sub"))}</p>
+      <h2>OnlineDesktop</h2><p class="lk-sub">${E(x(OSI ? "osSub" : "sub"))}</p>
       ${remembered ? `<button class="lk-btn pri" data-lk="cont">${E(x("cont", remembered.name || "…"))}</button>` : ""}
       <button class="lk-btn ${remembered ? "" : "pri"}" data-lk="open">${E(x("open"))}</button>
       <button class="lk-btn" data-lk="new">${E(x("mk"))}</button>
@@ -123,27 +130,45 @@ function screen(name, data){
     inner = `<form class="lk-card" novalidate><div class="lk-av">${a}</div><h2>${E(nm ? x("hello", nm) : x("enter"))}</h2>
       <div class="lk-field"><input id="lk-p1" type="password" autocomplete="current-password" placeholder="${E(x("pw"))}" maxlength="64"><button type="button" class="lk-eye" data-lk="eye" aria-label="${E(x("show"))}">${eye}</button><button class="lk-go" type="submit" aria-label="${E(x("enter"))}">${arrow}</button></div>
       <p class="lk-msg" id="lk-msg" role="alert"></p>
-      <div class="lk-links">${name === "relock" ? `<button type="button" class="lk-link" data-lk="signout">${E(x("signout"))}</button>` : `<button type="button" class="lk-link" data-lk="forgot">${E(x("forgot"))}</button><button type="button" class="lk-link" data-lk="back">${E(x("other"))}</button>`}</div></form>`;
+      <div class="lk-links">${name === "relock" ? `<button type="button" class="lk-link" data-lk="signout">${E(x("signout"))}</button>` : `<button type="button" class="lk-link" data-lk="forgot">${E(x("forgot"))}</button>${OSI ? "" : `<button type="button" class="lk-link" data-lk="back">${E(x("other"))}</button>`}`}</div></form>`;
   }else if(name === "forgot"){
-    inner = `<div class="lk-card"><div class="lk-av">${av("🔒")}</div><h2>${E(x("forgotT"))}</h2><p class="lk-sub">${E(x("forgotP"))}</p>
-      <button class="lk-btn pri" data-lk="open">${E(x("open"))}</button><button class="lk-btn" data-lk="new">${E(x("fresh"))}</button>
+    inner = `<div class="lk-card"><div class="lk-av">${av("🔒")}</div><h2>${E(x("forgotT"))}</h2><p class="lk-sub">${E(x(OSI ? "osForgotP" : "forgotP"))}</p>
+      ${OSI ? `<button class="lk-btn" data-lk="os-reset">${E(x("osReset"))}</button>` : `<button class="lk-btn pri" data-lk="open">${E(x("open"))}</button><button class="lk-btn" data-lk="new">${E(x("fresh"))}</button>`}
       <div class="lk-links"><button type="button" class="lk-link" data-lk="again">${E(x("back"))}</button></div></div>`;
+  }else if(name === "firstboot"){
+    const L = ["Português","English","Español"];
+    inner = `<form class="lk-card wide fb-card" novalidate><div class="lk-av"><div class="gav logo">${typeof ICONS !== "undefined" ? ICONS.logo : ""}</div></div><h2>${E(x("fbT"))}</h2><p class="lk-sub">${E(x("fbP"))}</p>
+      <div class="fb-langs">${L.map((n, i) => `<button type="button" class="${lang === i ? "on" : ""}" data-lk="lang" data-i="${i}">${n}</button>`).join("")}</div>
+      <label class="fb-row" id="fb-tzr" hidden><span>${E(x("tz"))}</span><select id="fb-tz" class="inp"></select></label>
+      <label class="fb-row" id="fb-kbr" hidden><span>${E(x("kb"))}</span><select id="fb-kb" class="inp"></select></label>
+      <button class="lk-btn pri" type="submit" data-lk="fb-next">${E(x("go"))} ${arrow}</button><p class="lk-msg" id="lk-msg" role="alert"></p></form>`;
   }else if(name === "create"){
     const pre = G.pre || {};
-    inner = `<form class="lk-card wide" novalidate><div class="lk-av">${av(G.avatar || pre.avatar || AV[0])}</div><h2>${E(x("createT"))}</h2><p class="lk-sub">${E(x("createP"))}</p>
+    inner = `<form class="lk-card wide" novalidate><div class="lk-av">${av(G.avatar || pre.avatar || AV[0])}</div><h2>${E(x(OSI ? "osCreateT" : "createT"))}</h2><p class="lk-sub">${E(x(OSI ? "osCreateP" : "createP"))}</p>
       <div class="lk-field"><input id="lk-n" type="text" autocomplete="nickname" maxlength="24" placeholder="${E(x("name"))}" value="${E(G.name || pre.name || "")}"></div>
       <div class="lk-emo">${AV.map(e => `<button type="button" class="${e === (G.avatar || pre.avatar || AV[0]) ? "on" : ""}" data-lk="emo" data-e="${e}">${e}</button>`).join("")}</div>
       ${pwField("lk-p1", x("newpw"), "new-password", true)}${pwField("lk-p2", x("again"), "new-password", false)}
-      ${FS_SAVE ? `<label class="lk-chk"><input type="checkbox" id="lk-rem" checked> ${E(x("remember"))}</label>` : ""}
-      <button class="lk-btn pri" type="submit">${E(x("create"))}</button><p class="lk-msg" id="lk-msg" role="alert"></p>
-      <div class="lk-links"><button type="button" class="lk-link" data-lk="again">${E(x("back"))}</button></div></form>`;
+      ${FS_SAVE && !OSI ? `<label class="lk-chk"><input type="checkbox" id="lk-rem" checked> ${E(x("remember"))}</label>` : ""}
+      <button class="lk-btn pri" type="submit">${E(x(OSI ? "osCreate" : "create"))}</button><p class="lk-msg" id="lk-msg" role="alert"></p>
+      ${OSI ? "" : `<div class="lk-links"><button type="button" class="lk-link" data-lk="again">${E(x("back"))}</button></div>`}</form>`;
   }
   wrap(inner);
   if(!open){ if(!dl.open) dl.showModal(); open = true; document.body.classList.add("locked"); }
   clearInterval(clockT); clockT = setInterval(tick, 5000);
   setTimeout(() => { const i = dl.querySelector("#lk-p1, #lk-n"); if(i && name !== "start") i.focus(); }, 120);
+  if(name === "firstboot") fbFill(null);
+}
+const DD = () => window.odDesktop || null;
+async function osStart(){
+  const D = DD();
+  if(OSI.hasState){
+    try{ const r = await D.os("stateRead"); if(r && r.ok && r.data){ const f = new File([r.data], "system.odisk"); const pk = await ODDisk.Disk.peek(f); screen("unlock", {file:f, handle:null, hint:pk.hint || {}, os:true}); return; } }catch(e){ console.warn("os state", e); }
+  }
+  screen("firstboot", {});
 }
 async function start(){
+  const D0 = DD(); if(D0 && D0.os && !OSI){ try{ const r = await D0.os("info"); if(r && r.ok && r.data.osMode) OSI = r.data; }catch(e){} }
+  if(OSI) return osStart();
   legacy = false; try{ legacy = ODStore.mode === "local" && !!ODStore.getItem("od:state"); }catch(e){}
   remembered = null;
   if(FS_OPEN){ try{ const h = await idbGet("disk"); if(h && h.getFile){ const f = await h.getFile(); const pk = await ODDisk.Disk.peek(f); remembered = {handle:h, file:f, name:pk.hint.name}; } }catch(e){ remembered = null; } }
@@ -188,7 +213,7 @@ async function doCreate(){
   if(p1.length < 4){ shake(); msg(x("short"), true); return; }
   if(p1 !== p2){ shake(); msg(x("diff"), true); return; }
   let handle = null;
-  if(FS_SAVE){ try{ handle = await showSaveFilePicker({suggestedName:slug(name) + ".odisk", types:TYPES}); }catch(e){ msg(x("cancelled"), true); return; } }
+  if(FS_SAVE && !OSI){ try{ handle = await showSaveFilePicker({suggestedName:slug(name) + ".odisk", types:TYPES}); }catch(e){ msg(x("cancelled"), true); return; } }
   busy(true, x("creating"));
   try{
     let sys;
@@ -197,23 +222,56 @@ async function doCreate(){
       s.profile = Object.assign({}, s.profile || {}, {name, avatar, since:(s.profile && s.profile.since) || Date.now()}); delete s.profile.pw; sys["od:state"] = JSON.stringify(s);
     }else sys = {"od:state":JSON.stringify({profile:{name, avatar, photo:"", since:Date.now()}}), "od:prefs":JSON.stringify({lang:["pt-BR", "en", "es"][lang]})};
     const disk = await ODDisk.Disk.create(p1, {name, avatar, created:Date.now()}, sys);
-    SES = mk(disk, handle, handle ? handle.name : slug(name) + ".odisk");
-    SES.dirty = true; SES.perm = handle ? "granted" : "none";
+    SES = mk(disk, handle, OSI ? "system.odisk" : (handle ? handle.name : slug(name) + ".odisk"));
+    SES.dirty = true; SES.perm = handle ? "granted" : "none"; if(OSI){ SES.os = true; SES.perm = "granted"; }
     const ok = await save({manual:true, first:true}); if(!ok && handle){ busy(false); msg(x("saveFail"), true); SES = null; return; }
-    if(handle && remember) await idbSet("disk", handle);
+    if(handle && remember) await idbSet("disk", handle); if(OSI){ OSI.hasState = true; }
     await enter(disk, handle, SES.fileName, {wipe:false, keep:SES, migrated:!!G.migrate});
   }catch(e){ busy(false); SES = null; msg(x("saveFail") + ": " + (e && e.message || e), true); }
 }
 
+/* ---------- primeiro boot (modo sistema): idioma, fuso horário e teclado ---------- */
+let fbData = null;
+const fbVals = () => { const a = dl.querySelector("#fb-tz"), b = dl.querySelector("#fb-kb"); return {tz:a && a.value, kb:b && b.value}; };
+async function fbFill(keep){
+  const D = DD(); if(!D || !D.sys) return;
+  try{
+    if(!fbData){
+      const [tl, tg, kl] = await Promise.all([D.sys("tzList"), D.sys("tzGet"), D.sys("kbList")]);
+      fbData = {tz:tl && tl.ok ? {list:tl.list, cur:tg && tg.ok ? tg.tz : ""} : null, kb:kl && kl.ok && kl.layouts ? {list:kl.layouts, cur:kl.current || ""} : null};
+      const kc = await D.sys("caps"); if(!(kc && kc.ok !== false && (kc.keyboard || (kc.caps && kc.caps.keyboard)))) fbData.kb = null;
+    }
+  }catch(e){ fbData = fbData || {}; }
+  if(!dl || G.screen !== "firstboot") return;
+  const put = (rowId, selId, d, label) => { const r = dl.querySelector(rowId), s2 = dl.querySelector(selId); if(!r || !s2 || !d || !d.list || !d.list.length) return; s2.innerHTML = d.list.map(v => { const id = typeof v === "string" ? v : v.id, nm = typeof v === "string" ? v : v.name; return `<option value="${E(id)}">${E(nm)}</option>`; }).join(""); const want = (keep && keep[label]) || d.cur; if(want && [...s2.options].some(o => o.value === want)) s2.value = want; r.hidden = false; };
+  put("#fb-tzr", "#fb-tz", fbData.tz, "tz"); put("#fb-kbr", "#fb-kb", fbData.kb, "kb");
+}
+async function fbNext(){
+  const D = DD(), v = fbVals();
+  try{
+    if(D && D.sys){
+      if(v.tz && fbData && fbData.tz && v.tz !== fbData.tz.cur) await D.sys("tzSet", v.tz);
+      if(v.kb && fbData && fbData.kb && v.kb !== fbData.kb.cur) await D.sys("kbSet", v.kb);
+    }
+  }catch(e){}
+  screen("create", {});
+}
+async function osReset(){
+  const r = await ask(x("osResetQ"), x("osResetP"), [{v:"yes", label:x("osResetGo"), cls:"pri"}, {v:"no", label:x("cancel")}]);
+  if(r !== "yes") return;
+  try{ await DD().os("stateReset"); OSI.hasState = false; }catch(e){}
+  screen("firstboot", {});
+}
+
 /* ---------- entrar: ligar a memória e carregar o resto do sistema ---------- */
-const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-manager.js","js/od-embedext.js","js/od-native.js","js/od-system.js","js/od-programs.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual-apps.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od.js"];
+const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-manager.js","js/od-embedext.js","js/od-native.js", "js/od-tasks.js","js/od-system.js","js/od-perms.js","js/od-update.js", "js/od-native.js","js/od-os.js","js/od-start.js","js/od-programs.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual-apps.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od.js"];
 function loadRest(){ // baixa todos de uma vez, mas executa na ordem da lista (async=false); no sistema, os arquivos são locais e carregam rápido
   const v = "?v=" + (typeof OD_VERSION !== "undefined" ? OD_VERSION : "");
   return Promise.all(REST.map(src => new Promise((res, rej) => { const s = document.createElement("script"); s.async = false; s.src = src + v; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); })));
 }
 const mk = (disk, handle, fileName) => ({disk, handle, fileName, dirty:false, last:0, perm:"none", remember:false, q:Promise.resolve(), t:0, dur:0, leaving:false, remindAt:0});
 async function enter(disk, handle, fileName, o){
-  if(!o.keep) SES = mk(disk, handle, fileName);
+  if(!o.keep){ SES = mk(disk, handle, fileName); if(OSI){ SES.os = true; SES.perm = "granted"; } }
   if(handle){ try{ SES.perm = await handle.queryPermission({mode:"readwrite"}); }catch(e){ SES.perm = "none"; } SES.remember = !!(await idbGet("disk")); }
   ODStore.enterMemory(disk.sys(), !!o.wipe);
   if(o.wipe){ try{ localStorage.removeItem("odgate.wipe"); }catch(e){} }
@@ -237,7 +295,19 @@ async function doSave(o){
   if(booted && st.profile){ D.hint = Object.assign({}, D.hint, {name:st.profile.name, avatar:st.profile.avatar, lk:(typeof prefs !== "undefined" && prefs.lockStyle) || ""}); }
   const {blob, idx} = await D.build();
   let wrote = false;
-  if(SES.handle && !o.download){
+  if(SES.os && !o.download){
+    try{
+      const bytes = new Uint8Array(await blob.arrayBuffer()), r = await DD().os("stateWrite", bytes);
+      if(!r || !r.ok) throw new Error(r && r.error || "write");
+      D.rebase(blob, idx); wrote = true; SES.perm = "granted";
+      try{ if(booted) st.notices = st.notices.filter(n => n.key !== "dk-os"); }catch(e){}
+    }catch(e){
+      SES.perm = "prompt"; if(booted) updateBkDot();
+      if(booted){ addNotice({key:"dk-os", kind:"backup", title:x("osSaveFail"), text:String(e && e.message || e), act:"save", actLabel:x("saveNow")}); if(o.manual) toast(x("osSaveFail"), "", "warn"); }
+      return false;
+    }
+  }
+  if(!wrote && SES.handle && !o.download){
     try{
       let p = await SES.handle.queryPermission({mode:"readwrite"});
       if(p !== "granted"){ if(!o.manual) throw new Error("perm"); p = await SES.handle.requestPermission({mode:"readwrite"}); if(p !== "granted") throw new Error("perm"); }
@@ -257,7 +327,7 @@ async function doSave(o){
   return true;
 }
 function schedule(){
-  if(!SES || !SES.handle || SES.perm !== "granted") return;
+  if(!SES || (!SES.handle && !SES.os) || SES.perm !== "granted") return;
   clearTimeout(SES.t); SES.t = setTimeout(() => { if(SES && SES.dirty) save({silent:true}); }, Math.max(4000, SES.dur * 25));
 }
 const safeOn = () => { try{ return localStorage.getItem("odgate.safe") === "1"; }catch(e){ return false; } };
@@ -267,7 +337,7 @@ function safeLater(){ if(!SES || !safeOn()) return; clearTimeout(safeT); safeT =
 async function stash(){ if(!SES || !SES.dirty || !safeOn() || ODStore.mode !== "memory") return; try{ await idbSet("crash", {salt:hex(SES.disk.salt), t:Date.now(), blob:await SES.disk.sealObj(ODStore.snapshot())}); }catch(e){} }
 const clearStash = () => idbSet("crash", null);
 const dirty = () => !!(SES && SES.dirty);
-const auto = () => !!(SES && SES.handle && SES.perm === "granted");
+const auto = () => !!(SES && (SES.handle || SES.os) && SES.perm === "granted");
 
 /* ---------- diálogos de pergunta ---------- */
 function ask(title, text, buttons){
@@ -287,7 +357,7 @@ async function leave(kind){      // kind: "exit" | "reload"
     const r = await ask(x("askT"), x("askP"), [{v:"save", label:x(kind === "exit" ? "saveExit" : "saveReload"), cls:"pri"}, {v:"no", label:x(kind === "exit" ? "noSaveExit" : "noSaveReload")}, {v:"cancel", label:x("cancel"), cls:"ghost"}]);
     if(r === "cancel") return;
     if(r === "no") await clearStash();
-    if(r === "save"){ const ok = await save({manual:true}); if(!ok) return; if(!SES.handle) await delay(900); }
+    if(r === "save"){ const ok = await save({manual:true}); if(!ok) return; if(!SES.handle && !SES.os) await delay(900); }
   }
   SES.leaving = true; location.reload();
 }
@@ -309,19 +379,19 @@ function panel(view){
   }
   const st1 = SES.dirty ? "warn" : "ok";
   openSheet("backup", head(x("sysTitle")) + `<div class="sh-body dk">
-    <div class="bk-hero"><span class="big">${SVG.cloud}</span><div><p>${E(x("sysHero"))}</p></div></div>
+    <div class="bk-hero"><span class="big">${SVG.cloud}</span><div><p>${E(x(SES.os ? "osHero" : "sysHero"))}</p></div></div>
     <div class="dk-rows">
-      <div><span>${E(x("file"))}</span><b>${E(SES.fileName)}</b></div>
+      <div><span>${E(x("file"))}</span><b>${E(SES.os && OSI && OSI.stateFile ? OSI.stateFile : SES.fileName)}</b></div>
       <div><span>${E(x("size"))}</span><b>${E(fmtSize(U.file || 0))}</b></div>
       <div><span>${E(x("state"))}</span><b class="dk-st ${st1}">${E(statusLine())}</b></div>
-      <div><span></span><b class="dk-sub">${E(SES.last ? x("lastAt", new Date(SES.last).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})) : x("never"))} · ${E(SES.handle ? (SES.perm === "granted" ? x("autoOn") : x("autoPerm")) : x("autoOff"))}</b></div>
+      <div><span></span><b class="dk-sub">${E(SES.last ? x("lastAt", new Date(SES.last).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})) : x("never"))} · ${E(SES.os ? x("osAuto") : SES.handle ? (SES.perm === "granted" ? x("autoOn") : x("autoPerm")) : x("autoOff"))}</b></div>
     </div>
-    <label class="lk-chk dk-rem"><input type="checkbox" data-dk="safe" ${safeOn() ? "checked" : ""}> ${E(x("safe"))}</label><p class="dk-help">${E(x("safeHelp"))}</p>
+    ${SES.os ? "" : `<label class="lk-chk dk-rem"><input type="checkbox" data-dk="safe" ${safeOn() ? "checked" : ""}> ${E(x("safe"))}</label><p class="dk-help">${E(x("safeHelp"))}</p>`}
     ${SES.handle ? `<label class="lk-chk dk-rem"><input type="checkbox" data-dk="remember" ${SES.remember ? "checked" : ""}> ${E(x("rem"))}</label><p class="dk-help">${E(x("remHelp"))}</p>` : ""}
     <div class="dk-acts">
-      ${SES.handle && SES.perm !== "granted" ? `<button class="btn" data-dk="perm">${E(x("perm"))}</button>` : ""}
+      ${(SES.handle || SES.os) && SES.perm !== "granted" ? `<button class="btn" data-dk="perm">${E(x("perm"))}</button>` : ""}
       <button class="btn" data-act="stats">${E(x("stats"))}</button><button class="btn" data-dk="copy">${E(x("copy"))}</button><button class="btn" data-dk="pw">${E(x("pwChange"))}</button>
-      <button class="btn" data-act="bk-restore">${E(x("oldBk"))}</button></div>
+      <button class="btn" data-act="bk-restore">${E(x("oldBk"))}</button></div>${window.ODOS ? ODOS.panelHtml() : ""}
   </div><div class="sh-foot"><button class="btn ghost" data-act="exit">${E(x("signout"))}</button><button class="btn pri" data-dk="save">${E(x("saveNow"))} · Ctrl+S</button></div>`, "narrow");
 }
 function refreshPanel(){ if(booted && dlg.open && sheet.dataset.view === "backup" && !$("#dk-pwf")) panel(); }
@@ -343,7 +413,7 @@ document.addEventListener("click", async e => {
   if(b && dl && dl.contains(b)){
     const k = b.dataset.lk;
     if(k === "eye"){ const f = dl.querySelectorAll("input[type=password],input[data-pw]"); f.forEach(i => { i.type = i.type === "password" ? "text" : "password"; i.dataset.pw = 1; }); }
-    else if(k === "lang"){ lang = +b.dataset.i; try{ localStorage.setItem("odgate.lang", ["pt-BR", "en", "es"][lang]); }catch(e2){} screen(G.screen, G); }
+    else if(k === "lang"){ lang = +b.dataset.i; try{ localStorage.setItem("odgate.lang", ["pt-BR", "en", "es"][lang]); }catch(e2){} const keep = G.screen === "firstboot" ? fbVals() : null; screen(G.screen, G); if(keep) fbFill(keep); }
     else if(k === "open") toUnlock(await pickFile());
     else if(k === "cont" && remembered){ try{ await remembered.handle.requestPermission({mode:"readwrite"}); const f = await remembered.handle.getFile(); toUnlock({file:f, handle:remembered.handle}); }catch(e2){ remembered = null; screen("start"); } }
     else if(k === "new") screen("create", {});
@@ -352,6 +422,7 @@ document.addEventListener("click", async e => {
     else if(k === "tprev") screen("tour", {i:Math.max(0, (G.i || 0) - 1)});
     else if(k === "migrate"){ let p = {}; try{ p = (JSON.parse(ODStore.getItem("od:state") || "{}") || {}).profile || {}; }catch(e2){} screen("create", {migrate:true, pre:{name:p.name, avatar:p.avatar}}); }
     else if(k === "forgot") screen("forgot");
+    else if(k === "os-reset") osReset();
     else if(k === "back" || k === "again") start();
     else if(k === "signout") leave("exit");
     else if(k === "emo"){ const n = dl.querySelector("#lk-n").value; G.name = n; G.avatar = b.dataset.e; dl.querySelectorAll(".lk-emo button").forEach(x2 => x2.classList.toggle("on", x2 === b)); dl.querySelector(".lk-av .gav").textContent = b.dataset.e; }
@@ -378,7 +449,8 @@ document.addEventListener("change", async e => {
 });
 document.addEventListener("submit", e => {
   if(!dl || !dl.contains(e.target)) return; e.preventDefault();
-  if(G.screen === "create") doCreate();
+  if(G.screen === "firstboot") fbNext();
+  else if(G.screen === "create") doCreate();
   else if(G.screen === "unlock" || G.screen === "relock"){ const p = dl.querySelector("#lk-p1").value; if(!p) return; G.screen === "unlock" ? doUnlock(p) : doRelock(p); }
 });
 document.addEventListener("submit", e => { if(e.target.id === "dk-pwf"){ e.preventDefault(); const b = document.querySelector('[data-dk="pw-go"]'); if(b) b.click(); } }, true);
@@ -394,18 +466,18 @@ document.addEventListener("keydown", e => {
   else if(k === "f5" || ((e.ctrlKey || e.metaKey) && !e.altKey && k === "r")){ if(SES.dirty){ e.preventDefault(); leave("reload"); } }
 }, true);
 addEventListener("beforeunload", e => { if(SES && SES.dirty && !SES.leaving){ e.preventDefault(); e.returnValue = ""; } });
-addEventListener("pagehide", () => { stash(); if(SES && SES.dirty && SES.handle && SES.perm === "granted" && !SES.leaving) save({silent:true}); });   // última tentativa
+addEventListener("pagehide", () => { stash(); if(SES && SES.dirty && (SES.handle || SES.os) && SES.perm === "granted" && !SES.leaving) save({silent:true}); });   // última tentativa
 setInterval(() => {   // navegadores sem gravação direta: lembrete a cada 10 min
-  if(!booted || !SES || SES.handle || !SES.dirty || Date.now() - SES.remindAt < 10 * 60e3) return;
+  if(!booted || !SES || SES.handle || SES.os || !SES.dirty || Date.now() - SES.remindAt < 10 * 60e3) return;
   SES.remindAt = Date.now(); try{ addNotice({key:"dk-remind", kind:"backup", title:x("remindT"), text:x("remindP"), act:"save", actLabel:x("saveNow")}); }catch(e){}
 }, 60e3);
 
 window.ODLock = {
   boot(){
     booted = true; updateBkDot(); if(window.ODStats) ODStats.init();
-    if(!SES.handle && !SES.ffShown){ SES.ffShown = true; try{ addNotice({key:"dk-ff", kind:"info", title:x("ffT"), text:x("ffP")}); }catch(e){} }
+    if(!SES.handle && !SES.os && !SES.ffShown){ SES.ffShown = true; try{ addNotice({key:"dk-ff", kind:"info", title:x("ffT"), text:x("ffP")}); }catch(e){} }
   },
-  lock, exit:() => leave("exit"), reload:force => force ? (SES && (SES.leaving = true), location.reload()) : leave("reload"),
+  lock, exit:() => leave("exit"), os:() => OSI, reload:force => force ? (SES && (SES.leaving = true), location.reload()) : leave("reload"),
   save, panel, dot, auto, dirty, fileLine, statusLine, t:x, stats:() => SES ? SES.disk.usage() : null, session:() => SES
 };
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

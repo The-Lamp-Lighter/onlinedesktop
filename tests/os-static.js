@@ -1,0 +1,130 @@
+/* imagem do sistema: verificações estáticas e funcionais da receita (a ISO em si só se monta no GitHub Actions) */
+const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
+const ROOT = path.resolve(__dirname, ".."), P = path.join(ROOT, "os/profile"), AR = path.join(P, "airootfs");
+let fails = 0; const ck = (n, ok, x) => { console.log((ok ? "  ok  " : "  FALHA ") + n + (ok ? "" : " -> " + JSON.stringify(x))); if (!ok) fails++; };
+const rd = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+const lines = f => rd(f).split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+
+/* ----- pacotes ----- */
+const pk = lines("os/profile/packages.od");
+ck("pacotes: nomes válidos e sem repetição", pk.every(p => /^[a-z0-9@._+-]+$/.test(p)) && new Set(pk).size === pk.length, pk.filter((p, i) => pk.indexOf(p) !== i));
+const need = ["sway", "xorg-xwayland", "mesa", "pipewire", "pipewire-pulse", "wireplumber", "networkmanager", "bluez", "bluez-utils", "brightnessctl", "polkit", "sudo", "gtk3", "nss", "alsa-lib", "noto-fonts", "noto-fonts-emoji", "foot"];
+ck("pacotes: tem tudo que o OD e a ponte do sistema usam", need.every(n => pk.includes(n)), need.filter(n => !pk.includes(n)));
+
+/* ----- permissões ----- */
+const perms = lines("os/profile/file_permissions.txt").map(l => l.split(/\s+/));
+ck("permissões: formato dono:grupo:modo", perms.every(([p, m]) => p.startsWith("/") && /^\d+:\d+:[0-7]{3,4}$/.test(m)), perms);
+const gen = new Set(["/opt/onlinedesktop/OnlineDesktop", "/opt/onlinedesktop/chrome-sandbox"]);
+ck("permissões: cada caminho existe na imagem (ou é do app empacotado)", perms.every(([p]) => gen.has(p) || fs.existsSync(path.join(AR, p))), perms.filter(([p]) => !gen.has(p) && !fs.existsSync(path.join(AR, p))));
+const must = ["/usr/local/bin/od-session", "/usr/local/bin/onlinedesktop", "/etc/sudoers.d/10-od", "/opt/onlinedesktop/chrome-sandbox"];
+ck("permissões: scripts executáveis, sudoers 0440, sandbox do Electron SUID", must.every(m => perms.find(x => x[0] === m)) && perms.find(x => x[0] === "/etc/sudoers.d/10-od")[1] === "0:0:440" && perms.find(x => x[0] === "/opt/onlinedesktop/chrome-sandbox")[1] === "0:0:4755");
+ck("scripts do airootfs têm o bit de execução no repositório", ["usr/local/bin/od-session", "usr/local/bin/onlinedesktop"].every(f => (fs.statSync(path.join(AR, f)).mode & 0o111) !== 0));
+
+/* ----- sintaxe de scripts ----- */
+for (const f of ["os/build/make-iso.sh", "os/profile/airootfs/usr/local/bin/od-session", "os/profile/airootfs/usr/local/bin/onlinedesktop", "os/profile/airootfs/usr/share/od/skel/.bash_profile", "os/profile/airootfs/usr/share/od/skel/.bashrc"]) {
+  let ok = true, err = ""; try { cp.execFileSync("bash", ["-n", path.join(ROOT, f)], { stdio: "pipe" }); } catch (e) { ok = false; err = String(e.stderr); }
+  ck("sintaxe bash: " + f, ok, err);
+}
+const polk = rd("os/profile/airootfs/etc/polkit-1/rules.d/50-od.rules");
+let pOk = true; try { new Function("polkit", polk); } catch (e) { pOk = false; }
+ck("regra do polkit: JavaScript válido e só para o grupo wheel", pOk && /isInGroup\("wheel"\)/.test(polk) && /login1/.test(polk) && /NetworkManager/.test(polk));
+const polkRes = []; new Function("polkit", polk)({ addRule: f => polkRes.push(f), Result: { YES: "yes" } });
+const decide = (id, grp) => polkRes[0]({ id }, { isInGroup: g => g === grp });
+ck("regra do polkit: libera desligar/Wi-Fi para wheel e nada além disso", decide("org.freedesktop.login1.power-off", "wheel") === "yes" && decide("org.freedesktop.NetworkManager.settings.modify.system", "wheel") === "yes" && decide("org.freedesktop.login1.power-off", "users") === undefined && decide("org.freedesktop.packagekit.system-update", "wheel") === undefined);
+
+/* ----- unidades e usuários do sistema ----- */
+const ag = rd("os/profile/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf");
+ck("autologin: zera o ExecStart e entra como od", /^ExecStart=$/m.test(ag) && /--autologin od /.test(ag) && ag.indexOf("ExecStart=\n") < ag.indexOf("ExecStart=-"));
+const su = lines("os/profile/airootfs/etc/sysusers.d/od.conf");
+ck("sysusers: usuário od uid 1000 nos grupos certos", su.some(l => /^u od 1000 /.test(l)) && ["wheel", "audio", "video", "input", "render"].every(g => su.includes("m od " + g)) && ["wheel", "audio", "video", "input", "render"].every(g => su.includes("g " + g + " -")), su);
+ck("tmpfiles: home do od copiado do molde", lines("os/profile/airootfs/etc/tmpfiles.d/od.conf").some(l => /^C \/home\/od 0750 od od - \/usr\/share\/od\/skel$/.test(l)));
+ck("molde da home inicia a sessão só no terminal 1", /tty1/.test(rd("os/profile/airootfs/usr/share/od/skel/.bash_profile")) && /od-session/.test(rd("os/profile/airootfs/usr/share/od/skel/.bash_profile")));
+ck("sudoers de teste está marcado como só da imagem de teste", /IMAGEM DE TESTE/.test(rd("os/profile/airootfs/etc/sudoers.d/10-od")));
+
+/* ----- sway: atalhos conhecidos pelo OD, sem mover janelas ----- */
+const sway = rd("desktop/os/sway-od.conf"), keys = (rd("desktop/native.js").match(/const KEYS = new Set\(\[([^\]]*)\]\)/) || [])[1].match(/"[a-z]+"/g).map(s => s.slice(1, -1));
+const bound = [...sway.matchAll(/^bindsym\s+.*nop od:([a-z]+)\s*$/gm)].map(m => m[1]);
+ck("sway: todos os atalhos nop od:* são conhecidos pelo OD", bound.length >= 7 && bound.every(b => keys.includes(b)), { bound, keys });
+ck("sway: cada ação do OD (meta, fullscreen, close, next, prev, home, tasks) tem atalho", ["meta", "fullscreen", "close", "next", "prev", "home", "tasks"].every(k => bound.includes(k)));
+ck("sway: sem atalho para mover/redimensionar janela (regra de ouro)", !/floating_modifier\s+\S/.test(sway.replace(/^\s*#.*$/gm, "")) && !/^\s*(mode|bindsym[^\n]*(resize|move |floating))/m.test(sway.replace(/^\s*#.*$/gm, "").replace(/nop od:[a-z]+/g, "")));
+ck("sway: só nop od:* e nada de exec/comando de sistema em atalho", [...sway.matchAll(/^bindsym\s.*$/gm)].every(m => /nop od:[a-z]+\s*$/.test(m[0])));
+ck("sway: abre o OD pelo script e sem barra/título/borda", /^exec \/usr\/local\/bin\/onlinedesktop$/m.test(sway) && /default_border none/.test(sway) && /titlebar_border_thickness 0/.test(sway));
+
+/* ----- receita da ISO ----- */
+const mk = rd("os/build/make-iso.sh");
+ck("make-iso: parte do perfil releng oficial e usa mkarchiso", /configs\/releng/.test(mk) && /mkarchiso -v/.test(mk));
+ck("make-iso: tira ssh/networkd e liga NetworkManager+bluetooth", /sshd/.test(mk) && /systemd-networkd/.test(mk) && /NetworkManager\.service bluetooth\.service/.test(mk));
+ck("make-iso: instala o sway-od.conf em /etc/sway/od.conf e o OD em /opt/onlinedesktop", /sway-od\.conf" "\$AR\/etc\/sway\/od\.conf"/.test(mk) && /\$AR\/opt\/onlinedesktop/.test(mk));
+ck("make-iso: não mexe em parâmetros do kernel (só troca o texto do menu)", /s\/Arch Linux install medium\/OnlineDesktop OS\/g/.test(mk) && !/archisobasedir|archisolabel/.test(mk));
+const profileOd = "/etc/sway/od.conf"; ck("od-session usa o mesmo caminho do sway conf", rd("os/profile/airootfs/usr/local/bin/od-session").includes(profileOd));
+
+/* ----- workflow ----- */
+const wf = rd(".github/workflows/build-iso.yml"); let y = null; try { y = JSON.parse(cp.execFileSync("python3", ["-c", "import sys,yaml,json;print(json.dumps(yaml.safe_load(open(sys.argv[1]))))", path.join(ROOT, ".github/workflows/build-iso.yml")]).toString()); } catch (e) {}
+ck("workflow: YAML válido, disparo manual, job com os passos certos", y && y.jobs && y.jobs.iso && (y.on || y[true]).workflow_dispatch !== undefined && y.jobs.iso.steps.length >= 6, y && Object.keys(y));
+ck("workflow: roda os testes estáticos, empacota o Electron, monta no archlinux e sobe a ISO", /node tests\/os-static\.js/.test(wf) && /npm run pack:linux/.test(wf) && /archlinux:latest/.test(wf) && /--privileged/.test(wf) && /upload-artifact@v4/.test(wf) && /\*\.iso/.test(wf));
+ck("workflow: permissões mínimas (só leitura)", /contents: read/.test(wf));
+ck("workflow: a pasta de saída do pack:linux é a que o make-iso espera", /OnlineDesktop-linux-x64/.test(wf) && /os\/build\/out\/onlinedesktop/.test(wf) && /os\/build\/out\/onlinedesktop/.test(mk));
+ck("a pasta os/ não entra no app nem no manifesto de atualização", /"os"/.test(rd("desktop/scripts/sync-web.js")) && /"os"/.test(rd("desktop/scripts/make-manifest.js")));
+
+/* ----- scripts rodados de verdade, com sway/OD falsos ----- */
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "odsess-")), bin = path.join(tmp, "bin"); fs.mkdirSync(bin);
+const run = (script, env, args) => cp.spawnSync("bash", [path.join(AR, "usr/local/bin", script), ...(args || [])], { env: Object.assign({ PATH: bin + ":" + process.env.PATH, HOME: tmp }, env), encoding: "utf8", timeout: 20000 });
+/* onlinedesktop: sai normal -> encerra a sessão; erro -> reabre (2ª vez sem GPU); 3 erros -> encerra */
+const fakeApp = path.join(tmp, "app.sh"), cnt = path.join(tmp, "n"), flagsLog = path.join(tmp, "flags"), msgLog = path.join(tmp, "msg");
+fs.writeFileSync(path.join(tmp, "swaymsg"), `#!/bin/sh\necho "$@" >> "${msgLog}"\n`, { mode: 0o755 });
+const mkApp = codes => fs.writeFileSync(fakeApp, `#!/bin/bash\nn=$(cat "${cnt}" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "${cnt}"; echo "$@" >> "${flagsLog}"\ncodes=(${codes}); exit \${codes[$((n-1))]}\n`, { mode: 0o755 });
+const reset = () => { for (const f of [cnt, flagsLog, msgLog]) try { fs.unlinkSync(f); } catch (e) {} };
+reset(); mkApp("0"); let r = run("onlinedesktop", { OD_APP: fakeApp, OD_SWAYMSG: path.join(tmp, "swaymsg") });
+ck("onlinedesktop: saída normal abre uma vez só e pede ao sway para encerrar a sessão", r.status === 0 && fs.readFileSync(flagsLog, "utf8").trim() === "--ozone-platform=wayland" && fs.readFileSync(msgLog, "utf8").trim() === "exit", [r.stdout, r.stderr]);
+reset(); mkApp("1 0"); r = run("onlinedesktop", { OD_APP: fakeApp, OD_SWAYMSG: path.join(tmp, "swaymsg") });
+const fl = fs.readFileSync(flagsLog, "utf8").trim().split("\n");
+ck("onlinedesktop: queda reabre, e a 2ª tentativa liga o modo sem GPU", fl.length === 2 && !fl[0].includes("--disable-gpu") && fl[1].includes("--disable-gpu") && fl[1].includes("--ozone-platform=wayland"), fl);
+reset(); mkApp("1 1 1 0"); r = run("onlinedesktop", { OD_APP: fakeApp, OD_SWAYMSG: path.join(tmp, "swaymsg") });
+ck("onlinedesktop: 3 quedas seguidas desistem (não fica em laço eterno)", fs.readFileSync(flagsLog, "utf8").trim().split("\n").length === 3 && fs.readFileSync(msgLog, "utf8").trim() === "exit");
+/* od-session: ambiente, log e código de saída do sway */
+const fsway = path.join(tmp, "sway"); fs.writeFileSync(fsway, `#!/bin/bash\necho "ARGS=$@ TYPE=$XDG_SESSION_TYPE DESK=$XDG_CURRENT_DESKTOP WLR=$WLR_NO_HARDWARE_CURSORS SOFT=$WLR_RENDERER_ALLOW_SOFTWARE RUNDIR=$XDG_RUNTIME_DIR"\nexit 3\n`, { mode: 0o755 });
+fs.writeFileSync(path.join(bin, "systemd-detect-virt"), "#!/bin/sh\n[ \"$1\" = \"-q\" ] && exit 0\necho oracle\n", { mode: 0o755 });
+const log = path.join(tmp, "session.log"); r = run("od-session", { OD_SWAY: fsway, OD_SESSION_LOG: log });
+const lg = fs.existsSync(log) ? fs.readFileSync(log, "utf8") : "";
+ck("od-session: chama o sway com a configuração do OD, ambiente Wayland e devolve o código dele", r.status === 3 && /ARGS=--config \/etc\/sway\/od\.conf TYPE=wayland DESK=sway/.test(lg), lg);
+ck("od-session: em máquina virtual liga cursor/renderização por software e registra no log", /WLR=1 SOFT=1/.test(lg) && /máquina virtual detectada: oracle/.test(lg));
+fs.writeFileSync(path.join(bin, "systemd-detect-virt"), "#!/bin/sh\nexit 1\n", { mode: 0o755 }); fs.unlinkSync(log); run("od-session", { OD_SWAY: fsway, OD_SESSION_LOG: log });
+ck("od-session: em máquina real NÃO liga o modo de software", /WLR= SOFT=/.test(fs.readFileSync(log, "utf8")));
+
+/* ----- montagem simulada: roda o make-iso.sh de verdade contra um "releng" de mentira, com pacman/mkarchiso falsos ----- */
+{
+  const sim = fs.mkdtempSync(path.join(os.tmpdir(), "odiso-")), rel = path.join(sim, "releng"), fb = path.join(sim, "bin"), repo = path.join(sim, "repo"), out = path.join(sim, "out");
+  fs.mkdirSync(fb); fs.mkdirSync(path.join(rel, "airootfs/etc/systemd/system/multi-user.target.wants"), { recursive: true }); fs.mkdirSync(path.join(rel, "airootfs/etc/systemd/network"), { recursive: true }); fs.mkdirSync(path.join(rel, "airootfs/etc/ssh/sshd_config.d"), { recursive: true });
+  fs.mkdirSync(path.join(rel, "airootfs/etc/systemd/system/network-online.target.wants"), { recursive: true }); fs.mkdirSync(path.join(rel, "airootfs/etc/systemd/system/sockets.target.wants"), { recursive: true }); fs.mkdirSync(path.join(rel, "airootfs/root"), { recursive: true });
+  fs.mkdirSync(path.join(rel, "syslinux")); fs.mkdirSync(path.join(rel, "efiboot/loader/entries"), { recursive: true });
+  for (const u of ["sshd", "systemd-networkd", "iwd", "vboxservice"]) fs.symlinkSync("/usr/lib/systemd/system/" + u + ".service", path.join(rel, "airootfs/etc/systemd/system/multi-user.target.wants", u + ".service"));
+  fs.writeFileSync(path.join(rel, "airootfs/etc/motd"), "bem-vindo ao arch"); fs.writeFileSync(path.join(rel, "airootfs/etc/ssh/sshd_config.d/10-archiso.conf"), "PermitRootLogin yes"); fs.writeFileSync(path.join(rel, "airootfs/root/.automated_script.sh"), "x"); fs.writeFileSync(path.join(rel, "airootfs/etc/systemd/network/20.network"), "x");
+  fs.writeFileSync(path.join(rel, "packages.x86_64"), "base\nlinux\nsway\nsudo\n");
+  fs.writeFileSync(path.join(rel, "profiledef.sh"), '#!/usr/bin/env bash\niso_name="archlinux"\niso_label="ARCH_$(date +%Y%m)"\niso_publisher="Arch Linux <https://archlinux.org>"\niso_application="Arch Linux Live/Rescue DVD"\niso_version="1"\ninstall_dir="arch"\nfile_permissions=(\n  ["/etc/shadow"]="0:0:400"\n)\n');
+  fs.writeFileSync(path.join(rel, "syslinux/archiso_sys-linux.cfg"), "LABEL arch64\nMENU LABEL Arch Linux install medium (x86_64, BIOS)\nAPPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%\n");
+  fs.writeFileSync(path.join(rel, "efiboot/loader/entries/01-archiso-linux.conf"), "title    Arch Linux install medium (x86_64, UEFI)\noptions  archisobasedir=%INSTALL_DIR%\n");
+  // "repositório" mínimo: só o que o script lê
+  fs.mkdirSync(path.join(repo, "desktop/os"), { recursive: true }); fs.mkdirSync(path.join(repo, "os/build/out/onlinedesktop"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "os/profile"), path.join(repo, "os/profile"), { recursive: true }); fs.copyFileSync(path.join(ROOT, "desktop/os/sway-od.conf"), path.join(repo, "desktop/os/sway-od.conf")); fs.copyFileSync(path.join(ROOT, "desktop/package.json"), path.join(repo, "desktop/package.json"));
+  fs.writeFileSync(path.join(repo, "os/build/out/onlinedesktop/OnlineDesktop"), "#!/bin/sh\n", { mode: 0o755 }); fs.writeFileSync(path.join(repo, "os/build/out/onlinedesktop/chrome-sandbox"), "x");
+  fs.writeFileSync(path.join(fb, "pacman"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  fs.writeFileSync(path.join(fb, "mkarchiso"), `#!/bin/bash\necho "$@" > "${sim}/mk.args"\ndeclare -A file_permissions=()\nsource "${sim}/prof/profiledef.sh" 2>"${sim}/src.err" || exit 7\nprintf '%s\\n' "$iso_name|$iso_application|$iso_publisher" > "${sim}/vars"\nfor k in "\${!file_permissions[@]}"; do echo "$k=\${file_permissions[$k]}"; done > "${sim}/perms"\n`, { mode: 0o755 });
+  // o mkarchiso falso lê o perfil montado: apontamos PROFILE para uma pasta fixa
+  const r = cp.spawnSync("bash", [path.join(ROOT, "os/build/make-iso.sh")], { env: Object.assign({}, process.env, { PATH: fb + ":" + process.env.PATH, REPO: repo, OUT: out, WORK: path.join(sim, "work"), PROFILE: path.join(sim, "prof"), RELENG: rel }), encoding: "utf8", timeout: 30000 });
+  const A = path.join(sim, "prof/airootfs"), ex = f => fs.existsSync(path.join(A, f)) || (() => { try { fs.lstatSync(path.join(A, f)); return true; } catch (e) { return false; } })();
+  ck("montagem simulada: o script termina sem erro e chama o mkarchiso", r.status === 0 && fs.existsSync(path.join(sim, "mk.args")), [r.status, String(r.stderr).slice(-300)]);
+  const pkgs = fs.readFileSync(path.join(sim, "prof/packages.x86_64"), "utf8").split("\n").filter(Boolean);
+  ck("montagem simulada: pacotes somados sem repetir (sway e sudo só uma vez)", pkgs.includes("firefox") && pkgs.includes("networkmanager") && pkgs.filter(x => x === "sway").length === 1 && pkgs.filter(x => x === "sudo").length === 1 && pkgs.includes("base"), pkgs);
+  ck("montagem simulada: nossos arquivos chegam à imagem (OD em /opt, sway conf, scripts, release com a versão)", ex("opt/onlinedesktop/OnlineDesktop") && ex("etc/sway/od.conf") && ex("usr/local/bin/od-session") && ex("etc/sudoers.d/10-od") && new RegExp('VERSION="' + JSON.parse(rd("desktop/package.json")).version.replace(/\./g, "\\.") + '"').test(fs.readFileSync(path.join(A, "etc/od-release"), "utf8")));
+  ck("montagem simulada: sshd, networkd, iwd, motd e o script automático do releng foram removidos", !ex("etc/systemd/system/multi-user.target.wants/sshd.service") && !ex("etc/systemd/system/multi-user.target.wants/systemd-networkd.service") && !ex("etc/systemd/system/multi-user.target.wants/iwd.service") && !ex("etc/motd") && !ex("root/.automated_script.sh") && !ex("etc/ssh/sshd_config.d/10-archiso.conf") && !ex("etc/systemd/network"));
+  ck("montagem simulada: o que não é nosso continua (vboxservice)", ex("etc/systemd/system/multi-user.target.wants/vboxservice.service"));
+  ck("montagem simulada: NetworkManager e bluetooth ligados no boot", ["NetworkManager", "bluetooth"].every(u => fs.readlinkSync(path.join(A, "etc/systemd/system/multi-user.target.wants", u + ".service")) === "/usr/lib/systemd/system/" + u + ".service"));
+  const vars = fs.existsSync(path.join(sim, "vars")) ? fs.readFileSync(path.join(sim, "vars"), "utf8").trim() : "", perm = fs.existsSync(path.join(sim, "perms")) ? fs.readFileSync(path.join(sim, "perms"), "utf8") : "";
+  ck("montagem simulada: profiledef.sh continua válido e com nome/aplicação trocados", vars === "onlinedesktop-os|OnlineDesktop OS|OnlineDesktop", [vars, fs.existsSync(path.join(sim, "src.err")) && fs.readFileSync(path.join(sim, "src.err"), "utf8")]);
+  ck("montagem simulada: permissões do releng preservadas e as nossas somadas (sandbox SUID, sudoers 440)", /\/etc\/shadow=0:0:400/.test(perm) && /\/opt\/onlinedesktop\/chrome-sandbox=0:0:4755/.test(perm) && /\/etc\/sudoers\.d\/10-od=0:0:440/.test(perm) && /\/usr\/local\/bin\/od-session=0:0:755/.test(perm), perm);
+  const sl = fs.readFileSync(path.join(sim, "prof/syslinux/archiso_sys-linux.cfg"), "utf8"), ef = fs.readFileSync(path.join(sim, "prof/efiboot/loader/entries/01-archiso-linux.conf"), "utf8");
+  ck("montagem simulada: nome do menu de boot trocado e parâmetros do kernel intactos", /OnlineDesktop OS \(x86_64, BIOS\)/.test(sl) && /OnlineDesktop OS \(x86_64, UEFI\)/.test(ef) && /archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%/.test(sl) && /archisobasedir=%INSTALL_DIR%/.test(ef));
+  const noApp = cp.spawnSync("bash", [path.join(ROOT, "os/build/make-iso.sh")], { env: Object.assign({}, process.env, { PATH: fb + ":" + process.env.PATH, REPO: (fs.mkdirSync(path.join(sim, "vazio/desktop"), { recursive: true }), fs.copyFileSync(path.join(ROOT, "desktop/package.json"), path.join(sim, "vazio/desktop/package.json")), path.join(sim, "vazio")), OUT: out, RELENG: rel }), encoding: "utf8" });
+  ck("montagem simulada: sem o app empacotado o script para com mensagem clara", noApp.status !== 0 && /falta o app empacotado|versão/.test(noApp.stderr), noApp.stderr);
+}
+console.log(fails ? "FALHAS: " + fails : "TUDO OK"); process.exit(fails ? 1 : 0);

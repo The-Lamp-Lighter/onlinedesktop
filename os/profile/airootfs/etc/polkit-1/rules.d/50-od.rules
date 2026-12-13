@@ -1,0 +1,8 @@
+// OnlineDesktop OS: quem está no grupo "wheel" (o usuário da sessão) liga/desliga energia, rede, hora e idioma sem pedir senha.
+// É isso que deixa os botões de Desligar/Reiniciar/Wi-Fi do OD funcionarem sem uma janela de senha.
+polkit.addRule(function (action, subject) {
+  var ids = ["org.freedesktop.login1.", "org.freedesktop.NetworkManager.", "org.freedesktop.timedate1.", "org.freedesktop.locale1.", "org.freedesktop.hostname1."];
+  if (subject.isInGroup("wheel")) {
+    for (var i = 0; i < ids.length; i++) if (action.id.indexOf(ids[i]) === 0) return polkit.Result.YES;
+  }
+});

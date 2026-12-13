@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const SRC = path.resolve(__dirname, "..", "..");
 const DST = path.resolve(__dirname, "..", "app");
-const SKIP = new Set([".git", "desktop", "node_modules", "dist", "extension", ".github", "tests"]);
+const SKIP = new Set([".git", "desktop", "node_modules", "dist", "extension", ".github", "tests", "os"]);
 fs.rmSync(DST, { recursive: true, force: true });
 function copy(from, to, top) {
   fs.mkdirSync(to, { recursive: true });

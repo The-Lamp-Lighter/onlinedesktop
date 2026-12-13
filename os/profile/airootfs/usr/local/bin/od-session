@@ -1,0 +1,22 @@
+#!/bin/bash
+# OnlineDesktop OS — inicia a sessão: o sway (compositor) abre e executa o OD (ver /etc/sway/od.conf).
+# Tudo que der errado fica em ~/od-session.log (veja pelo terminal 2: Ctrl+Alt+F2, entre como root, e leia /home/od/od-session.log).
+LOG="${OD_SESSION_LOG:-$HOME/od-session.log}"
+exec >>"$LOG" 2>&1
+echo "=== sessão $(date -Is) ==="
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=OnlineDesktop
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb" SDL_VIDEODRIVER="wayland,x11" GDK_BACKEND="wayland,x11"
+# máquinas virtuais: cursor por software e renderização por software como reserva (o sway usa a GPU virtual quando dá)
+if systemd-detect-virt -q 2>/dev/null; then
+  export WLR_NO_HARDWARE_CURSORS=1 WLR_RENDERER_ALLOW_SOFTWARE=1
+  echo "máquina virtual detectada: $(systemd-detect-virt)"
+fi
+SWAY="${OD_SWAY:-sway}"
+CONF="${OD_SWAY_CONF:-/etc/sway/od.conf}"
+"$SWAY" --config "$CONF"
+rc=$?
+echo "sway terminou com código $rc"
+# se o sway cair em loop, não fica reiniciando sem parar
+sleep 2
+exit "$rc"

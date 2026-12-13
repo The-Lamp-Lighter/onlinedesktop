@@ -1,0 +1,2 @@
+# IMAGEM DE TESTE: o usuário da sessão pode virar root sem senha (para depurar na VM). O instalador (Etapa 7) NÃO inclui isto.
+od ALL=(ALL:ALL) NOPASSWD: ALL

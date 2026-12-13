@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.20.0" data-app="arquivos"></script>
+<script src="../../shared/od-bridge.js?v=1.23.0" data-app="arquivos"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arquivos</title>
-<link rel="stylesheet" href="../../shared/od-app.css?v=1.20.0">
+<link rel="stylesheet" href="../../shared/od-app.css?v=1.23.0">
 <style>
 html,body{height:100%;overflow:hidden}
 .fm{display:grid;grid-template-columns:248px minmax(0,1fr);height:100vh;background:var(--bg)}
@@ -70,7 +70,7 @@ input[type=password]{width:100%;background:var(--panel2);border:1px solid var(--
 <dialog id="dp"><div class="in"></div></dialog><dialog id="dv" class="big"><div class="in"></div></dialog>
 <input type="file" id="up" multiple hidden><input type="file" id="upd" webkitdirectory hidden>
 <div class="toast" id="toast"></div>
-<script src="../../shared/od-app.js?v=1.20.0"></script>
+<script src="../../shared/od-app.js?v=1.23.0"></script>
 <script>
 "use strict";
 const T={
@@ -79,7 +79,7 @@ const T={
  back:["Voltar","Back","Atrás"],fwd:["Avançar","Forward","Adelante"],up:["Subir uma pasta","Up one folder","Subir una carpeta"],grid:["Grade","Grid","Cuadrícula"],list:["Lista","List","Lista"],
  newf:["Nova pasta","New folder","Nueva carpeta"],newt:["Novo arquivo de texto","New text file","Nuevo archivo de texto"],upload:["Enviar","Upload","Subir"],upf:["Arquivos do computador","Files from computer","Archivos del equipo"],upd:["Pasta do computador","Folder from computer","Carpeta del equipo"],
  name:["Nome","Name","Nombre"],size:["Tamanho","Size","Tamaño"],date:["Modificado","Modified","Modificado"],type:["Tipo","Type","Tipo"],items:["{0} itens","{0} items","{0} elementos"],one:["1 item","1 item","1 elemento"],selN:["{0} selecionados","{0} selected","{0} seleccionados"],
- open:["Abrir","Open","Abrir"],rename:["Renomear","Rename","Renombrar"],move:["Mover para…","Move to…","Mover a…"],copy:["Copiar","Copy","Copiar"],paste:["Colar aqui","Paste here","Pegar aquí"],dl:["Baixar","Download","Descargar"],dlz:["Baixar como .zip","Download as .zip","Descargar como .zip"],
+ open:["Abrir","Open","Abrir"],sysopen:["Abrir com o sistema","Open with the system","Abrir con el sistema"],free:["{0} livres de {1} no disco","{0} free of {1} on disk","{0} libres de {1} en el disco"],rename:["Renomear","Rename","Renombrar"],move:["Mover para…","Move to…","Mover a…"],copy:["Copiar","Copy","Copiar"],paste:["Colar aqui","Paste here","Pegar aquí"],dl:["Baixar","Download","Descargar"],dlz:["Baixar como .zip","Download as .zip","Descargar como .zip"],
  fav:["Favoritar","Add to favorites","Añadir a favoritos"],unfav:["Tirar dos favoritos","Remove from favorites","Quitar de favoritos"],totrash:["Mover para a lixeira","Move to trash","Mover a la papelera"],restore:["Restaurar","Restore","Restaurar"],purge:["Excluir para sempre","Delete forever","Eliminar para siempre"],
  empty:["Esvaziar lixeira","Empty trash","Vaciar papelera"],emptyQ:["Excluir tudo da lixeira para sempre?","Delete everything in trash forever?","¿Eliminar todo de la papelera para siempre?"],purgeQ:["Excluir {0} para sempre? Não dá para desfazer.","Delete {0} forever? This can't be undone.","¿Eliminar {0} para siempre? No se puede deshacer."],
  ok:["OK","OK","OK"],cancel:["Cancelar","Cancel","Cancelar"],save:["Salvar","Save","Guardar"],close:["Fechar","Close","Cerrar"],
@@ -164,7 +164,7 @@ function sidebar(){
    <div class="sec">${E(t("conn"))}</div>
    ${FS.mounts.map((m,i)=>`<div class="nav${vol===m?" on":""}" role="button" tabindex="0" data-mount="${i}">${ic('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h.01M11 12h6"/>')}<span>${E(m.name)}</span><button class="x" data-eject="${i}" title="×">×</button></div>`).join("")||`<p class="mut" style="font-size:12.5px;padding:2px 10px 6px">${E(t("none"))}</p>`}
    <button class="nav" data-act="connect">${ic('<path d="M12 5v14M5 12h14"/>')}<span>${E(t("connect"))}</span></button>
-   <div class="meter"><b>${E(fmtSize(u.bytes))}</b><p>${E(t("used",fmtSize(u.bytes),u.files))}${u.disk?"<br>"+E(t("onDisk",fmtSize(u.disk))):""}</p>
+   <div class="meter"><b>${E(fmtSize(u.bytes))}</b><p>${E(t("used",fmtSize(u.bytes),u.files))}${u.disk?"<br>"+E(t("onDisk",fmtSize(u.disk))):""}${u.total?"<br>"+E(t("free",fmtSize(u.free),fmtSize(u.total))):""}</p>
     <div class="mbar">${cats.map(([k,c])=>by[k]?`<i style="width:${Math.max(2,by[k]/Math.max(1,u.bytes)*100)}%;background:${c}"></i>`:"").join("")||'<i style="width:100%;background:transparent"></i>'}</div>
     <div class="legend">${cats.filter(([k])=>by[k]).map(([k,c])=>`<span><s style="background:${c}"></s>${E(t("k_"+k))}</span>`).join("")}</div></div></div>`;
 }
@@ -291,13 +291,14 @@ function ctxRows(n){
   const ids=[...sel],one=ids.length===1,node=one?vol.node(ids[0]):null,r=[];
   if(cur.k==="trash")return vol.rw?[["restore",t("restore")],"-",["purge",t("purge"),"bad"]]:[];
   if(one)r.push(["open",t("open")]);
+  if(one&&vol.real&&node&&!node.d&&cur.k!=="trash")r.push(["sysopen",t("sysopen")]);
   if(vol===FS.main){r.push(["dl",node&&node.d?t("dlz"):t("dl")]);r.push(["copy",t("copy")]);if(vol.rw){if(one){r.push(["rename",t("rename")]);r.push(["fav",node.f?t("unfav"):t("fav")])}r.push(["move",t("move")]);r.push("-");r.push(["trash",t("totrash"),"bad"])}}
   else{r.push(["dl",node&&node.d?t("dlz"):t("dl")]);r.push(["copy",t("copy")]);r.push(["tomine",t("copyTo")])}
   return r;
 }
 document.addEventListener("click",async e=>{
   const c=e.target.closest(".ctx [data-c]");if(c){const k=c.dataset.c;closeCtx();const ids=[...sel];
-    if(k==="open")openFile(ids[0]);else if(k==="dl")ids.forEach(download);else if(k==="rename")doRename(ids[0]);else if(k==="fav"){const n=vol.node(ids[0]);vol.fav(n.id,!n.f)}
+    if(k==="open")openFile(ids[0]);else if(k==="sysopen"){vol.openNative(ids[0]).then(ok=>{if(!ok)toast(t("sysopen"))})}else if(k==="dl")ids.forEach(download);else if(k==="rename")doRename(ids[0]);else if(k==="fav"){const n=vol.node(ids[0]);vol.fav(n.id,!n.f)}
     else if(k==="move")moveSel();else if(k==="trash"||k==="purge"&&false)removeSel();else if(k==="purge")removeSel();else if(k==="restore")vol.restore(ids);
     else if(k==="copy")clip={vol,ids};else if(k==="tomine"){clip={vol,ids};const m=FS.main;await m.batch(async()=>{for(const id of ids)await m.copyFrom(vol,id,"root")});toast(t("copied",m.name))}
     else if(k==="paste")paste();else if(k==="newdir")newDir();else if(k==="newtxt")newTxt();return}

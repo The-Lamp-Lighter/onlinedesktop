@@ -1,0 +1,17 @@
+#!/bin/bash
+# OnlineDesktop OS — abre o OD e o reabre se cair. Saída normal (Desligar, Reiniciar, Sair) encerra a sessão do sway.
+# Na 2ª tentativa liga o modo sem GPU (mais lento, mas funciona em placas de vídeo virtuais problemáticas).
+APP="${OD_APP:-/opt/onlinedesktop/OnlineDesktop}"
+SWAYMSG="${OD_SWAYMSG:-swaymsg}"
+n=0
+while true; do
+  flags=(--ozone-platform=wayland)
+  [ "$n" -ge 1 ] && flags+=(--disable-gpu) && echo "reiniciando o OD sem GPU (tentativa $((n+1)))"
+  "$APP" "${flags[@]}" "$@"
+  rc=$?
+  [ "$rc" -eq 0 ] && break
+  n=$((n+1)); echo "o OD saiu com erro $rc"
+  [ "$n" -ge 3 ] && break
+  sleep 1
+done
+"$SWAYMSG" exit

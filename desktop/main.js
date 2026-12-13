@@ -8,6 +8,11 @@
 const { app, BrowserWindow, session, shell, protocol, net, ipcMain, Notification, Menu, dialog } = require("electron");
 const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url"), cp = require("child_process");
 const { createSystem } = require("./system");
+const { createFiles } = require("./files");
+const { createUpdater } = require("./updater");
+const { createNative } = require("./native");
+const { createProcs } = require("./procs");
+const osmod = require("os");
 
 const APP_DIR = path.join(__dirname, "app");
 const SCHEME = "od";
@@ -19,7 +24,7 @@ const CHROME_VERSION = process.versions.chrome;
 const UA = (process.platform === "win32" ? "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" : process.platform === "darwin" ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" : "Mozilla/5.0 (X11; Linux x86_64)")
   + ` AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${CHROME_VERSION} Safari/537.36`;
 
-let win = null;
+let win = null, win_f11_guard = () => false;
 const cfgFile = () => path.join(app.getPath("userData"), "od-desktop.json");
 const DEV_URL = (process.env.OD_URL || (function () { try { return JSON.parse(fs.readFileSync(path.join(app.getPath("userData"), "od-desktop.json"), "utf8")).url || ""; } catch (e) { return ""; } })() || "").replace(/\/+$/, ""); /* opcional: carregar o OD de um endereço (ex.: seu GitHub Pages) para atualizar sozinho */
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), "utf8")); } catch (e) { return {}; } }
@@ -27,6 +32,34 @@ function writeCfg(c) { try { fs.writeFileSync(cfgFile(), JSON.stringify(c)); } c
 
 function mime(f) {
   return ({ ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".mp4": "video/mp4", ".webm": "video/webm", ".wasm": "application/wasm", ".txt": "text/plain" })[path.extname(f).toLowerCase()] || "application/octet-stream";
+}
+
+
+/* ---------- permissões por app / site ---------- */
+const PERM_SAFE = new Set(["fullscreen", "pointerLock", "clipboard-sanitized-write", "mediaKeySystem", "speaker-selection", "fileSystem", "file-system"]);
+const PERM_ASK = new Set(["media", "geolocation", "notifications", "clipboard-read", "display-capture", "midi", "window-management", "idle-detection"]);
+const permPending = new Map(); let permSeq = 0;
+/* quem está pedindo: "shell" (o próprio OD), "app:<id>" (app embutido) ou "site:<host>" (site aberto dentro do OD) */
+function permKey(u) {
+  try {
+    const x = new URL(String(u || ""));
+    if (x.protocol === SCHEME + ":") { const m = /^\/apps\/([a-z0-9_-]+)\//i.exec(x.pathname); return m ? "app:" + m[1].toLowerCase() : "shell"; }
+    if (x.protocol === "https:" || x.protocol === "http:") return DEV_URL && String(u).startsWith(DEV_URL) && !/^\/apps\//.test(x.pathname) ? "shell" : "site:" + x.hostname.toLowerCase();
+  } catch (e) {}
+  return "none";
+}
+const permStored = (k, perm) => { if (PERM_SAFE.has(perm) || k === "shell") return "allow"; if (k === "none") return "deny"; const p = (readCfg().perms || {})[k]; return p && Object.prototype.hasOwnProperty.call(p, perm) ? p[perm] : ""; };
+function permSet(k, perm, v) { const c = readCfg(); c.perms = c.perms || {}; if (v) { c.perms[k] = Object.assign(c.perms[k] || {}, { [perm]: v }); } else if (c.perms[k]) { delete c.perms[k][perm]; if (!Object.keys(c.perms[k]).length) delete c.perms[k]; } writeCfg(c); }
+async function decidePerm(k, perm, details) {
+  const st = permStored(k, perm); if (st) return st === "allow";
+  if (!PERM_ASK.has(perm)) return false;
+  if (!win || win.isDestroyed()) return false;
+  const pk = k + "|" + perm; if (permPending.has(pk)) return permPending.get(pk).promise;
+  const id = ++permSeq; let done; const promise = new Promise(r => { done = r; });
+  const to = setTimeout(() => { permPending.delete(pk); done(false); }, 60000);
+  permPending.set(pk, { promise, id, finish: (allow, remember) => { clearTimeout(to); permPending.delete(pk); if (remember) permSet(k, perm, allow ? "allow" : "deny"); done(allow); } });
+  try { win.webContents.send("od:perm-ask", { id, key: k, perm, media: (details && details.mediaTypes) || [] }); } catch (e) { clearTimeout(to); permPending.delete(pk); done(false); }
+  return promise;
 }
 
 function setupSession(ses) {
@@ -63,14 +96,15 @@ function setupSession(ses) {
     }
     cb({ requestHeaders: h });
   });
-  /* 3) permissões: o OD é seu; os sites dentro dele podem pedir câmera, microfone etc. */
-  const OK = new Set(["media", "mediaKeySystem", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "notifications", "pointerLock", "window-management", "display-capture", "midi", "geolocation", "idle-detection", "speaker-selection", "fileSystem", "file-system"]);
-  ses.setPermissionRequestHandler((wc, perm, cb) => cb(OK.has(perm)));
-  ses.setPermissionCheckHandler((wc, perm) => OK.has(perm));
+  /* 3) permissões por app/site: recursos sensíveis (câmera, microfone, localização, tela…) são PERGUNTADOS na primeira vez
+        (o OD mostra o pedido com o nome do app) e a resposta fica guardada, podendo ser revogada em Configurações */
+  ses.setPermissionRequestHandler((wc, perm, cb, details) => { decidePerm(permKey(details && details.requestingUrl || wc.getURL()), perm, details).then(cb, () => cb(false)); });
+  ses.setPermissionCheckHandler((wc, perm, origin, details) => { const k = permKey((details && details.requestingUrl) || origin || wc.getURL()); return permStored(k, perm) === "allow"; });
   /* 4) compartilhar tela/áudio: sem janela de escolha. No Windows captura o som do sistema (loopback) */
   ses.setDisplayMediaRequestHandler(async (req, cb) => {
     try {
       const { desktopCapturer } = require("electron");
+      const k = permKey((req.frame && req.frame.url) || ""); if (!(await decidePerm(k, "display-capture", {}))) return cb({});
       const srcs = await desktopCapturer.getSources({ types: ["screen"] });
       const ok = { video: srcs[0] };
       if (process.platform === "win32") ok.audio = "loopback";
@@ -88,7 +122,7 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" }
   });
   if (cfg.max) win.maximize();
-  if (cfg.fs) win.setFullScreen(true);
+  if (cfg.fs && !process.env.SWAYSOCK) win.setFullScreen(true);       // no OS a janela do OD nunca fica em tela cheia (o sway esconderia os programas)
   Menu.setApplicationMenu(null);
   win.loadURL(DEV_URL ? DEV_URL + "/index.html" : `${SCHEME}://app/index.html`);
   win.on("close", () => { const b = win.getNormalBounds(); writeCfg(Object.assign(readCfg(), { w: b.width, h: b.height, max: win.isMaximized(), fs: win.isFullScreen() })); });
@@ -98,7 +132,7 @@ function createWindow() {
   win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith(`${SCHEME}://`) && (!DEV_URL || !url.startsWith(DEV_URL))) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
   /* downloads: o Electron já mostra "Salvar como" */
   win.webContents.session.on("will-download", () => {});
-  win.webContents.on("before-input-event", (e, i) => { if (i.type === "keyDown" && i.key === "F11") { e.preventDefault(); win.setFullScreen(!win.isFullScreen()); } });
+  win.webContents.on("before-input-event", (e, i) => { if (i.type === "keyDown" && i.key === "F11") { e.preventDefault(); if (!win_f11_guard()) win.setFullScreen(!win.isFullScreen()); } });
   /* o OD avisa antes de fechar com alterações não salvas (beforeunload). No Electron isso travaria o fechamento em silêncio: perguntamos nós */
   win.webContents.on("will-prevent-unload", e => {
     const l = (app.getLocale() || "pt").slice(0, 2);
@@ -116,11 +150,15 @@ else {
   app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
   app.whenReady().then(() => {
+    /* atualização segura: se há uma versão nova instalada (e confirmada ou em teste), o OD é servido dela; senão, da embutida */
+    const upd = createUpdater({ userData: app.getPath("userData"), appDir: APP_DIR, shellVersion: app.getVersion() });
+    const bootInfo = upd.boot(); upd.cleanup();
     protocol.handle(SCHEME, req => {
       const u = new URL(req.url);
       let p = decodeURIComponent(u.pathname); if (p === "/" || p === "") p = "/index.html";
-      const f = path.normalize(path.join(APP_DIR, p));
-      if (!f.startsWith(APP_DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return new Response("Not found", { status: 404 });
+      let root = upd.dir, f = path.normalize(path.join(root, p));
+      if (!f.startsWith(root + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { root = APP_DIR; f = path.normalize(path.join(root, p)); }
+      if (!f.startsWith(root + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return new Response("Not found", { status: 404 });
       if (process.env.OD_TEST_NOFSA && /od-lock\.js$/.test(f)) { /* só para testes automáticos: sem o seletor de arquivos nativo */
         return new Response(fs.readFileSync(f, "utf8").replace('typeof window.showOpenFilePicker === "function"', "false").replace('typeof window.showSaveFilePicker === "function"', "false"), { headers: { "Content-Type": "text/javascript" } });
       }
@@ -130,7 +168,7 @@ else {
     /* ponte: só responde ao OD */
     const own = e => { const u = e.senderFrame && e.senderFrame.url || ""; return u.startsWith(`${SCHEME}://app/`) || (DEV_URL && u.startsWith(DEV_URL)); };
     ipcMain.handle("od:info", e => own(e) ? { app: "OnlineDesktop", version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome, platform: process.platform, arch: process.arch, fullscreen: !!(win && win.isFullScreen()), autostart: app.getLoginItemSettings().openAtLogin, loopback: process.platform === "win32" } : null);
-    ipcMain.handle("od:fullscreen", (e, v) => { if (!own(e) || !win) return false; win.setFullScreen(v === undefined ? !win.isFullScreen() : !!v); return win.isFullScreen(); });
+    ipcMain.handle("od:fullscreen", (e, v) => { if (!own(e) || !win || win_f11_guard()) return false; win.setFullScreen(v === undefined ? !win.isFullScreen() : !!v); return win.isFullScreen(); });
     ipcMain.handle("od:quit", e => { if (own(e)) app.quit(); });
     ipcMain.handle("od:minimize", e => { if (own(e) && win) win.minimize(); });
     ipcMain.handle("od:open-external", (e, url) => { if (own(e) && /^https?:\/\//i.test(String(url))) { shell.openExternal(String(url)); return true; } return false; });
@@ -185,6 +223,120 @@ else {
     const sys = createSystem({ getCfg: readCfg, setCfg: o => writeCfg(Object.assign(readCfg(), o)) });
     ipcMain.handle("od:sys", async (e, method, args) => (!main(e) || typeof method !== "string") ? { ok: false, error: "denied" } : sys.call(method, args));
     if (sys.osMode && !sys.mock && readCfg().kb) setTimeout(() => sys.call("kbSet", [readCfg().kb]), 3000);
+    /* ---- modo sistema: o estado do OD (.odisk) mora em um arquivo do disco e os arquivos do usuário são REAIS ---- */
+    const STATE_DIR = process.env.OD_STATE || app.getPath("userData");
+    const STATE_FILE = path.join(STATE_DIR, "system.odisk");
+    let files = null;
+    const getFiles = () => files || (files = createFiles({ home: process.env.OD_HOME || osmod.homedir(), openPath: p => shell.openPath(p) }));
+    const osOnly = e => main(e) && sys.osMode;
+    const atomicWrite = (file, bytes) => { const tmp = file + ".tmp-" + process.pid; fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(tmp, bytes); try { if (fs.existsSync(file)) fs.copyFileSync(file, file + ".bak"); } catch (x) {} fs.renameSync(tmp, file); };
+    ipcMain.handle("od:os", (e, method, args) => {
+      if (!main(e) || typeof method !== "string") return { ok: false, error: "denied" };
+      args = Array.isArray(args) ? args : [];
+      if (method === "info") return { ok: true, data: { osMode: !!sys.osMode, hasState: fs.existsSync(STATE_FILE), user: (() => { try { return osmod.userInfo().username; } catch (x) { return ""; } })(), mock: !!sys.mock, home: sys.osMode ? getFiles().root : "", stateFile: sys.osMode ? STATE_FILE : "" } };
+      if (!sys.osMode) return { ok: false, error: "notos" };
+      try {
+        if (method === "stateRead") { if (!fs.existsSync(STATE_FILE)) return { ok: true, data: null }; return { ok: true, data: new Uint8Array(fs.readFileSync(STATE_FILE)) }; }
+        if (method === "stateWrite") { const b = args[0]; if (!(b instanceof Uint8Array) || b.length < 40 || b.length > 3 * 1024 ** 3) return { ok: false, error: "bad" }; atomicWrite(STATE_FILE, Buffer.from(b.buffer, b.byteOffset, b.byteLength)); return { ok: true, data: b.length }; }
+        if (method === "stateReset") { if (fs.existsSync(STATE_FILE)) fs.renameSync(STATE_FILE, STATE_FILE + ".old-" + Date.now()); return { ok: true, data: true }; }
+        if (method === "stateRestoreBak") { if (!fs.existsSync(STATE_FILE + ".bak")) return { ok: false, error: "nobak" }; fs.copyFileSync(STATE_FILE + ".bak", STATE_FILE); return { ok: true, data: true }; }
+      } catch (err) { return { ok: false, error: "fail", msg: String(err.message || err).slice(0, 200) }; }
+      return { ok: false, error: "unknown" };
+    });
+    ipcMain.handle("od:fs", async (e, method, args) => {
+      if (!osOnly(e) || typeof method !== "string") return { ok: false, error: "denied" };
+      const F = getFiles();
+      if (method === "watch") { return { ok: true, data: F.watch(() => { try { if (win) win.webContents.send("od:fs-changed"); } catch (x) {} }) }; }
+      if (method === "home") return { ok: true, data: F.root };
+      return F.call(method, args);
+    });
+    /* ---- permissões: a resposta do pedido, a lista e a revogação (só o quadro principal do OD) ---- */
+    ipcMain.handle("od:perm-answer", (e, id, allow, remember) => { if (!main(e)) return false; for (const v of permPending.values()) if (v.id === id) { v.finish(!!allow, !!remember); return true; } return false; });
+    ipcMain.handle("od:perms", (e, method, args) => {
+      if (!main(e)) return { ok: false, error: "denied" }; args = Array.isArray(args) ? args : [];
+      if (method === "list") return { ok: true, data: readCfg().perms || {} };
+      if (method === "revoke") { const [k, perm] = args.map(String); if (!/^(app|site):[a-z0-9_.-]+$/i.test(k) || !(PERM_ASK.has(perm))) return { ok: false, error: "bad" }; permSet(k, perm, ""); return { ok: true, data: readCfg().perms || {} }; }
+      if (method === "reset") { const c = readCfg(); delete c.perms; writeCfg(c); return { ok: true, data: {} }; }
+      return { ok: false, error: "unknown" };
+    });
+    /* ---- atualização segura da parte web (ver desktop/updater.js) ---- */
+    const updUrl = () => process.env.OD_UPDATE_URL || readCfg().updateUrl || "";
+    ipcMain.handle("od:update", async (e, method, args) => {
+      if (!main(e) || typeof method !== "string") return { ok: false, error: "denied" }; args = Array.isArray(args) ? args : [];
+      try {
+        switch (method) {
+          case "status": return { ok: true, data: Object.assign(upd.status(), { url: updUrl(), envUrl: !!process.env.OD_UPDATE_URL, bootRolled: bootInfo.rolledBack || null }) };
+          case "setUrl": { const v = String(args[0] || "").trim(); if (v && !upd.okUrl(v)) return { ok: false, error: "url" }; const c = readCfg(); if (v) c.updateUrl = v; else delete c.updateUrl; writeCfg(c); return { ok: true, data: v }; }
+          case "check": return { ok: true, data: await upd.check(updUrl()) };
+          case "download": return { ok: true, data: await upd.download(updUrl(), p => { try { win && win.webContents.send("od:update-progress", p); } catch (x) {} }) };
+          case "apply": return { ok: true, data: upd.apply() };
+          case "rollback": return { ok: true, data: upd.rollback() };
+          case "confirm": return { ok: true, data: upd.confirm() };
+          case "dismiss": return { ok: true, data: upd.dismissRolled() };
+          case "restart": setTimeout(() => { if (!process.env.OD_TEST_NORELAUNCH) app.relaunch(); app.exit(0); }, 150); return { ok: true, data: true };
+        }
+      } catch (err) { return { ok: false, error: err && err.code || "fail", msg: String(err && err.message || err).slice(0, 200) }; }
+      return { ok: false, error: "unknown" };
+    });
+    /* ---- programas nativos dentro das abas (só no OnlineDesktop OS com sway; ver desktop/native.js) ---- */
+    let nat = null, natActive = false;
+    if (sys.osMode && process.env.SWAYSOCK) {
+      nat = createNative({ sock: process.env.SWAYSOCK, odPid: process.pid, emit: o => { try { if (win && !win.isDestroyed()) win.webContents.send("od:native-event", o); } catch (x) {} } });
+      nat.start().then(r => { if (!r.ok) console.warn("sway indisponível:", r.error, r.msg || ""); }).catch(() => {});
+    }
+    ipcMain.handle("od:native", async (e, method, args) => {
+      if (!main(e) || typeof method !== "string") return { ok: false, error: "denied" };
+      if (!sys.osMode) return { ok: false, error: "notos" };
+      args = Array.isArray(args) ? args : [];
+      if (method === "status") return { ok: true, data: { available: !!(nat && nat.available()) } };
+      if (!nat || !nat.available()) return { ok: false, error: "nosway" };
+      try {
+        if (method === "list") { const lang = ["pt-BR", "en", "es"].includes(args[0]) ? args[0] : "pt-BR"; return { ok: true, data: nat.list(lang).map(x => ({ id: x.id, name: x.name, comment: x.comment, cats: x.cats })) }; }
+        if (method === "icons") { const out = {}; for (const id of (Array.isArray(args[0]) ? args[0] : []).slice(0, 40)) { const i = nat.icon(String(id)); if (i) out[id] = i; } return { ok: true, data: out }; }
+        if (method === "launch") return nat.launch(String(args[0] || ""), ["pt-BR", "en", "es"].includes(args[1]) ? args[1] : undefined);
+        if (method === "show") { const ok = await nat.show(String(args[0] || ""), args[1]); natActive = !!ok; return { ok: !!ok, data: !!ok }; }
+        if (method === "hide") { natActive = false; await nat.hide(); return { ok: true, data: true }; }
+        if (method === "close") return { ok: true, data: await nat.closeTab(String(args[0] || "")) };
+        if (method === "fsoff") return { ok: true, data: await nat.setFullscreenOff(String(args[0] || "")) };
+        if (method === "state") return { ok: true, data: nat.state() };
+      } catch (err) { return { ok: false, error: "fail", msg: String(err && err.message || err).slice(0, 160) }; }
+      return { ok: false, error: "unknown" };
+    });
+    /* ---- gerenciador de tarefas (só no OnlineDesktop OS; lê /proc) ---- */
+    let procs = null;
+    const odPids = () => { try { return app.getAppMetrics().map(m => m.pid).concat([process.pid]); } catch (x) { return [process.pid]; } };
+    ipcMain.handle("od:tasks", async (e, method, args) => {
+      if (!main(e) || typeof method !== "string") return { ok: false, error: "denied" };
+      if (!sys.osMode || process.platform !== "linux") return { ok: false, error: "notos" };
+      args = Array.isArray(args) ? args : [];
+      procs = procs || createProcs({ protect: odPids });
+      try {
+        if (method === "sample") {
+          const s = procs.sample(), own = new Set(odPids()), roots = nat ? nat.roots() : [], ix = procs.index(s.list);
+          const tabOf = new Map(); for (const r of roots) for (const p of r.pids) { tabOf.set(p, r); for (const d of procs.descendants(p, s.list)) if (!tabOf.has(d)) tabOf.set(d, r); }
+          const apps = [{ id: "od", name: "OnlineDesktop", od: true, pids: [...own], cpu: 0, rss: 0, threads: 0 }].concat(roots.map(r => ({ id: r.tab, name: r.name, tab: r.tab, pids: [], cpu: 0, rss: 0, threads: 0, root: r.pids[0] })));
+          const byId = new Map(apps.map(a => [a.id, a]));
+          const list = s.list.map(p => {
+            const r = tabOf.get(p.pid), a = own.has(p.pid) ? byId.get("od") : r ? byId.get(r.tab) : null;
+            if (a) { a.cpu += p.cpu; a.rss += p.rss; a.threads += p.threads; if (!a.pids.includes(p.pid)) a.pids.push(p.pid); }
+            return { pid: p.pid, ppid: p.ppid, name: p.name, cmd: p.cmd.slice(0, 200), state: p.state, cpu: p.cpu, rss: p.rss, threads: p.threads, nice: p.nice, uid: p.uid, ior: Math.round(p.ior), iow: Math.round(p.iow), kernel: p.kernel, zombie: p.zombie, app: a ? a.id : "" };
+          });
+          for (const a of apps) a.cpu = Math.round(a.cpu * 10) / 10;
+          return { ok: true, data: { at: s.at, sys: s.sys, list, apps, me: process.getuid ? process.getuid() : -1 } };
+        }
+        if (method === "kill") { const pid = Number(args[0]); if (!Number.isInteger(pid)) return { ok: false, error: "bad" }; return { ok: true, data: await procs.kill(pid, args[1] === "kill" ? "kill" : "term") }; }
+        if (method === "pause" || method === "resume") { const pid = Number(args[0]); if (!Number.isInteger(pid)) return { ok: false, error: "bad" }; return { ok: true, data: procs.signal(pid, method) }; }
+        if (method === "killTab") {
+          const id = String(args[0] || ""), force = args[1] === "kill", r = nat && nat.roots().find(x => x.tab === id); if (!r) return { ok: false, error: "gone" };
+          const res = []; for (const p of r.pids) res.push(await procs.kill(p, force ? "kill" : "term"));    // a aba do OD mostra "foi fechado" quando as janelas somem const bad = res.find(x => !x.ok && x.error !== "gone");
+          return { ok: true, data: bad || { ok: true, killed: res.flatMap(x => x.killed || []) } };
+        }
+      } catch (err) { return { ok: false, error: "fail", msg: String(err && err.message || err).slice(0, 160) }; }
+      return { ok: false, error: "unknown" };
+    });
+    app.on("before-quit", () => { try { nat && nat.stop(); } catch (x) {} });
+    /* no OS, com programa nativo na frente, F11 do OD não pode pôr a janela do OD em tela cheia (o sway esconderia as janelas flutuantes dos programas) */
+    if (sys.osMode) win_f11_guard = () => natActive;
     ipcMain.handle("od:program-running", e => main(e) ? Object.keys(running).filter(k => running[k].exitCode === null) : []);
     createWindow();
     app.on("activate", () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });

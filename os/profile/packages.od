@@ -1,0 +1,48 @@
+# Pacotes extras do OnlineDesktop OS (somados aos do perfil "releng" do archiso). Uma linha por pacote; # é comentário.
+
+# compositor e base gráfica
+sway
+xorg-xwayland
+mesa
+libva-mesa-driver
+vulkan-swrast
+xdg-utils
+xdg-desktop-portal
+wl-clipboard
+polkit
+sudo
+
+# o que o Electron (o OD) precisa para abrir
+gtk3
+nss
+alsa-lib
+libxss
+libcups
+at-spi2-core
+libxkbcommon
+libdrm
+
+# som, rede, bluetooth, brilho (a ponte do sistema do OD usa wpctl, pactl, nmcli, bluetoothctl e brightnessctl)
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+networkmanager
+bluez
+bluez-utils
+brightnessctl
+
+# fontes (inclui emoji)
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk
+ttf-dejavu
+ttf-liberation
+
+# programas nativos de exemplo para testar as abas do OD (Etapa 4)
+foot
+firefox
+mousepad
+mpv
+htop
+nano

@@ -120,6 +120,7 @@ function wideAllow(str){ return str.split(";").map(x => x.trim()).filter(Boolean
 function ensureFrame(id){
   if(frames[id]) return frames[id];
   const a = appById(id); if(!a) return null;
+  if(a.native && window.ODNative) return ODNative.frame(id, a);   // programa nativo (OS): aba sem iframe, a janela do programa é presa ao retângulo dela
   const el = document.createElement("div"); el.className = "frame"; el.dataset.app = id;
   let note = "";
   if(a.notice === "tafeito" && !st.tfNote){
@@ -142,6 +143,7 @@ function ensureFrame(id){
 function openApp(id){
   if(!appById(id)) return;
   const ap = appById(id);
+  if(ap.native){ if(window.ODNative) ODNative.open(id); return; }
   if(!ap.external && !ap.search){ st.visited = st.visited || []; if(!st.visited.includes(id)){ st.visited.push(id); saveState(); if(window.ODX) ODX.check(); } }
   if(ap.program){ if(window.ODPrograms) ODPrograms.launch(id); return; } // programa do computador: abre na janela dele
   if(ap.needsExt && window.ODEmbedExt && !ODEmbedExt.ok){ ODEmbedExt.gate(id); return; } // precisa da extensão (WhatsApp)
@@ -159,9 +161,10 @@ function activate(id){
   if(id === "home"){ renderHome(); setImmersed(false, true); const h = $("#home"); h.classList.remove("enter"); void h.offsetWidth; h.classList.add("enter"); clearTimeout(h._en); h._en = setTimeout(() => h.classList.remove("enter"), 1600); }   // a animação só toca ao entrar; redesenhos (salvar, conquistas…) não repetem
   else { const f = frames[id]; if(f && f.immersed !== wasImm) setImmersed(f.immersed, true); if(f) setTimeout(() => { try{ f.iframe.contentWindow.focus(); }catch(e){} }, 60); }
   renderTabs(); renderRail(); wallVisible();
+  if(window.ODNative) ODNative.sync();
 }
 function closeTab(id){
-  const f = frames[id]; if(f){ f.el.remove(); delete frames[id]; }
+  const f = frames[id]; if(f){ if(f.native && window.ODNative) ODNative.closed(id); f.el.remove(); delete frames[id]; }
   const i = st.tabs.indexOf(id); st.tabs = st.tabs.filter(x => x !== id);
   if(st.active === id){ const next = st.tabs[Math.min(i, st.tabs.length - 1)]; activate(next || "home"); }
   else { renderTabs(); renderRail(); saveState(); }
@@ -190,12 +193,13 @@ function setImmersed(on, silent){
   $("#imm-title").textContent = on && appById(id) ? appById(id).name : "";
   if(on && !was && !silent){
     const fl = document.createElement("div"); fl.className = "imm-flash"; document.body.appendChild(fl); setTimeout(() => fl.remove(), 800);
-    try{ if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }catch(e){}
+    try{ if(!(f && f.native) && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }catch(e){}
     showImmBar(2600);
   }
   if(!on && was && document.fullscreenElement && !silent){ try{ document.exitFullscreen(); }catch(e){} }
   if(!on) $("#imm-bar").classList.remove("show");
   renderTabs(); wallVisible();
+  if(window.ODNative) ODNative.sync();
   if(f) setTimeout(() => { try{ f.iframe.contentWindow.focus(); }catch(e){} }, 80);
 }
 let immT;
@@ -229,7 +233,7 @@ function showSysMenu(x, y, appId){
   const c = k => CTXS[k][prefs.lang === "en" ? 1 : prefs.lang === "es" ? 2 : 0];
   const id = appId || (st.active !== "home" && frames[st.active] ? st.active : null), ap = id && appById(id);
   const rows = [];
-  if(ap){ rows.push(["reload", c("reload")], ["imm", c("imm")]); if(ap.url) rows.push(["pop", c("pop")]); rows.push(["close", c("close")], "-"); }
+  if(ap){ if(!ap.native) rows.push(["reload", c("reload")]); rows.push(["imm", c("imm")]); if(ap.url) rows.push(["pop", c("pop")]); rows.push(["close", c("close")], "-"); }
   rows.push(["home", c("home")], ["search", c("search") + "  Alt+K"], ["look", c("look")], "-", ["save", c("save") + "  Ctrl+S"], ["stats", c("stats")], ["lock", c("lock") + "  Alt+L"], ["manual", c("manual")]);
   if(!sysMenu){ sysMenu = document.createElement("div"); sysMenu.className = "ctx"; sysMenu.id = "sysctx"; document.body.appendChild(sysMenu);
     sysMenu.addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if(!b) return; const k = b.dataset.sc, a = sysMenu.dataset.app; hideSysMenu();
@@ -282,7 +286,7 @@ function renderHome(){
     ${window.ODHomebar ? ODHomebar.html() : ""}
     ${window.ODX ? ODX.banner() : ""}
     ${contHtml}
-    ${favSection()}${groups}
+    ${favSection()}${groups}${window.ODNative ? ODNative.homeHtml() : ""}
     ${window.ODApps ? ODApps.homeHtml() : ""}
     <section class="sec duo">
       <div class="card"><h3>${esc(t("collection"))}</h3><p>${esc(t("collectionSub"))}</p>
@@ -510,8 +514,9 @@ function openAppearance(){
   const m = prefs.mode;
   openSheet("appearance", head(t("appearance")) + `<div class="sh-body">
     ${window.ODSys ? ODSys.settingsHtml() : ""}
-    ${window.ODNative ? ODNative.settingsHtml() : ""}
     ${window.ODSystem ? ODSystem.settingsHtml() : ""}
+    ${window.ODPerms ? ODPerms.settingsHtml() : ""}
+    ${window.ODUpdate ? ODUpdate.settingsHtml() : ""}
     ${window.ODLite ? ODLite.html() : ""}
     <p class="lbl-h">${esc(t("mode"))}</p>
     <div class="seg">${["light", "dark", "auto"].map(k => `<button class="${m === k ? "on" : ""}" data-act="set-mode" data-mode="${k}">${esc(t(k))}</button>`).join("")}</div>
@@ -716,6 +721,7 @@ function run(act, d){
     case "stats-reset": if(window.ODStats) ODStats.reset(); break;
     case "man-go": ODManual.go(+d.i); break;
     case "lock": closePops(); if(window.ODLock) ODLock.lock(); break;
+    case "tasks": closePops(); if(window.ODTasks && ODTasks.ok()) ODTasks.open(); else if(window.ODSys) ODSys.run("tasks"); break;
     case "pw-change": if(window.ODLock) ODLock.panel("pw"); break;
     default: if(window.ODLockBg && ODLockBg.run(act, d)) break; if(window.ODTerm && ODTerm.runAct(act)) break; if(window.ODManager && ODManager.run(act, d)) break; if(window.ODSystem && ODSystem.run(act, d)) break; if(window.ODApps && ODApps.run(act, d)) break; if(window.ODSys && ODSys.run(act, d)) break; if(window.ODX) ODX.run(act, d);
   }
@@ -735,6 +741,7 @@ $("#restore-file").addEventListener("change", e => { const f = e.target.files[0]
 document.addEventListener("change", e => { if(e.target.id === "intros-opt"){ prefs.intros = e.target.checked; savePrefs(); } if(e.target.id === "apply-apps"){ prefs.applyApps = e.target.checked; savePrefs(); sendPrefs(true); } });
 document.addEventListener("keydown", e => {
   if(e.target.id === "w-name" && e.key === "Enter"){ e.preventDefault(); finishWelcome(); return; }
+  if(e.ctrlKey && e.shiftKey && !e.altKey && e.key === "Escape" && window.ODTasks && ODTasks.ok()){ e.preventDefault(); ODTasks.open(); return; }
   if(e.altKey && !e.ctrlKey && !e.metaKey) shortcut(e.key.toLowerCase(), e);
   if(e.key === "Escape") closePops();
 });
@@ -775,7 +782,7 @@ addEventListener("message", e => {
   if(typeof d.od === "string"){
     if(d.od === "hello"){ sendPrefs(false, id); const ok = shimOk(id, d.shim); if(frames[id]) frames[id].shim = ok; if(ODStore.mode === "memory" && !ok && !appById(id).custom) toast(appById(id).name, location.protocol === "file:" ? "⚠ Você abriu o OnlineDesktop direto do arquivo (file://). O navegador isola os apps nesse modo. Abra por GitHub Pages ou por um servidor local (python3 -m http.server)." : "⚠ O navegador não deixou ligar este app ao armazenamento do sistema; o que ele salvar pode não ir para o seu .odisk.", "warn"); }
     if(d.od === "ctx" && frames[id]){ const r = frames[id].iframe.getBoundingClientRect(), z = r.width / (frames[id].iframe.offsetWidth || r.width) || 1; showSysMenu(r.left + (+d.x || 0) * z, r.top + (+d.y || 0) * z, id); }
-    if(d.od === "key") shortcut(String(d.key));
+    if(d.od === "key"){ if(String(d.key) === "meta" || String(d.key) === "m"){ if(window.ODStart) ODStart.toggle(); } else shortcut(String(d.key)); }
     if(d.od === "notify"){ addNotice({kind:d.kind || "info", app:id, title:String(d.title || appById(id).name).slice(0, 120), text:String(d.text || "").slice(0, 300)}); if(st.active !== id) toast(String(d.title || ""), String(d.text || "")); }
     if(d.od === "unlock") unlock((d.ids || []).filter(x => typeof x === "string"));
     if(d.od === "event") checkAchievements();
@@ -793,6 +800,11 @@ function boot(){
   if(window.ODApps) ODApps.load();
   if(window.ODPrograms) ODPrograms.load();
   if(window.ODSystem && ODSystem.init) ODSystem.init();
+  if(window.ODStart && ODStart.init) ODStart.init();
+  if(window.ODPerms && ODPerms.init) ODPerms.init();
+  if(window.ODUpdate && ODUpdate.init) ODUpdate.init();
+  if(window.ODNative && ODNative.init) ODNative.init();
+  if(window.ODTasks && ODTasks.init) ODTasks.init();
   $("#rail-logo").innerHTML = icon("logo");
   applySkin(); applyLang();
   checkAchievements(true);

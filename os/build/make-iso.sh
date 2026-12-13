@@ -1,0 +1,53 @@
+#!/bin/bash
+# OnlineDesktop OS — monta a ISO. Roda DENTRO de um contêiner "archlinux" (ver .github/workflows/build-iso.yml).
+# Receita: pega o perfil oficial "releng" do archiso, soma os nossos pacotes e arquivos, põe o OD em /opt e chama o mkarchiso.
+set -euo pipefail
+REPO="${REPO:-/work}"; OUT="${OUT:-/out}"; WORK="${WORK:-/tmp/archiso-work}"; PROFILE="${PROFILE:-/tmp/od-profile}"; RELENG="${RELENG:-/usr/share/archiso/configs/releng}"
+VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$REPO/desktop/package.json" | head -1)"
+[ -n "$VERSION" ] || { echo "não achei a versão em desktop/package.json" >&2; exit 1; }
+OD_DIR="$REPO/os/build/out/onlinedesktop"
+[ -x "$OD_DIR/OnlineDesktop" ] || { echo "falta o app empacotado em $OD_DIR (rode antes: cd desktop && npm install && npm run pack:linux)" >&2; exit 1; }
+
+echo "==> instalando o archiso"
+pacman -Syu --noconfirm --needed archiso
+
+echo "==> perfil base (releng)"
+rm -rf "$PROFILE"; cp -r "$RELENG" "$PROFILE"
+AR="$PROFILE/airootfs"
+
+echo "==> pacotes"
+{ cat "$PROFILE/packages.x86_64"; grep -v '^[[:space:]]*#' "$REPO/os/profile/packages.od" | grep -v '^[[:space:]]*$'; } | awk '!seen[$0]++' > "$PROFILE/packages.new"
+mv "$PROFILE/packages.new" "$PROFILE/packages.x86_64"
+
+echo "==> arquivos do OnlineDesktop OS"
+cp -a "$REPO/os/profile/airootfs/." "$AR/"
+install -Dm644 "$REPO/desktop/os/sway-od.conf" "$AR/etc/sway/od.conf"
+mkdir -p "$AR/opt"; rm -rf "$AR/opt/onlinedesktop"; cp -a "$OD_DIR" "$AR/opt/onlinedesktop"
+printf 'NAME="OnlineDesktop OS"\nVERSION="%s"\n' "$VERSION" > "$AR/etc/od-release"
+
+echo "==> tirando do releng o que não queremos (root autologin, ssh, networkd, mensagem de boas-vindas)"
+rm -f "$AR/etc/motd" "$AR/root/.automated_script.sh" "$AR/etc/ssh/sshd_config.d/10-archiso.conf"
+rm -f "$AR"/etc/systemd/system/multi-user.target.wants/{sshd,systemd-networkd,iwd}.service
+rm -f "$AR"/etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service
+rm -f "$AR"/etc/systemd/system/sockets.target.wants/systemd-networkd.socket
+rm -f "$AR"/etc/systemd/system/dbus-org.freedesktop.network1.service "$AR"/etc/systemd/system/dbus-org.freedesktop.resolve1.service 2>/dev/null || true
+rm -rf "$AR/etc/systemd/network"
+
+echo "==> serviços ligados no boot (NetworkManager e bluetooth)"
+W="$AR/etc/systemd/system/multi-user.target.wants"; mkdir -p "$W"
+for u in NetworkManager.service bluetooth.service; do ln -sf "/usr/lib/systemd/system/$u" "$W/$u"; done
+
+echo "==> nome e permissões"
+sed -i -e 's/^iso_name=.*/iso_name="onlinedesktop-os"/' -e 's/^iso_application=.*/iso_application="OnlineDesktop OS"/' -e 's/^iso_publisher=.*/iso_publisher="OnlineDesktop"/' "$PROFILE/profiledef.sh"
+{
+  echo; echo "# --- OnlineDesktop OS ---"; echo "file_permissions+=("
+  while read -r p m _; do case "$p" in ''|\#*) continue;; esac; printf '  ["%s"]="%s"\n' "$p" "$m"; done < "$REPO/os/profile/file_permissions.txt"
+  echo ")"
+} >> "$PROFILE/profiledef.sh"
+# nome no menu de boot (só o texto visível; os parâmetros do kernel não são tocados)
+for f in "$PROFILE"/syslinux/*.cfg "$PROFILE"/efiboot/loader/entries/*.conf "$PROFILE"/grub/*.cfg; do [ -f "$f" ] && sed -i 's/Arch Linux install medium/OnlineDesktop OS/g; s/Arch Linux/OnlineDesktop OS/g' "$f"; done
+
+echo "==> mkarchiso"
+mkdir -p "$OUT"; rm -rf "$WORK"
+mkarchiso -v -w "$WORK" -o "$OUT" "$PROFILE"
+ls -lh "$OUT"

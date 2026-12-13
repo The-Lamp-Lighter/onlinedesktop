@@ -106,6 +106,55 @@ window.ODManualApps = {
 <li><b>Energia:</b> bateria e os botões de energia. Desligar e reiniciar pedem <b>um segundo toque para confirmar</b> e o OD <b>salva o seu disco antes</b>.</li>
 <li><b>Teclado</b> (layout), <b>Data e hora</b> (fuso horário) e <b>Sobre</b> (versão, memória, disco).</li></ul>
 <p><b>Cuidados:</b> o que o computador não tem não aparece (um PC sem Wi-Fi não mostra Wi-Fi, uma máquina virtual não mostra brilho). Desligar, reiniciar e suspender só funcionam no <b>OnlineDesktop OS</b>: no app comum ficam desativados para não desligar o seu computador sem querer. No Windows, por enquanto, só a bateria aparece. No navegador comum nada disso existe.</p>`],
+["🪟","Menu Iniciar (tecla Meta)",`<p>Toque na tecla <b>Meta</b> (a do logotipo do Windows, ou <b>Super</b> no Linux) para abrir o <b>menu Iniciar</b> do OnlineDesktop. Toque de novo, aperte <b>Esc</b> ou clique fora para fechar. Também abre com um clique no <b>logo</b> do OD (canto de cima da barra lateral) ou com <b>Alt + M</b>.</p>
+<ul><li><b>Sua foto e nome</b> ficam no topo: clique neles para abrir a edição do <b>perfil</b> (foto, nome, moldura).</li>
+<li>Ao lado, os botões <b>Configurações</b>, <b>Bloquear</b> e <b>Energia</b> (Bloquear, Sair e, no OnlineDesktop OS, Suspender, Reiniciar e Desligar, com segundo toque para confirmar).</li>
+<li><b>Busca:</b> comece a digitar e o menu filtra apps e ações. As setas escolhem e o <b>Enter</b> abre.</li>
+<li><b>Fixados</b> (as estrelas ★ dos apps), <b>Abertos agora</b> e <b>Todos os apps</b> por grupo. Passe o mouse num app para fixar ou desafixar.</li>
+<li>Na lateral: atalhos para Início, Arquivos, Configurações, Central do sistema, seu disco, Coleção, Claro/escuro, Tela cheia e Manual, e o resumo de Wi-Fi, som e bateria.</li></ul>
+<p><b>No Windows:</b> a tecla Meta também abre o menu Iniciar do próprio Windows, que fica por cima. Use o clique no logo ou <b>Alt + M</b>. No OnlineDesktop OS a tecla Meta abre só o menu do OD.</p>`],
+["💻","Modo sistema: primeiro boot, arquivos e levar seus dados",`<p>No <b>OnlineDesktop OS</b> (a distro) o OD é o próprio sistema. Isto muda em três pontos:</p>
+<h4>Primeiro boot e entrada</h4>
+<ul><li>Na primeira vez aparece o <b>assistente</b>: idioma, fuso horário e teclado, e depois o seu <b>usuário</b> (nome, avatar e senha).</li>
+<li>Nas próximas vezes a tela de entrada pede <b>só a senha</b>. A senha destranca o arquivo do sistema (perfil, ajustes e dados dos apps), criptografado de verdade.</li>
+<li>O sistema <b>salva sozinho</b> no disco do computador. Esqueceu a senha? Ela não pode ser recuperada, mas “Esqueci a senha” deixa <b>apagar só os dados do sistema do OD</b> e criar um usuário novo: seus arquivos em disco <b>não são apagados</b> e uma cópia do sistema antigo fica guardada.</li></ul>
+<h4>Arquivos reais</h4>
+<ul><li>O app <b>Arquivos</b> mostra as pastas e arquivos <b>de verdade</b> do computador (Documentos, Imagens, Músicas…). O que você cria, renomeia ou move ali já é feito no disco, e o que mudar por fora aparece sozinho.</li>
+<li><b>Excluir</b> manda para a <b>Lixeira</b> (dá para restaurar). Botão direito num arquivo: <b>Abrir com o sistema</b>. Arquivos que começam com ponto ficam escondidos e atalhos (links) para fora da sua pasta são ignorados, por segurança.</li></ul>
+<h4>Levar seus dados</h4>
+<ul><li><b>Seu disco › Exportar tudo (.odisk):</b> junta o sistema e seus arquivos (até 1 GB) em um único .odisk protegido por uma senha que você escolhe, salvo na pasta <b>Exportados</b>.</li>
+<li><b>Seu disco › Importar de um .odisk:</b> traz um .odisk da versão web ou de outro computador. Você escolhe copiar os arquivos (para <b>Importados</b>) e/ou os dados do sistema (perfil, ajustes, apps), que substituem os atuais.</li></ul>`],
+["🔐","Permissões dos apps",`<p>No <b>aplicativo de desktop</b> e no <b>OnlineDesktop OS</b>, quando um app ou site pede <b>câmera, microfone, localização, notificações, compartilhar a tela</b> e similares, o OD <b>pergunta com o nome do app</b>.</p>
+<ul><li>Marque <b>Lembrar minha escolha</b> para não perguntar de novo.</li>
+<li>Em <b>Configurações › Permissões dos apps</b> você vê tudo o que permitiu ou negou e pode <b>remover</b> qualquer resposta, ou esquecer todas.</li>
+<li>Cada app tem as suas: permitir no Foco não permite no Diário.</li></ul>`],
+["⬆️","Atualizações seguras",`<p>No <b>aplicativo de desktop</b> e no <b>OnlineDesktop OS</b>, <b>Configurações › Atualizações</b> atualiza o OD sem baixar o app inteiro de novo.</p>
+<ul><li>Informe o <b>endereço do site</b> onde você publica o OD (ex.: seu GitHub Pages) e toque em <b>Procurar atualização</b>.</li>
+<li>O OD baixa <b>só o que mudou</b> e <b>confere cada arquivo</b> contra uma lista (o arquivo <code>update-manifest.json</code>, que vai junto na atualização). Se algo não bater, <b>nada é instalado</b>.</li>
+<li>Depois você toca em <b>Reiniciar e instalar</b>. A versão nova precisa iniciar sem erros; se não conseguir, o OD <b>volta sozinho para a anterior</b> e avisa. Também dá para <b>Voltar para a versão anterior</b> quando quiser.</li>
+<li>Endereços só <b>https</b> (ou localhost). Atualizações mudam o OD em si; o programa do app (Electron) muda raramente e é baixado à parte.</li></ul>`],
+["📊","Gerenciador de tarefas",`<p>No <b>OnlineDesktop OS</b>, abra com <b>Ctrl + Shift + Esc</b>, pelo menu Iniciar (busque "tarefas") ou pelo atalho <b>Ctrl + Shift + Esc</b> do sistema, mesmo com um programa na frente.</p>
+<ul><li><b>Resumo no topo:</b> CPU, memória, troca (swap), carga e tempo ligado, atualizados a cada 1,5 s.</li>
+<li><b>Aplicativos:</b> o próprio OD, os apps web abertos e cada programa nativo, com CPU, memória e threads somados. <b>Ir para</b> abre a aba dele.</li>
+<li><b>Processos:</b> todos os processos reais (por padrão só os seus). Filtre por nome ou PID, clique no título da coluna para ordenar. <b>Pausar</b> congela o processo e <b>Continuar</b> solta.</li>
+<li><b>Desempenho:</b> gráficos de CPU e memória do último 1 min e meio, e os 6 que mais consomem.</li></ul>
+<h4>Encerrar e Forçar (como no Linux)</h4>
+<ul><li><b>Encerrar</b> manda um pedido educado (SIGTERM) ao processo e a tudo que ele abriu. Programas saudáveis fecham sozinhos.</li>
+<li><b>Forçar</b> (pede um segundo toque) <b>congela a árvore inteira</b> (SIGSTOP) e depois <b>mata todos de uma vez</b> (SIGKILL), que o programa não consegue ignorar. Como o pai é congelado antes, nada renasce. Não depende do programa responder.</li>
+<li><b>Protegidos</b> (o OD recusa, com o motivo): o processo 1, threads do kernel, o próprio OD e quem o iniciou, e processos críticos do sistema (systemd, sway, NetworkManager…), porque derrubariam a sessão.</li>
+<li><b>Zumbi:</b> já está morto e só falta o pai "recolher". Não adianta matar; encerre o pai (o OD diz qual é).</li>
+<li><b>Estado "esperando disco" (D):</b> preso no kernel, geralmente disco ou rede travados. Nem o SIGKILL sai até o kernel liberar.</li></ul>
+<p>Só funciona no OnlineDesktop OS. Quando você mata um programa nativo, a aba dele avisa que foi fechado e oferece "Abrir de novo".</p>`],
+["🧩","Programas do sistema dentro das abas",`<p>No <b>OnlineDesktop OS</b>, os programas instalados no computador (Blender, navegador, jogos…) aparecem no <b>menu Iniciar</b> e na <b>Início</b>, na seção <b>Programas do sistema</b>. Clique para abrir.</p>
+<ul><li>O programa abre <b>sempre em uma aba nova</b> do OD, ocupando exatamente a área da aba.</li>
+<li>Ele <b>não sai da aba</b>: não dá para arrastar, soltar, minimizar nem redimensionar a janela dele. A única mudança de tamanho é a <b>tela cheia</b>: botão <b>Imersão</b> ou <b>Super + F</b> (o mesmo atalho sai da tela cheia).</li>
+<li>Janelas extras do programa (avisos, escolher arquivo) aparecem <b>centralizadas dentro da mesma aba</b>.</li>
+<li>Se o programa fechar ou travar, a aba avisa e oferece <b>Abrir de novo</b>. Fechar a aba encerra o programa.</li>
+<li>Qualquer janela que apareça sem o OD ter aberto vira uma <b>aba nova</b> automaticamente: nada fica solto na tela.</li>
+<li>Quando o OD mostra um menu ou uma janela por cima (menu Iniciar, Configurações), o programa some por um instante para o menu aparecer, e volta ao fechar.</li></ul>
+<h4>Atalhos que funcionam com o programa na frente</h4>
+<ul><li><b>Super + Espaço</b> ou <b>Alt + M</b>: menu Iniciar. <b>Super + H</b>: Início. <b>Super + Tab</b> (e Shift): próxima/anterior aba. <b>Super + Q</b>: fecha a aba. <b>Super + F</b>: tela cheia.</li></ul>
+<p>Só funciona no OnlineDesktop OS. No app comum, os programas continuam abrindo na janela deles.</p>`],
 ["🎮","Programas do computador",`<p>No <b>aplicativo de desktop</b> você pode colocar <b>Blender, jogos ou qualquer programa</b> do computador como um app do OnlineDesktop.</p>
 <ol><li>Abra <b>Configurações › Gerenciar apps</b> e, em <b>Programas do computador</b>, clique em <b>+ Adicionar programa</b>.</li>
 <li>Escolha o arquivo (<code>blender.exe</code>, o <code>.exe</code> do jogo, um atalho…). O OnlineDesktop usa o <b>ícone real</b> do programa.</li>
@@ -236,6 +285,55 @@ window.ODManualApps = {
 <li><b>Power:</b> battery and power buttons. Shut down and restart ask for <b>a second tap to confirm</b> and OD <b>saves your disk first</b>.</li>
 <li><b>Keyboard</b> (layout), <b>Date &amp; time</b> (time zone) and <b>About</b> (version, memory, disk).</li></ul>
 <p><b>Good to know:</b> whatever the computer doesn't have is hidden (a PC without Wi-Fi shows no Wi-Fi, a virtual machine shows no brightness). Shut down, restart and sleep only work in <b>OnlineDesktop OS</b>: in the regular app they stay off so your computer isn't switched off by accident. On Windows, for now, only the battery shows. None of this exists in a regular browser.</p>`],
+["🪟","Start menu (Meta key)",`<p>Tap the <b>Meta</b> key (the Windows logo key, or <b>Super</b> on Linux) to open OnlineDesktop's <b>Start menu</b>. Tap again, press <b>Esc</b> or click outside to close it. It also opens by clicking the OD <b>logo</b> (top of the side bar) or with <b>Alt + M</b>.</p>
+<ul><li><b>Your photo and name</b> are at the top: click them to edit your <b>profile</b> (photo, name, frame).</li>
+<li>Next to them: <b>Settings</b>, <b>Lock</b> and <b>Power</b> (Lock, Sign out and, on OnlineDesktop OS, Sleep, Restart and Shut down, with a second tap to confirm).</li>
+<li><b>Search:</b> start typing and the menu filters apps and actions. Arrows choose and <b>Enter</b> opens.</li>
+<li><b>Pinned</b> (the ★ of apps), <b>Open now</b> and <b>All apps</b> by group. Hover an app to pin or unpin it.</li>
+<li>On the side: shortcuts to Home, Files, Settings, System center, your disk, Collection, Light/dark, Full screen and Manual, plus a Wi-Fi, sound and battery summary.</li></ul>
+<p><b>On Windows:</b> the Meta key also opens Windows' own Start menu, which sits on top. Use the logo click or <b>Alt + M</b>. On OnlineDesktop OS the Meta key opens only OD's menu.</p>`],
+["💻","System mode: first boot, files and moving your data",`<p>On <b>OnlineDesktop OS</b> (the distro) OD is the system itself. Three things change:</p>
+<h4>First boot and sign-in</h4>
+<ul><li>The first time, the <b>setup</b> appears: language, time zone and keyboard, then your <b>user</b> (name, avatar and password).</li>
+<li>Next times the sign-in screen asks <b>only for the password</b>. It unlocks the system file (profile, settings and app data), truly encrypted.</li>
+<li>The system <b>saves by itself</b> to the computer's disk. Forgot the password? It can't be recovered, but “Forgot password” lets you <b>erase only OD's system data</b> and create a new user: your files on disk are <b>not deleted</b> and a copy of the old system is kept.</li></ul>
+<h4>Real files</h4>
+<ul><li>The <b>Files</b> app shows the computer's <b>real</b> folders and files (Documents, Images, Music…). What you create, rename or move there is done on disk, and changes made outside show up by themselves.</li>
+<li><b>Delete</b> sends to the <b>Trash</b> (you can restore). Right-click a file: <b>Open with the system</b>. Files starting with a dot are hidden and shortcuts (links) leaving your folder are ignored, for safety.</li></ul>
+<h4>Moving your data</h4>
+<ul><li><b>Your disk › Export everything (.odisk):</b> bundles the system and your files (up to 1 GB) into one .odisk protected by a password you choose, saved in the <b>Exported</b> folder.</li>
+<li><b>Your disk › Import from a .odisk:</b> brings in a .odisk from the web version or another computer. You choose to copy the files (into <b>Imported</b>) and/or the system data (profile, settings, apps), which replace the current ones.</li></ul>`],
+["🔐","App permissions",`<p>In the <b>desktop app</b> and on <b>OnlineDesktop OS</b>, when an app or site asks for the <b>camera, microphone, location, notifications, screen sharing</b> and the like, OD <b>asks you with the app's name</b>.</p>
+<ul><li>Tick <b>Remember my choice</b> so it doesn't ask again.</li>
+<li>In <b>Settings › App permissions</b> you see everything you allowed or denied and can <b>remove</b> any answer, or forget them all.</li>
+<li>Each app has its own: allowing in Focus doesn't allow in Journal.</li></ul>`],
+["⬆️","Safe updates",`<p>In the <b>desktop app</b> and on <b>OnlineDesktop OS</b>, <b>Settings › Updates</b> updates OD without downloading the whole app again.</p>
+<ul><li>Enter the <b>site address</b> where you publish OD (e.g. your GitHub Pages) and tap <b>Check for updates</b>.</li>
+<li>OD downloads <b>only what changed</b> and <b>checks every file</b> against a list (the <code>update-manifest.json</code> file, which ships with the update). If anything doesn't match, <b>nothing is installed</b>.</li>
+<li>Then you tap <b>Restart and install</b>. The new version must start without errors; if it can't, OD <b>goes back to the previous one by itself</b> and tells you. You can also <b>Go back to the previous version</b> any time.</li>
+<li>Only <b>https</b> addresses (or localhost). Updates change OD itself; the app program (Electron) rarely changes and is downloaded separately.</li></ul>`],
+["📊","Task manager",`<p>On <b>OnlineDesktop OS</b>, open it with <b>Ctrl + Shift + Esc</b>, from the Start menu (search "task"), or the system-wide <b>Ctrl + Shift + Esc</b> shortcut, even with a program in front.</p>
+<ul><li><b>Summary on top:</b> CPU, memory, swap, load and uptime, refreshed every 1.5 s.</li>
+<li><b>Apps:</b> OD itself, open web apps and each native program, with CPU, memory and threads summed up. <b>Go to</b> opens its tab.</li>
+<li><b>Processes:</b> every real process (by default only yours). Filter by name or PID, click a column header to sort. <b>Pause</b> freezes a process and <b>Resume</b> releases it.</li>
+<li><b>Performance:</b> CPU and memory charts for the last minute and a half, and the top 6 consumers.</li></ul>
+<h4>End and Force (the Linux way)</h4>
+<ul><li><b>End</b> sends a polite request (SIGTERM) to the process and everything it started. Healthy programs close by themselves.</li>
+<li><b>Force</b> (asks for a second tap) <b>freezes the whole tree</b> (SIGSTOP) and then <b>kills everything at once</b> (SIGKILL), which a program can't ignore. Since the parent is frozen first, nothing respawns. It doesn't depend on the program answering.</li>
+<li><b>Protected</b> (OD refuses, with the reason): process 1, kernel threads, OD itself and what started it, and critical system processes (systemd, sway, NetworkManager…), because they'd take the session down.</li>
+<li><b>Zombie:</b> already dead, only waiting for its parent to "collect" it. Killing it does nothing; end the parent (OD tells you which).</li>
+<li><b>"Waiting on disk" (D) state:</b> stuck in the kernel, usually a stuck disk or network. Even SIGKILL only works once the kernel lets go.</li></ul>
+<p>Only on OnlineDesktop OS. When you kill a native program, its tab says it was closed and offers "Open again".</p>`],
+["🧩","System programs inside tabs",`<p>On <b>OnlineDesktop OS</b>, the programs installed on the computer (Blender, a browser, games…) show up in the <b>Start menu</b> and on <b>Home</b>, in the <b>System programs</b> section. Click to open.</p>
+<ul><li>The program <b>always opens in a new OD tab</b>, filling exactly the tab's area.</li>
+<li>It <b>never leaves the tab</b>: you can't drag, detach, minimize or resize its window. The only size change is <b>full screen</b>: the <b>Immersion</b> button or <b>Super + F</b> (the same shortcut leaves full screen).</li>
+<li>Extra program windows (alerts, file pickers) appear <b>centered inside the same tab</b>.</li>
+<li>If the program closes or crashes, the tab tells you and offers <b>Open again</b>. Closing the tab ends the program.</li>
+<li>Any window that shows up without OD opening it becomes a <b>new tab</b> automatically: nothing is left floating on the screen.</li>
+<li>When OD shows a menu or window on top (Start menu, Settings), the program briefly steps aside so the menu shows, and comes back when it closes.</li></ul>
+<h4>Shortcuts that work with a program in front</h4>
+<ul><li><b>Super + Space</b> or <b>Alt + M</b>: Start menu. <b>Super + H</b>: Home. <b>Super + Tab</b> (and Shift): next/previous tab. <b>Super + Q</b>: close the tab. <b>Super + F</b>: full screen.</li></ul>
+<p>Only on OnlineDesktop OS. In the regular app, programs keep opening in their own window.</p>`],
 ["🎮","Computer programs",`<p>In the <b>desktop app</b> you can add <b>Blender, games or any program</b> as an OnlineDesktop app.</p>
 <ol><li>Open <b>Settings › Manage apps</b> and, under <b>Computer programs</b>, click <b>+ Add program</b>.</li>
 <li>Pick the file (<code>blender.exe</code>, the game's <code>.exe</code>, a shortcut…). OnlineDesktop uses the program's <b>real icon</b>.</li>
@@ -366,6 +464,55 @@ window.ODManualApps = {
 <li><b>Energía:</b> batería y botones de energía. Apagar y reiniciar piden <b>un segundo toque para confirmar</b> y OD <b>guarda tu disco antes</b>.</li>
 <li><b>Teclado</b> (distribución), <b>Fecha y hora</b> (zona horaria) y <b>Acerca de</b> (versión, memoria, disco).</li></ul>
 <p><b>Ten en cuenta:</b> lo que el ordenador no tiene no aparece (un PC sin Wi-Fi no muestra Wi-Fi, una máquina virtual no muestra brillo). Apagar, reiniciar y suspender solo funcionan en <b>OnlineDesktop OS</b>: en la aplicación normal quedan desactivados para no apagar tu ordenador por error. En Windows, por ahora, solo aparece la batería. Nada de esto existe en un navegador normal.</p>`],
+["🪟","Menú Inicio (tecla Meta)",`<p>Toca la tecla <b>Meta</b> (la del logo de Windows, o <b>Super</b> en Linux) para abrir el <b>menú Inicio</b> de OnlineDesktop. Toca de nuevo, pulsa <b>Esc</b> o haz clic fuera para cerrarlo. También se abre con un clic en el <b>logo</b> de OD (arriba de la barra lateral) o con <b>Alt + M</b>.</p>
+<ul><li><b>Tu foto y nombre</b> están arriba: haz clic para editar tu <b>perfil</b> (foto, nombre, marco).</li>
+<li>Al lado: <b>Configuración</b>, <b>Bloquear</b> y <b>Energía</b> (Bloquear, Salir y, en OnlineDesktop OS, Suspender, Reiniciar y Apagar, con un segundo toque para confirmar).</li>
+<li><b>Búsqueda:</b> empieza a escribir y el menú filtra apps y acciones. Las flechas eligen y <b>Enter</b> abre.</li>
+<li><b>Fijados</b> (las ★ de las apps), <b>Abiertos ahora</b> y <b>Todas las apps</b> por grupo. Pasa el ratón sobre una app para fijarla o quitarla.</li>
+<li>En el lateral: atajos a Inicio, Archivos, Configuración, Centro del sistema, tu disco, Colección, Claro/oscuro, Pantalla completa y Manual, y el resumen de Wi-Fi, sonido y batería.</li></ul>
+<p><b>En Windows:</b> la tecla Meta también abre el menú Inicio de Windows, que queda encima. Usa el clic en el logo o <b>Alt + M</b>. En OnlineDesktop OS la tecla Meta abre solo el menú de OD.</p>`],
+["💻","Modo sistema: primer arranque, archivos y llevar tus datos",`<p>En <b>OnlineDesktop OS</b> (la distro) OD es el propio sistema. Cambian tres cosas:</p>
+<h4>Primer arranque y entrada</h4>
+<ul><li>La primera vez aparece el <b>asistente</b>: idioma, zona horaria y teclado, y luego tu <b>usuario</b> (nombre, avatar y contraseña).</li>
+<li>Las siguientes veces la pantalla de entrada pide <b>solo la contraseña</b>. Ella desbloquea el archivo del sistema (perfil, ajustes y datos de las apps), cifrado de verdad.</li>
+<li>El sistema <b>guarda solo</b> en el disco del equipo. ¿Olvidaste la contraseña? No se puede recuperar, pero “Olvidé la contraseña” permite <b>borrar solo los datos del sistema de OD</b> y crear un usuario nuevo: tus archivos en disco <b>no se borran</b> y se guarda una copia del sistema antiguo.</li></ul>
+<h4>Archivos reales</h4>
+<ul><li>La app <b>Archivos</b> muestra las carpetas y archivos <b>de verdad</b> del equipo (Documentos, Imágenes, Música…). Lo que creas, renombras o mueves allí se hace en el disco, y lo que cambie por fuera aparece solo.</li>
+<li><b>Eliminar</b> manda a la <b>Papelera</b> (se puede restaurar). Clic derecho en un archivo: <b>Abrir con el sistema</b>. Los archivos que empiezan con punto quedan ocultos y los accesos directos (enlaces) fuera de tu carpeta se ignoran, por seguridad.</li></ul>
+<h4>Llevar tus datos</h4>
+<ul><li><b>Tu disco › Exportar todo (.odisk):</b> junta el sistema y tus archivos (hasta 1 GB) en un único .odisk protegido por una contraseña que eliges, guardado en la carpeta <b>Exportados</b>.</li>
+<li><b>Tu disco › Importar de un .odisk:</b> trae un .odisk de la versión web o de otro equipo. Eliges copiar los archivos (a <b>Importados</b>) y/o los datos del sistema (perfil, ajustes, apps), que reemplazan los actuales.</li></ul>`],
+["🔐","Permisos de las apps",`<p>En la <b>aplicación de escritorio</b> y en <b>OnlineDesktop OS</b>, cuando una app o sitio pide <b>cámara, micrófono, ubicación, notificaciones, compartir pantalla</b> y similares, OD <b>pregunta con el nombre de la app</b>.</p>
+<ul><li>Marca <b>Recordar mi elección</b> para no volver a preguntar.</li>
+<li>En <b>Configuración › Permisos de las apps</b> ves todo lo que permitiste o negaste y puedes <b>quitar</b> cualquier respuesta, u olvidarlas todas.</li>
+<li>Cada app tiene los suyos: permitir en Foco no permite en el Diario.</li></ul>`],
+["⬆️","Actualizaciones seguras",`<p>En la <b>aplicación de escritorio</b> y en <b>OnlineDesktop OS</b>, <b>Configuración › Actualizaciones</b> actualiza OD sin descargar toda la app otra vez.</p>
+<ul><li>Indica la <b>dirección del sitio</b> donde publicas OD (p. ej. tu GitHub Pages) y toca <b>Buscar actualización</b>.</li>
+<li>OD descarga <b>solo lo que cambió</b> y <b>comprueba cada archivo</b> contra una lista (el archivo <code>update-manifest.json</code>, que va con la actualización). Si algo no coincide, <b>no se instala nada</b>.</li>
+<li>Luego tocas <b>Reiniciar e instalar</b>. La versión nueva debe iniciar sin errores; si no puede, OD <b>vuelve solo a la anterior</b> y te avisa. También puedes <b>Volver a la versión anterior</b> cuando quieras.</li>
+<li>Solo direcciones <b>https</b> (o localhost). Las actualizaciones cambian OD en sí; el programa de la app (Electron) cambia poco y se descarga aparte.</li></ul>`],
+["📊","Administrador de tareas",`<p>En <b>OnlineDesktop OS</b>, ábrelo con <b>Ctrl + Shift + Esc</b>, desde el menú Inicio (busca "tareas") o con el atajo <b>Ctrl + Shift + Esc</b> del sistema, incluso con un programa al frente.</p>
+<ul><li><b>Resumen arriba:</b> CPU, memoria, intercambio (swap), carga y tiempo encendido, cada 1,5 s.</li>
+<li><b>Aplicaciones:</b> el propio OD, las apps web abiertas y cada programa nativo, con CPU, memoria e hilos sumados. <b>Ir a</b> abre su pestaña.</li>
+<li><b>Procesos:</b> todos los procesos reales (por defecto solo los tuyos). Filtra por nombre o PID, haz clic en el título de la columna para ordenar. <b>Pausar</b> congela el proceso y <b>Continuar</b> lo suelta.</li>
+<li><b>Rendimiento:</b> gráficos de CPU y memoria del último minuto y medio, y los 6 que más consumen.</li></ul>
+<h4>Terminar y Forzar (a la manera de Linux)</h4>
+<ul><li><b>Terminar</b> envía una petición educada (SIGTERM) al proceso y a todo lo que abrió. Los programas sanos se cierran solos.</li>
+<li><b>Forzar</b> (pide un segundo toque) <b>congela todo el árbol</b> (SIGSTOP) y luego <b>mata todo de una vez</b> (SIGKILL), que el programa no puede ignorar. Como el padre se congela primero, nada renace. No depende de que el programa responda.</li>
+<li><b>Protegidos</b> (OD se niega y dice el motivo): el proceso 1, hilos del kernel, el propio OD y quien lo inició, y procesos críticos del sistema (systemd, sway, NetworkManager…), porque tumbarían la sesión.</li>
+<li><b>Zombi:</b> ya murió y solo falta que el padre lo "recoja". Matarlo no sirve; termina al padre (OD te dice cuál).</li>
+<li><b>Estado "esperando disco" (D):</b> atascado en el kernel, normalmente disco o red colgados. Ni SIGKILL sale hasta que el kernel lo suelte.</li></ul>
+<p>Solo en OnlineDesktop OS. Al matar un programa nativo, su pestaña avisa que se cerró y ofrece "Abrir de nuevo".</p>`],
+["🧩","Programas del sistema dentro de las pestañas",`<p>En <b>OnlineDesktop OS</b>, los programas instalados en el equipo (Blender, un navegador, juegos…) aparecen en el <b>menú Inicio</b> y en <b>Inicio</b>, en la sección <b>Programas del sistema</b>. Haz clic para abrir.</p>
+<ul><li>El programa se abre <b>siempre en una pestaña nueva</b> de OD, ocupando exactamente el área de la pestaña.</li>
+<li><b>No sale de la pestaña</b>: no se puede arrastrar, soltar, minimizar ni redimensionar su ventana. El único cambio de tamaño es la <b>pantalla completa</b>: botón <b>Inmersión</b> o <b>Super + F</b> (el mismo atajo sale de ella).</li>
+<li>Las ventanas extra del programa (avisos, elegir archivo) aparecen <b>centradas dentro de la misma pestaña</b>.</li>
+<li>Si el programa se cierra o se cuelga, la pestaña avisa y ofrece <b>Abrir de nuevo</b>. Cerrar la pestaña termina el programa.</li>
+<li>Cualquier ventana que aparezca sin que OD la haya abierto se vuelve una <b>pestaña nueva</b> automáticamente: nada queda suelto en la pantalla.</li>
+<li>Cuando OD muestra un menú o ventana encima (menú Inicio, Configuración), el programa se aparta un instante para que se vea el menú, y vuelve al cerrarlo.</li></ul>
+<h4>Atajos que funcionan con un programa al frente</h4>
+<ul><li><b>Super + Espacio</b> o <b>Alt + M</b>: menú Inicio. <b>Super + H</b>: Inicio. <b>Super + Tab</b> (y Shift): pestaña siguiente/anterior. <b>Super + Q</b>: cierra la pestaña. <b>Super + F</b>: pantalla completa.</li></ul>
+<p>Solo en OnlineDesktop OS. En la aplicación normal, los programas siguen abriéndose en su propia ventana.</p>`],
 ["🎮","Programas del ordenador",`<p>En la <b>aplicación de escritorio</b> puedes añadir <b>Blender, juegos o cualquier programa</b> como una app de OnlineDesktop.</p>
 <ol><li>Abre <b>Ajustes › Gestionar apps</b> y, en <b>Programas del ordenador</b>, pulsa <b>+ Añadir programa</b>.</li>
 <li>Elige el archivo (<code>blender.exe</code>, el <code>.exe</code> del juego, un acceso directo…). OnlineDesktop usa el <b>icono real</b> del programa.</li>

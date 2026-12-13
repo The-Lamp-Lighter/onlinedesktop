@@ -1,0 +1,449 @@
+{
+ "format": 1,
+ "version": "1.23.0",
+ "minShell": "1.21.0",
+ "built": "2026-12-13T14:20:28.089Z",
+ "notes": "",
+ "files": {
+  "apps/anime-atlas/i18n.js": {
+   "sha256": "98573600f6918beb962d52fc98bbdacc90a6eeb4c997fec3739eac09f5ef23d9",
+   "size": 47104
+  },
+  "apps/anime-atlas/index.html": {
+   "sha256": "64847aa1e396c9733d186bd40931548447564c1016b192848f9f7139bcd0f99a",
+   "size": 275819
+  },
+  "apps/arquivos/index.html": {
+   "sha256": "1b2679b7acad7ead1712c7df4ec3bf64f7d77b892ef99eb4121cdbde1c135163",
+   "size": 43390
+  },
+  "apps/cine-atlas/db.js": {
+   "sha256": "0945bca63596ef445168e6af2b9676a0fccc5a541715881671daa504add19430",
+   "size": 12331
+  },
+  "apps/cine-atlas/index.html": {
+   "sha256": "d1a96753e6b1e56fb6ebf1e2d4f93d9ed0016441965fbd25f529692666d06747",
+   "size": 9769
+  },
+  "apps/diario/index.html": {
+   "sha256": "760d4fe5af271e262987ef0952e758d115fcad791d8e8f3fa66b7a880aab0659",
+   "size": 6887
+  },
+  "apps/foco/index.html": {
+   "sha256": "8358f2c9377ffa33fb4d8b8921dda4e08ca4656f3294e58f443894928f06b484",
+   "size": 7627
+  },
+  "apps/ilha/Lyra.glb": {
+   "sha256": "95297b67e931d4f0261772da08f0b965416730c0aebb36310e7808feb78a496e",
+   "size": 4202568
+  },
+  "apps/ilha/index.html": {
+   "sha256": "6efd7005a3f21b879cc555cd27311f6a841cfd72e1d11dbb244411e9393eaeb8",
+   "size": 9163
+  },
+  "apps/ilha/js/GLTFLoader.js": {
+   "sha256": "b2edda923572c73e6b30b139756d182c87e2c34d022845c6e067a9a0a9544e01",
+   "size": 103311
+  },
+  "apps/ilha/js/THREE-LICENSE.txt": {
+   "sha256": "fbf3943930dacbf56aabb8dc5d816440bd16aa6f4cc78ddbdf12106ee1807832",
+   "size": 1081
+  },
+  "apps/ilha/js/three.min.js": {
+   "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95",
+   "size": 607784
+  },
+  "apps/ilha/js/world.js": {
+   "sha256": "c8b3641bdb3121e185ba9437d724c0eb6f0f0dec678bc797172133c0bea364eb",
+   "size": 141255
+  },
+  "apps/ilha/js/x-build.js": {
+   "sha256": "00a5c66fe5d0206486f42d8b79356d1c630e66a8bf24ba7913e5ad87b589c6c0",
+   "size": 12674
+  },
+  "apps/ilha/js/x-core.js": {
+   "sha256": "70c12fa35b0f163a4e2e7eeb87595aff00c06c51eb813fdedc03183ae600b0db",
+   "size": 48199
+  },
+  "apps/ilha/js/x-life.js": {
+   "sha256": "b80714dfa973bbbead40ad12592a6f18d7a68488d0fee65046502c368536f9bd",
+   "size": 25450
+  },
+  "apps/ilha/js/x-places.js": {
+   "sha256": "5120c7086062e62ca75e81949486957b88c57ae569c7fa64caaffe51b367147b",
+   "size": 44441
+  },
+  "apps/ilha/js/x-sky.js": {
+   "sha256": "78f934d38cd7ff7afef37fee2ac907c88ed4826bd65392b166bdd3d213071048",
+   "size": 8914
+  },
+  "apps/jardim/index.html": {
+   "sha256": "6694199941e367735d37309d8d3d93d32cc09063f92e485a10288a3b0ccd4e82",
+   "size": 14662
+  },
+  "apps/jardim/paint.js": {
+   "sha256": "3b9201111b04af057fe71d3bfdd01a64b02620c1836c6593c70dc4cc3d2ba5bc",
+   "size": 17601
+  },
+  "apps/minijogos/index.html": {
+   "sha256": "dc17c6951911e47e3a02cd33a8770474096242b3dd44252659c79f701ae1dec0",
+   "size": 9079
+  },
+  "apps/mural/index.html": {
+   "sha256": "ea3d53b2e189fc690bb338afa867cf620912569d9531d6e80fbf6bee0b0a7298",
+   "size": 6830
+  },
+  "apps/neon-breach/README.md": {
+   "sha256": "e2bfc030f2eb7ecfcea227d37b30ee4f159aa493b498ec076b1c21074e9033de",
+   "size": 3803
+  },
+  "apps/neon-breach/css/fonts.css": {
+   "sha256": "90ae92780dee81f3422bb1736cad0022d6c4ee1a4a5a781e4370a6e94fa767be",
+   "size": 215587
+  },
+  "apps/neon-breach/css/style.css": {
+   "sha256": "a68d3efb5984ca744ec827f3acd032943c7545272333a088fcb66f80241d2df1",
+   "size": 20352
+  },
+  "apps/neon-breach/index.html": {
+   "sha256": "cc33410ee70c3b020fef84cbe5169569d397c6d694db23d293755f94f551289e",
+   "size": 3574
+  },
+  "apps/neon-breach/js/audio.js": {
+   "sha256": "89c4ae2bd022af75b8117b88029e183d8f1efcad18372cb5202e231a6df344ef",
+   "size": 9901
+  },
+  "apps/neon-breach/js/catalog.js": {
+   "sha256": "cf82e38960e057af3ceaa7df9bf50fe0331b89579dfdfbf1be15162b7441b37e",
+   "size": 17443
+  },
+  "apps/neon-breach/js/core.js": {
+   "sha256": "04d98c67387ca3bc60c4df75bbc4e574aaac583077ec253be2e28922d890cbe8",
+   "size": 3757
+  },
+  "apps/neon-breach/js/game.js": {
+   "sha256": "6bb2f1004e598acf8829a24c3c5264688128e3ffea692e88687c010f6cb86a10",
+   "size": 35574
+  },
+  "apps/neon-breach/js/hack.js": {
+   "sha256": "587b5b1b56b1c32eed082bc9163d46fcf1be6ff5bd79ca67db58eeb233375906",
+   "size": 3562
+  },
+  "apps/neon-breach/js/host.js": {
+   "sha256": "dce068ec5690068468df0d588f147246b853cf7a4e1a94e642e7d6fa2728d43b",
+   "size": 2055
+  },
+  "apps/neon-breach/js/mapdata.js": {
+   "sha256": "705ce14d633727ac5e784b831dccd923d57a439422ea73602fa12d66b523a887",
+   "size": 54507
+  },
+  "apps/neon-breach/js/maps.js": {
+   "sha256": "486fe4f26a1d0b396ee7638475a19c57602328f55ad7e553f5c814834c53fa21",
+   "size": 7173
+  },
+  "apps/neon-breach/js/ui.js": {
+   "sha256": "9706b6fa218b3113ae4e2d40a992c788c5cfa65ca694866a7f009aea28ea9f9b",
+   "size": 10578
+  },
+  "apps/neon-breach/tools/build-maps.js": {
+   "sha256": "27928ab99db0e47a33b6a0cd3eab92683977a94b14c43c6bd152e63c0ffadb9b",
+   "size": 23830
+  },
+  "apps/neon-breach/tools/verify-sim.js": {
+   "sha256": "7f7785d3de3aca1314a902269c509167b0af262cbecc251082516a39244da111",
+   "size": 5634
+  },
+  "apps/orbita/index.html": {
+   "sha256": "10f943908fe6d289f99659a1d12575acd781b332466308c1a07b0c7d45a86d58",
+   "size": 128532
+  },
+  "apps/pet/dream.js": {
+   "sha256": "59c1bfb577edd4a13fff81cbcb26eb9c5b74843d9de611d519e0b04907541c38",
+   "size": 9625
+  },
+  "apps/pet/index.html": {
+   "sha256": "cb0bf091b11e44baaec8d6c3971ea915421256f0226935f99a4fcb724683ecbc",
+   "size": 50302
+  },
+  "apps/pet/room.js": {
+   "sha256": "ba12ff6a46af5c09689e0caaeb7c97abee4dad33113f3de25ec3f03b863dfad5",
+   "size": 29251
+  },
+  "apps/postais/index.html": {
+   "sha256": "c2165442a8010fa43efc712483ed88f22c33c279482e5db213c24afe34b0ed72",
+   "size": 16058
+  },
+  "apps/postais/paint.js": {
+   "sha256": "087fadc3bfbd349b977a27b82eb3331ec71b4c74e9bd0afb46c790b4520eab1f",
+   "size": 35822
+  },
+  "apps/radio/index.html": {
+   "sha256": "2aeac769d59524603dbefba0ef8f0d93229236bcfdd6682cd1f2e608920f9931",
+   "size": 14299
+  },
+  "apps/ressonancia/ext-bundle.js": {
+   "sha256": "ab30fc5b822a38d6da38eaf767b97cc873e371e4f75412a216594fb7fca05100",
+   "size": 25727
+  },
+  "apps/ressonancia/i18n.js": {
+   "sha256": "8b005b0c5e1f1ddd0268cfe3d876ad44db7075ba752247b2fed8e30eb965532d",
+   "size": 34771
+  },
+  "apps/ressonancia/index.html": {
+   "sha256": "84491a9f5451d227957e4e282bfd2b50e72f983089033bc1909958b2a2a082f1",
+   "size": 593882
+  },
+  "apps/tafeito/i18n.js": {
+   "sha256": "a8fc5f7a7ff8fa56ac9646e515eaa5e374a5783489d4c9485c115de8758b2c76",
+   "size": 15358
+  },
+  "apps/tafeito/index.html": {
+   "sha256": "5116202fe013368d804a0e71ade492290b90a6b98d28fc24b1588e3e18bd8ace",
+   "size": 48679
+  },
+  "apps/terminal/index.html": {
+   "sha256": "3808e05d051d3ae8bf8e03100335a4f67c0bd89da23d39a41b51fc25435164c8",
+   "size": 1839
+  },
+  "assets/fonts/caveat-latin-500-normal.woff2": {
+   "sha256": "edbfb1a768829d4e85127cd327e59faaec9701cb043e96430938f1f66acf009f",
+   "size": 50904
+  },
+  "assets/fonts/caveat-latin-700-normal.woff2": {
+   "sha256": "15f9638095ad5ec9816f93d66805ca1a87e71dc5a76b596bfce1c78d4704c405",
+   "size": 51020
+  },
+  "assets/fonts/fonts.css": {
+   "sha256": "84155a12f66531bfe33d7ac45f71a8afa2df4bd076c8e04f3e09eada0b9d9a4f",
+   "size": 2328
+  },
+  "assets/fonts/m-plus-rounded-1c-latin-400-normal.woff2": {
+   "sha256": "0fc4b05c6ef358faab5647c880994d8f8c6ec0f57a0e786637db88d3848e77ac",
+   "size": 22084
+  },
+  "assets/fonts/m-plus-rounded-1c-latin-500-normal.woff2": {
+   "sha256": "9a7980fa96341230341fd240f68d14a327c8b856d260eeff2e426db78b7eab87",
+   "size": 22040
+  },
+  "assets/fonts/m-plus-rounded-1c-latin-700-normal.woff2": {
+   "sha256": "1688f14412dd12f79daffbb8bd9defe98f555aa5799184b8ddd0ae4583a2851f",
+   "size": 22708
+  },
+  "assets/fonts/m-plus-rounded-1c-latin-800-normal.woff2": {
+   "sha256": "69a2ee93cdfa8fcccec3beed92a9a8c15e4ef6ea7442aa921d83e9180c552423",
+   "size": 22620
+  },
+  "assets/fonts/mochiy-pop-one-latin-400-normal.woff2": {
+   "sha256": "5b66adb405feda34a6bf45eadc404aebedcf0858873805fd6a4ba71f12396a63",
+   "size": 18284
+  },
+  "assets/fonts/outfit-latin-400-normal.woff2": {
+   "sha256": "71f028fd2349990b3f8aa643abe767e82e0f596be407ae66f0004ff164121bdb",
+   "size": 14032
+  },
+  "assets/fonts/outfit-latin-500-normal.woff2": {
+   "sha256": "fc9bff941def6d924a71632bd8a93190528872eae6414844f3c367ff948d92fd",
+   "size": 13528
+  },
+  "assets/fonts/outfit-latin-600-normal.woff2": {
+   "sha256": "8cfe15c2c6de6ef8efff3eedbd52a383ac9ef23d6c23f6cd9f9b838f5f37dc36",
+   "size": 14140
+  },
+  "assets/fonts/outfit-latin-700-normal.woff2": {
+   "sha256": "5d5e3734089a74707292ce8a3e186def34cd63e33879f9ac3689a8d8da9d0706",
+   "size": 14060
+  },
+  "assets/fonts/outfit-latin-800-normal.woff2": {
+   "sha256": "eabf8cb2c01d0345e2eb19a49d04e8f8d0d520b74959b173d5ea6c2dcb95e4cd",
+   "size": 14048
+  },
+  "assets/fonts/unbounded-latin-500-normal.woff2": {
+   "sha256": "be65bb9b1a340d1647024392fe3fbf3c21e595eda0395da3138932a01e6a183a",
+   "size": 20740
+  },
+  "assets/fonts/unbounded-latin-700-normal.woff2": {
+   "sha256": "477fa23002517a32f232316d859e7b672a044f20073babec8ed3dbcfdb8e041a",
+   "size": 21092
+  },
+  "assets/fonts/unbounded-latin-800-normal.woff2": {
+   "sha256": "fe6d4ea7ed9647abf1e100a703786338d7898d56d0bedcdfdbc325e8fb02c834",
+   "size": 21828
+  },
+  "assets/icons/logo.svg": {
+   "sha256": "f33b9cc623aa8e1de6fda669f759451d5f753147167745f669bf19985fc1ed3e",
+   "size": 852
+  },
+  "css/od-intro.css": {
+   "sha256": "2f3875b36183d6c6b5c87bd8d5c509eebe7e8d3933460557424e2bbaa852dc2a",
+   "size": 11092
+  },
+  "css/od.css": {
+   "sha256": "1e686d1747898bae3e33575362587ff47868e8e30356ca4e312141593f903099",
+   "size": 91173
+  },
+  "index.html": {
+   "sha256": "8edcbc699e7c1556e76b0b2a53193631be36df8577d82b77a10df82eefbaf4b5",
+   "size": 7847
+  },
+  "js/od-apps.js": {
+   "sha256": "43140825ad3fa7bbace1f0ebc32614955c9a58c41cb8afe9a725217f6d40d485",
+   "size": 19853
+  },
+  "js/od-aqua.js": {
+   "sha256": "52d9322f345fd8e19e8ffa26ea9f56e0deec9fd3a1a0609f273285400efb5b7e",
+   "size": 25060
+  },
+  "js/od-art.js": {
+   "sha256": "ae37a6d613018e070037dbce2ff2ed98516b04bd8f03ddeb5390252d9125b056",
+   "size": 14695
+  },
+  "js/od-data.js": {
+   "sha256": "299c53f66e0e17fa1e2dc091d36a0cb1039565d6fedffb68d5dd011fca07c034",
+   "size": 67961
+  },
+  "js/od-disk.js": {
+   "sha256": "a00c16835192a6a45b3e13a813fbd4003661cfcb2d98e20f012324ebef381d03",
+   "size": 8690
+  },
+  "js/od-embedext.js": {
+   "sha256": "a8dfb918b1b2fc274817af2e08a9a5ebf0c062059c0fb3dc4c0418d809769522",
+   "size": 6107
+  },
+  "js/od-extras.js": {
+   "sha256": "a888c1e6d6068e74ec9338c860a826db48d7cd5234ae0dcb4a6a8d2d14bc6a52",
+   "size": 17256
+  },
+  "js/od-fs.js": {
+   "sha256": "c99f0f28215f4d2edf9d2877a3d8e83c576bda76ae42776ab671e97f69385f6e",
+   "size": 18773
+  },
+  "js/od-homebar.js": {
+   "sha256": "73c52d5c6629566268af06bbe0cfc23ce80d79c6e6ed96f02dde2d6347c720f4",
+   "size": 7946
+  },
+  "js/od-intro.js": {
+   "sha256": "d1576fd28df7e5627e2cffa572f9c557bcc6529620f87a5d7b96ea779accc8f4",
+   "size": 12066
+  },
+  "js/od-lite.js": {
+   "sha256": "06d644276548a56c7eb3aca78456f0c56d2c82c76ad32a95f3ae4cea289d7ab4",
+   "size": 7332
+  },
+  "js/od-lock.js": {
+   "sha256": "79b0689f25321558858ce56c9ca8b084fb5c06928cbde80c0a6688cfda14c187",
+   "size": 50201
+  },
+  "js/od-lockbg.js": {
+   "sha256": "ad325bb6e0f3a62d0e737ac25c6a3e2d18d8df340d45475530b7c555644e914d",
+   "size": 16989
+  },
+  "js/od-manager.js": {
+   "sha256": "6ffa9abbdb9b0bd6b19e721a788b3a2b3bf3cf59abb0e92b4596a85641be9bdb",
+   "size": 6246
+  },
+  "js/od-manual-apps.js": {
+   "sha256": "e92fd84831ab54930e7aba44de5ab6983f16f6397f519a9326934a640732b23c",
+   "size": 108361
+  },
+  "js/od-manual.js": {
+   "sha256": "9ba9f86e039270e4db60c28e3af4a597c08809bddea9a625712cbf561260fddf",
+   "size": 60835
+  },
+  "js/od-native.js": {
+   "sha256": "c5c92f8b2ff48913e69f0e81c190ddb880e934b846ca9a35825ff57f388c6d65",
+   "size": 13401
+  },
+  "js/od-os.js": {
+   "sha256": "84b6bfd70d8408a6b0ac5f4ec261b5679398ea29a915f7f324874d781a7a8025",
+   "size": 15029
+  },
+  "js/od-perms.js": {
+   "sha256": "6bbe3fa78b20006fa42021947fc23a97a18bc11852623109de9d5eabfeb91b3f",
+   "size": 6541
+  },
+  "js/od-pet.js": {
+   "sha256": "bff1447faf2f1ce4dc8c21b1233ecba4032affd8412ad6b32f0791be7d45d0bd",
+   "size": 29937
+  },
+  "js/od-programs.js": {
+   "sha256": "b8781be46d9a1c34f84d46cf4ed23287fdc38111a1f109399d37ee8af6105658",
+   "size": 10385
+  },
+  "js/od-radio.js": {
+   "sha256": "a249242ff0224b6216b1e69de2629f8742fe4ddefc2ae682b73c37afbb55ff69",
+   "size": 32475
+  },
+  "js/od-start.js": {
+   "sha256": "3ae2deb5fd062df6347a3fe319a71f81cf070e7b7039d694fbe51b1227357391",
+   "size": 19220
+  },
+  "js/od-stats.js": {
+   "sha256": "e5f4a437916512a997a2b39fb6441858def4a7926a4ff8bd7f1106ff5b6b309c",
+   "size": 6018
+  },
+  "js/od-store.js": {
+   "sha256": "820daa3492a9cecbcdb4b2e506fbb00888cd9a04402db47ac08d0f9b35e0eaed",
+   "size": 3013
+  },
+  "js/od-sys.js": {
+   "sha256": "73c7cfeb1cc8058a4c01008b4ed46ab9f356c4ca8e657f88a9219a76de0c2aa0",
+   "size": 14741
+  },
+  "js/od-system.js": {
+   "sha256": "eb6e99d78a3def55ffc70a31d3598da3c26171f46fddd78faa14bbf6996b636e",
+   "size": 37299
+  },
+  "js/od-tabs.js": {
+   "sha256": "47a057795a404b4c550bc62a97aef9726eaec829359781a06ec11e93b6a2f707",
+   "size": 9691
+  },
+  "js/od-tasks.js": {
+   "sha256": "68c7ec83375c5b1ca74130b2a743e2c6d99dc57a398bcd6b0637f3250ff7b535",
+   "size": 18564
+  },
+  "js/od-term.js": {
+   "sha256": "0ce60a8b03a463b237b90150797aecf8bef7ee17d242e239441e7b361ad6ec51",
+   "size": 46341
+  },
+  "js/od-tour.js": {
+   "sha256": "e12bac5b4ea9e3a028a33207f6925cb58ca57c761850d69579c583482fe0d5ca",
+   "size": 5428
+  },
+  "js/od-update.js": {
+   "sha256": "7bdd00e945397f9413fe812c42aa2980ba8f69bca7edc23984d69131e00ae7c7",
+   "size": 10734
+  },
+  "js/od-wall.js": {
+   "sha256": "35b024e52a050cfb8476ea3722755c1b70f394fdb83da99db55cd46cb28b3f80",
+   "size": 9671
+  },
+  "js/od.js": {
+   "sha256": "3959c5e6cb75e430e4d877e2366c184197cddf1f4fc4d9277df44a5dcaefee0b",
+   "size": 65974
+  },
+  "js/vendor/fflate.js": {
+   "sha256": "c3b34f2e9f5e74d4d7d64e01cac7a0c01954c6c406414d42185c7b53d6875ddf",
+   "size": 32665
+  },
+  "shared/od-app.css": {
+   "sha256": "fcc3f63d474f4cf5a5413b98444d60c7ddaf5d389546e0dc31eaf9661ee23b00",
+   "size": 3992
+  },
+  "shared/od-app.js": {
+   "sha256": "835fb90202a2ef52b7ee1c97416a67927b91407b3ab55e09bae83341559e9f16",
+   "size": 2724
+  },
+  "shared/od-bridge.js": {
+   "sha256": "0cad76e966086f64cc9037a0ef170d82ebbdf87ecd7f47f9ffc76c89b64f37c3",
+   "size": 10913
+  },
+  "shared/od-i18n.js": {
+   "sha256": "37ae165f34ff399cea1219955de496bc8913ed64164f26630d46532c8642d971",
+   "size": 6677
+  },
+  "shared/pet-art.js": {
+   "sha256": "bc648fcb3d596a3e02fb50486b937672529c03a4ac6c85f4ace37558e49b78ab",
+   "size": 13394
+  }
+ }
+}

@@ -23,3 +23,16 @@ MODO DE TESTE DO SISTEMA (v1.20)
 O arquivo OnlineDesktop-modo-teste-sistema.bat (Windows) / .sh (Linux) abre o app com volume, Wi-Fi, Bluetooth, bateria e energia SIMULADOS,
 para você ver e testar os controles do sistema sem mexer no seu computador. Abrindo pelo OnlineDesktop.exe normal, só aparece o que o seu
 computador realmente tem (no Windows, por enquanto, a bateria).
+
+
+MENU INICIAR (TECLA META)
+- Abre com a tecla Meta (Windows/Super), com um clique no logo do OD ou com Alt+M.
+- No Windows comum a tecla Meta abre o menu do próprio Windows por cima; use o clique no logo ou Alt+M. No OnlineDesktop OS a tecla Meta abre só o menu do OD.
+
+
+PROGRAMAS NATIVOS NAS ABAS (SÓ NO ONLINEDESKTOP OS)
+- Precisa do sway rodando (variável SWAYSOCK). A configuração pronta está em desktop/os/sway-od.conf.
+- No app comum (Windows/Linux sobre outro sistema) essa parte fica desligada.
+- Atalhos: Super+Espaço ou Alt+M (menu), Super+F (tela cheia), Super+H (Início), Super+Tab (trocar aba), Super+Q (fechar aba).
+
+NOVO NA 1.23.0 (só no OnlineDesktop OS): Gerenciador de tarefas (Ctrl+Shift+Esc) e a receita da imagem do sistema (pasta os/, veja os/GUIA-VM.md).
