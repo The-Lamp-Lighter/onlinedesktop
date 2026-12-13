@@ -6,3 +6,8 @@ Rodam no ambiente de desenvolvimento (precisam de Node, Playwright, Chrome e xvf
   NODE_PATH=$(npm root -g) xvfb-run -a node tests/od-suite.js electron [--quick]    (antes: node desktop/scripts/sync-web.js)
   NODE_PATH=$(npm root -g) bash tests/run-all.sh      -> tudo
 Os relatórios e capturas de tela ficam em tests/out/.
+
+Ponte do sistema (Etapa 2):
+  node tests/sys-unit.js                                  -> analisadores + motor Linux contra tests/fakebin (nmcli, wpctl… falsos)
+  NODE_PATH=$(npm root -g) xvfb-run -a node tests/od-suite.js electron --sys=mock --sys-only   -> interface com sistema simulado
+  NODE_PATH=$(npm root -g) xvfb-run -a node tests/od-suite.js electron --sys=fake --sys-only   -> interface + motor Linux real com ferramentas falsas

@@ -68,7 +68,7 @@ window.ODManualApps = {
 ["🕹️","Mini-jogos",`<p>Três partidas rápidas, cada uma com recorde próprio. No menu, clique no jogo e use <b>← Voltar</b> para sair dele.</p>
 <ul><li><b>🃏 Memória:</b> 16 cartas, 8 pares. Vire duas por jogada e ache todos os pares com o mínimo de jogadas. O recorde é o menor número de jogadas.</li><li><b>⚡ Reflexo:</b> clique para começar, espere a tela ficar verde e clique o mais rápido possível. Clicar antes da hora zera a rodada. O recorde é o menor tempo em milissegundos.</li><li><b>🎵 Ritmo:</b> notas caem em 4 pistas; toque cada uma na linha com as teclas ${K("D")} ${K("F")} ${K("J")} ${K("K")} (ou clicando nos botões). A partida dura 45 segundos e acelera aos poucos. Acertos seguidos formam um <b>combo</b> que aumenta os pontos; errar ou deixar passar zera o combo. O recorde é a maior pontuação.</li></ul>
 <p>No alto aparece quantas partidas você já completou. Os recordes ficam no seu .odisk.</p>`],
-["💬","WhatsApp",`<p>O WhatsApp Web (o site oficial) aberto aqui dentro, numa aba do OnlineDesktop. Você conversa normalmente, sem sair do sistema. Como o WhatsApp proíbe que outros sites o abram dentro deles, é preciso instalar uma <b>extensão</b> no Chrome ou Edge. É um passo só, e ela é a única parte que depende do seu navegador.</p>
+["💬","WhatsApp",`<p>O WhatsApp Web (o site oficial) aberto aqui dentro, numa aba do OnlineDesktop. Você conversa normalmente, sem sair do sistema. Como o WhatsApp proíbe que outros sites o abram dentro deles, é preciso instalar uma <b>extensão</b> no Chrome ou Edge. É um passo só, e ela é a única parte que depende do seu navegador. <i>No aplicativo de desktop (seção “Aplicativo de desktop”) nada disso é necessário.</i></p>
 <h4>Instalar a extensão (uma vez só)</h4>
 <ol><li>Clique em <b>Baixar a extensão</b> (abaixo, ou no cartão que aparece quando você abre o app sem ela) e <b>extraia</b> o .zip numa pasta que você não vá apagar.</li>
 <li>No Chrome abra <code>chrome://extensions</code> (no Edge, <code>edge://extensions</code>) e ligue o <b>Modo do desenvolvedor</b>, no canto superior direito.</li>
@@ -94,6 +94,44 @@ window.ODManualApps = {
 <li><b>Adicionar link:</b> abre o mesmo formulário do Início para colocar um novo site como app.</li>
 <li>A escolha é guardada no seu disco .odisk, então vale em qualquer computador onde você o abrir.</li>
 <li>Apps desligados continuam no sistema; o que sai é só a presença deles. Ao desligar o Rádio, a música para.</li></ul>`],
+["🎛️","Sistema: volume, rede e energia",`<p>No <b>aplicativo de desktop</b> e no <b>OnlineDesktop OS</b> aparece um botão novo na barra de cima, com os ícones de <b>rede</b>, <b>som</b> e <b>bateria</b>. Ele abre a <b>Central do sistema</b>.</p>
+<h4>Central do sistema (clique rápido)</h4>
+<ul><li><b>Volume</b> e <b>brilho</b> com barras; o alto-falante silencia.</li>
+<li><b>Wi-Fi</b> e <b>Bluetooth</b>: toque no bloco para ligar ou desligar; a setinha <b>›</b> abre os detalhes.</li>
+<li><b>Bateria</b> com a porcentagem e o tempo que falta, e os botões <b>Bloquear</b>, <b>Suspender</b>, <b>Reiniciar</b> e <b>Desligar</b>.</li></ul>
+<h4>Ajustes do sistema (a engrenagem, ou Configurações › Sistema)</h4>
+<ul><li><b>Som:</b> volume e saída de áudio (alto-falante, fone, HDMI).</li>
+<li><b>Rede:</b> redes Wi-Fi por perto, conectar (pede a senha se for protegida), desconectar e esquecer. Rede por cabo aparece como conectada.</li>
+<li><b>Bluetooth:</b> procurar aparelhos, parear, conectar e esquecer. Aparelhos que pedem um código de confirmação no pareamento ainda não são aceitos.</li>
+<li><b>Energia:</b> bateria e os botões de energia. Desligar e reiniciar pedem <b>um segundo toque para confirmar</b> e o OD <b>salva o seu disco antes</b>.</li>
+<li><b>Teclado</b> (layout), <b>Data e hora</b> (fuso horário) e <b>Sobre</b> (versão, memória, disco).</li></ul>
+<p><b>Cuidados:</b> o que o computador não tem não aparece (um PC sem Wi-Fi não mostra Wi-Fi, uma máquina virtual não mostra brilho). Desligar, reiniciar e suspender só funcionam no <b>OnlineDesktop OS</b>: no app comum ficam desativados para não desligar o seu computador sem querer. No Windows, por enquanto, só a bateria aparece. No navegador comum nada disso existe.</p>`],
+["🎮","Programas do computador",`<p>No <b>aplicativo de desktop</b> você pode colocar <b>Blender, jogos ou qualquer programa</b> do computador como um app do OnlineDesktop.</p>
+<ol><li>Abra <b>Configurações › Gerenciar apps</b> e, em <b>Programas do computador</b>, clique em <b>+ Adicionar programa</b>.</li>
+<li>Escolha o arquivo (<code>blender.exe</code>, o <code>.exe</code> do jogo, um atalho…). O OnlineDesktop usa o <b>ícone real</b> do programa.</li>
+<li>Pronto: ele aparece na barra lateral e na tela inicial. Um clique <b>abre o programa</b>.</li></ol>
+<p><b>Como funciona de verdade:</b> o programa abre na <b>janela dele</b>, ao lado do OnlineDesktop (não dentro de uma aba). Isso é de propósito: programas pesados, como Blender e jogos 3D, usam a placa de vídeo direto, e encaixá-los à força dentro de outra janela os deixaria lentos ou quebrados. O OnlineDesktop mostra um <b>pontinho verde</b> enquanto o programa está aberto e deixa <b>fechar</b> em Tarefas.</p>
+<p><b>Segurança:</b> só abrem os arquivos que <b>você escolheu</b> na janela de arquivos do sistema. Nenhuma página ou app consegue mandar abrir outro programa.</p>
+<p>Jogos feitos para navegador (HTML5, WebGL, Godot web…) não precisam disso: adicione como <b>app por link</b> e eles abrem dentro de uma aba.</p>`],
+["🖥️","Aplicativo de desktop",`<p>O OnlineDesktop também existe como <b>aplicativo</b> para Windows e Linux. Ele é o mesmo OnlineDesktop, mas dentro de uma janela própria, sem as travas do navegador.</p>
+<h4>O que muda no aplicativo</h4>
+<ul><li><b>Qualquer site abre dentro dos apps</b>, mesmo os que recusam (Google, YouTube, GitHub, redes sociais…). Os seus apps por link abrem sempre em quadro.</li>
+<li><b>WhatsApp sem extensão:</b> o app cuida de tudo. O aviso da extensão nunca aparece.</li>
+<li><b>Ressonância:</b> no Windows, a fonte “Tela/Aba” captura o <b>som do computador inteiro</b>, sem a barra “Compartilhando…”.</li>
+<li><b>Tela cheia</b> com ${K("F11")}, <b>notificações do sistema</b> (os avisos do sino aparecem mesmo com o app em segundo plano) e <b>abrir junto com o computador</b>, em Configurações › Aplicativo de desktop.</li>
+<li>O app guarda o tamanho e a posição da janela, e só abre uma cópia por vez.</li></ul>
+<h4>Instalar</h4>
+<ol><li>Baixe o pacote do seu sistema (<code>OnlineDesktop-win-x64.zip</code> para Windows, <code>OnlineDesktop-linux-x64.zip</code> para Linux) e extraia numa pasta.</li>
+<li><b>Windows:</b> abra <code>OnlineDesktop.exe</code>. Se o Windows mostrar “O Windows protegeu o computador”, clique em <b>Mais informações › Executar assim mesmo</b> (o app ainda não tem assinatura digital paga). <b>Linux:</b> abra o arquivo <code>OnlineDesktop</code> da pasta.</li>
+<li>Crie ou abra o seu disco .odisk como de costume.</li></ol>
+<h4>Atualizar</h4>
+<ul><li>O app traz uma <b>cópia do OnlineDesktop</b> e funciona sem internet. Para atualizar, baixe o pacote novo e substitua a pasta (o seu .odisk não é afetado).</li>
+<li>Se preferir que ele se atualize sozinho, crie o arquivo <code>od-desktop.json</code> na pasta de dados do app com <code>{"url":"https://SEU-ENDERECO"}</code>: ele passa a abrir o seu OnlineDesktop publicado na internet.</li></ul>
+<h4>Limites (sinceridade)</h4>
+<ul><li><b>Serviços com proteção de cópia</b> (Netflix, Spotify Web, Disney+) podem não tocar: o app não inclui a tecnologia Widevine.</li>
+<li><b>Login do Google</b> pode recusar navegadores embutidos. Se acontecer, use o botão de abrir no navegador.</li>
+<li><b>Localização:</b> o app não tem o serviço de localização do Google; o Postais usa a aproximação pela internet ou a cidade que você escolher.</li>
+<li><b>Só Windows e Linux</b> por enquanto. Cuidado com quais sites você abre: dentro do app eles têm menos barreiras que no navegador.</li></ul>`],
 ["🌌","Nebulosa Workspace",`<p>Programas gratuitos que funcionam no navegador, abertos aqui dentro: o site <b>nebulosaworkspace.com.br</b> abre na própria aba do OnlineDesktop, sem sair do sistema.</p>
 <ul><li>É um site externo, então precisa de internet. O que ele guarda (e como) é decidido pelo próprio site.</li><li>O OnlineDesktop libera para ele tela cheia, áudio, área de transferência, microfone e câmera, para os programas que usam esses recursos (o navegador ainda pede sua permissão).</li><li>Se algo não carregar dentro da aba, tente recarregar a aba ou usar o botão de abrir em janela própria da barra da aba.</li></ul>`]
 ],
@@ -160,7 +198,7 @@ window.ODManualApps = {
 ["🕹️","Mini-games",`<p>Three quick games, each with its own high score. On the menu, click a game and use <b>← Back</b> to leave it.</p>
 <ul><li><b>🃏 Memory:</b> 16 cards, 8 pairs. Flip two per move and find all the pairs in as few moves as possible. The record is the lowest number of moves.</li><li><b>⚡ Reflex:</b> click to start, wait for the screen to turn green and click as fast as you can. Clicking too early cancels the round. The record is the lowest time in milliseconds.</li><li><b>🎵 Rhythm:</b> notes fall down 4 lanes; hit each one on the line with the ${K("D")} ${K("F")} ${K("J")} ${K("K")} keys (or by clicking the buttons). A round lasts 45 seconds and gradually speeds up. Consecutive hits build a <b>combo</b> that adds more points; a miss or a note that slips by resets the combo. The record is the highest score.</li></ul>
 <p>The top shows how many rounds you've completed. Records are saved in your .odisk.</p>`],
-["💬","WhatsApp",`<p>WhatsApp Web (the official site) opened right here, in an OnlineDesktop tab. You chat as usual without leaving the system. Because WhatsApp forbids other sites from opening it inside them, you need to install an <b>extension</b> in Chrome or Edge. It is a single step, and it is the only part that depends on your browser.</p>
+["💬","WhatsApp",`<p>WhatsApp Web (the official site) opened right here, in an OnlineDesktop tab. You chat as usual without leaving the system. Because WhatsApp forbids other sites from opening it inside them, you need to install an <b>extension</b> in Chrome or Edge. It is a single step, and it is the only part that depends on your browser. <i>In the desktop app (next section) none of this is needed.</i></p>
 <h4>Install the extension (once)</h4>
 <ol><li>Click <b>Download the extension</b> (below, or on the card that appears when you open the app without it) and <b>unzip</b> the .zip into a folder you will keep.</li>
 <li>In Chrome open <code>chrome://extensions</code> (in Edge, <code>edge://extensions</code>) and turn on <b>Developer mode</b> at the top right.</li>
@@ -186,6 +224,44 @@ window.ODManualApps = {
 <li><b>Add link:</b> opens the same form as Home to add a new site as an app.</li>
 <li>Your choice is kept in your .odisk, so it applies on any computer where you open it.</li>
 <li>Turned-off apps are still in the system; only their presence goes. Turning off Radio stops the music.</li></ul>`],
+["🎛️","System: sound, network and power",`<p>In the <b>desktop app</b> and <b>OnlineDesktop OS</b> a new button shows up in the top bar with the <b>network</b>, <b>sound</b> and <b>battery</b> icons. It opens the <b>System center</b>.</p>
+<h4>System center (quick click)</h4>
+<ul><li><b>Volume</b> and <b>brightness</b> sliders; the speaker button mutes.</li>
+<li><b>Wi-Fi</b> and <b>Bluetooth</b>: tap the tile to turn on or off; the <b>›</b> arrow opens the details.</li>
+<li><b>Battery</b> with the percentage and the time left, plus <b>Lock</b>, <b>Sleep</b>, <b>Restart</b> and <b>Shut down</b>.</li></ul>
+<h4>System settings (the gear, or Settings › System)</h4>
+<ul><li><b>Sound:</b> volume and audio output (speakers, headphones, HDMI).</li>
+<li><b>Network:</b> nearby Wi-Fi networks, connect (asks for the password if protected), disconnect and forget. A wired network shows as connected.</li>
+<li><b>Bluetooth:</b> scan, pair, connect and forget devices. Devices that ask for a confirmation code while pairing are not supported yet.</li>
+<li><b>Power:</b> battery and power buttons. Shut down and restart ask for <b>a second tap to confirm</b> and OD <b>saves your disk first</b>.</li>
+<li><b>Keyboard</b> (layout), <b>Date &amp; time</b> (time zone) and <b>About</b> (version, memory, disk).</li></ul>
+<p><b>Good to know:</b> whatever the computer doesn't have is hidden (a PC without Wi-Fi shows no Wi-Fi, a virtual machine shows no brightness). Shut down, restart and sleep only work in <b>OnlineDesktop OS</b>: in the regular app they stay off so your computer isn't switched off by accident. On Windows, for now, only the battery shows. None of this exists in a regular browser.</p>`],
+["🎮","Computer programs",`<p>In the <b>desktop app</b> you can add <b>Blender, games or any program</b> as an OnlineDesktop app.</p>
+<ol><li>Open <b>Settings › Manage apps</b> and, under <b>Computer programs</b>, click <b>+ Add program</b>.</li>
+<li>Pick the file (<code>blender.exe</code>, the game's <code>.exe</code>, a shortcut…). OnlineDesktop uses the program's <b>real icon</b>.</li>
+<li>Done: it shows in the sidebar and on the home screen. One click <b>opens the program</b>.</li></ol>
+<p><b>How it really works:</b> the program opens in <b>its own window</b>, next to OnlineDesktop (not inside a tab). That is on purpose: heavy programs like Blender and 3D games talk to the graphics card directly, and forcing them inside another window would make them slow or broken. OnlineDesktop shows a <b>green dot</b> while the program is open and lets you <b>close</b> it in Tasks.</p>
+<p><b>Safety:</b> only files <b>you picked</b> in the system file dialog can open. No page or app can make it launch another program.</p>
+<p>Browser games (HTML5, WebGL, Godot web…) don't need this: add them as a <b>link app</b> and they open inside a tab.</p>`],
+["🖥️","Desktop app",`<p>OnlineDesktop also exists as an <b>app</b> for Windows and Linux. It is the same OnlineDesktop, in its own window, without the browser's limits.</p>
+<h4>What changes in the app</h4>
+<ul><li><b>Any site opens inside apps</b>, even those that refuse (Google, YouTube, GitHub, social networks…). Your link apps always open in a frame.</li>
+<li><b>WhatsApp without an extension:</b> the app handles everything. The extension notice never appears.</li>
+<li><b>Ressonância:</b> on Windows the “Screen/Tab” source captures <b>all the computer's sound</b>, without the “Sharing…” bar.</li>
+<li><b>Full screen</b> with ${K("F11")}, <b>system notifications</b> (bell notices show up even with the app in the background) and <b>start with the computer</b>, in Settings › Desktop app.</li>
+<li>The app remembers the window size and position, and opens only one copy at a time.</li></ul>
+<h4>Install</h4>
+<ol><li>Download the package for your system (<code>OnlineDesktop-win-x64.zip</code> for Windows, <code>OnlineDesktop-linux-x64.zip</code> for Linux) and unzip it into a folder.</li>
+<li><b>Windows:</b> open <code>OnlineDesktop.exe</code>. If Windows shows “Windows protected your PC”, click <b>More info › Run anyway</b> (the app does not have a paid digital signature yet). <b>Linux:</b> open the <code>OnlineDesktop</code> file in the folder.</li>
+<li>Create or open your .odisk as usual.</li></ol>
+<h4>Updating</h4>
+<ul><li>The app carries a <b>copy of OnlineDesktop</b> and works offline. To update, download the new package and replace the folder (your .odisk is not affected).</li>
+<li>If you prefer it to update by itself, create the file <code>od-desktop.json</code> in the app's data folder with <code>{"url":"https://YOUR-ADDRESS"}</code>: it then opens your published OnlineDesktop.</li></ul>
+<h4>Limits (honestly)</h4>
+<ul><li><b>Copy-protected services</b> (Netflix, Spotify Web, Disney+) may not play: the app does not include Widevine.</li>
+<li><b>Google sign-in</b> may refuse embedded browsers. If so, use the open-in-browser button.</li>
+<li><b>Location:</b> the app has no Google location service; Postais uses the internet approximation or the city you choose.</li>
+<li><b>Windows and Linux only</b> for now. Be careful which sites you open: inside the app they have fewer barriers than in the browser.</li></ul>`],
 ["🌌","Nebulosa Workspace",`<p>Free programs that run in the browser, opened right here: the <b>nebulosaworkspace.com.br</b> site opens inside the OnlineDesktop tab itself, without leaving the system.</p>
 <ul><li>It is an external site, so it needs internet. What it stores (and how) is decided by the site itself.</li><li>OnlineDesktop allows it full screen, audio, clipboard, microphone and camera, for the programs that use them (the browser still asks for your permission).</li><li>If something doesn't load inside the tab, try reloading the tab or use the open-in-its-own-window button on the tab bar.</li></ul>`]
 ],
@@ -252,7 +328,7 @@ window.ODManualApps = {
 ["🕹️","Minijuegos",`<p>Tres partidas rápidas, cada una con su propio récord. En el menú, haz clic en el juego y usa <b>← Volver</b> para salir.</p>
 <ul><li><b>🃏 Memoria:</b> 16 cartas, 8 pares. Voltea dos por jugada y encuentra todos los pares con las menos jugadas posibles. El récord es el menor número de jugadas.</li><li><b>⚡ Reflejo:</b> haz clic para empezar, espera a que la pantalla se ponga verde y haz clic lo más rápido que puedas. Si haces clic antes de tiempo, se anula la ronda. El récord es el menor tiempo en milisegundos.</li><li><b>🎵 Ritmo:</b> las notas caen por 4 carriles; toca cada una en la línea con las teclas ${K("D")} ${K("F")} ${K("J")} ${K("K")} (o haciendo clic en los botones). La partida dura 45 segundos y se acelera poco a poco. Los aciertos seguidos forman un <b>combo</b> que suma más puntos; fallar o dejar pasar una nota reinicia el combo. El récord es la mayor puntuación.</li></ul>
 <p>Arriba aparece cuántas partidas has completado. Los récords se guardan en tu .odisk.</p>`],
-["💬","WhatsApp",`<p>WhatsApp Web (el sitio oficial) abierto aquí dentro, en una pestaña de OnlineDesktop. Conversas como siempre sin salir del sistema. Como WhatsApp prohíbe que otros sitios lo abran dentro, hay que instalar una <b>extensión</b> en Chrome o Edge. Es un solo paso y es la única parte que depende de tu navegador.</p>
+["💬","WhatsApp",`<p>WhatsApp Web (el sitio oficial) abierto aquí dentro, en una pestaña de OnlineDesktop. Conversas como siempre sin salir del sistema. Como WhatsApp prohíbe que otros sitios lo abran dentro, hay que instalar una <b>extensión</b> en Chrome o Edge. Es un solo paso y es la única parte que depende de tu navegador. <i>En la aplicación de escritorio (sección siguiente) nada de esto es necesario.</i></p>
 <h4>Instalar la extensión (una sola vez)</h4>
 <ol><li>Pulsa <b>Descargar la extensión</b> (abajo, o en la tarjeta que aparece al abrir la app sin ella) y <b>descomprime</b> el .zip en una carpeta que conserves.</li>
 <li>En Chrome abre <code>chrome://extensions</code> (en Edge, <code>edge://extensions</code>) y activa el <b>Modo desarrollador</b>, arriba a la derecha.</li>
@@ -278,6 +354,44 @@ window.ODManualApps = {
 <li><b>Añadir enlace:</b> abre el mismo formulario del Inicio para añadir un sitio nuevo como app.</li>
 <li>Tu elección se guarda en tu .odisk, así que vale en cualquier ordenador donde lo abras.</li>
 <li>Las apps apagadas siguen en el sistema; solo se va su presencia. Al apagar la Radio, la música se detiene.</li></ul>`],
+["🎛️","Sistema: sonido, red y energía",`<p>En la <b>aplicación de escritorio</b> y en <b>OnlineDesktop OS</b> aparece un botón nuevo en la barra superior con los iconos de <b>red</b>, <b>sonido</b> y <b>batería</b>. Abre el <b>Centro del sistema</b>.</p>
+<h4>Centro del sistema (clic rápido)</h4>
+<ul><li>Barras de <b>volumen</b> y <b>brillo</b>; el botón del altavoz silencia.</li>
+<li><b>Wi-Fi</b> y <b>Bluetooth</b>: toca el bloque para activar o desactivar; la flecha <b>›</b> abre los detalles.</li>
+<li><b>Batería</b> con el porcentaje y el tiempo restante, y los botones <b>Bloquear</b>, <b>Suspender</b>, <b>Reiniciar</b> y <b>Apagar</b>.</li></ul>
+<h4>Ajustes del sistema (el engranaje, o Ajustes › Sistema)</h4>
+<ul><li><b>Sonido:</b> volumen y salida de audio (altavoces, auriculares, HDMI).</li>
+<li><b>Red:</b> redes Wi-Fi cercanas, conectar (pide la contraseña si está protegida), desconectar y olvidar. La red por cable aparece como conectada.</li>
+<li><b>Bluetooth:</b> buscar, emparejar, conectar y olvidar dispositivos. Los que piden un código de confirmación al emparejar aún no se admiten.</li>
+<li><b>Energía:</b> batería y botones de energía. Apagar y reiniciar piden <b>un segundo toque para confirmar</b> y OD <b>guarda tu disco antes</b>.</li>
+<li><b>Teclado</b> (distribución), <b>Fecha y hora</b> (zona horaria) y <b>Acerca de</b> (versión, memoria, disco).</li></ul>
+<p><b>Ten en cuenta:</b> lo que el ordenador no tiene no aparece (un PC sin Wi-Fi no muestra Wi-Fi, una máquina virtual no muestra brillo). Apagar, reiniciar y suspender solo funcionan en <b>OnlineDesktop OS</b>: en la aplicación normal quedan desactivados para no apagar tu ordenador por error. En Windows, por ahora, solo aparece la batería. Nada de esto existe en un navegador normal.</p>`],
+["🎮","Programas del ordenador",`<p>En la <b>aplicación de escritorio</b> puedes añadir <b>Blender, juegos o cualquier programa</b> como una app de OnlineDesktop.</p>
+<ol><li>Abre <b>Ajustes › Gestionar apps</b> y, en <b>Programas del ordenador</b>, pulsa <b>+ Añadir programa</b>.</li>
+<li>Elige el archivo (<code>blender.exe</code>, el <code>.exe</code> del juego, un acceso directo…). OnlineDesktop usa el <b>icono real</b> del programa.</li>
+<li>Listo: aparece en la barra lateral y en el inicio. Un clic <b>abre el programa</b>.</li></ol>
+<p><b>Cómo funciona de verdad:</b> el programa se abre en <b>su propia ventana</b>, junto a OnlineDesktop (no dentro de una pestaña). Es a propósito: los programas pesados, como Blender y los juegos 3D, usan la tarjeta gráfica directamente, y encajarlos a la fuerza dentro de otra ventana los dejaría lentos o rotos. OnlineDesktop muestra un <b>punto verde</b> mientras el programa está abierto y permite <b>cerrarlo</b> en Tareas.</p>
+<p><b>Seguridad:</b> solo se abren los archivos que <b>tú elegiste</b> en el diálogo de archivos del sistema. Ninguna página o app puede lanzar otro programa.</p>
+<p>Los juegos de navegador (HTML5, WebGL, Godot web…) no lo necesitan: añádelos como <b>app por enlace</b> y se abren en una pestaña.</p>`],
+["🖥️","Aplicación de escritorio",`<p>OnlineDesktop también existe como <b>aplicación</b> para Windows y Linux. Es el mismo OnlineDesktop, en su propia ventana, sin las limitaciones del navegador.</p>
+<h4>Qué cambia en la aplicación</h4>
+<ul><li><b>Cualquier sitio se abre dentro de las apps</b>, incluso los que se niegan (Google, YouTube, GitHub, redes sociales…). Tus apps por enlace siempre se abren en marco.</li>
+<li><b>WhatsApp sin extensión:</b> la app se encarga de todo. El aviso de la extensión nunca aparece.</li>
+<li><b>Ressonância:</b> en Windows la fuente “Pantalla/Pestaña” captura <b>todo el sonido del ordenador</b>, sin la barra “Compartiendo…”.</li>
+<li><b>Pantalla completa</b> con ${K("F11")}, <b>notificaciones del sistema</b> (los avisos de la campana aparecen aunque la app esté en segundo plano) e <b>iniciar con el ordenador</b>, en Configuración › Aplicación de escritorio.</li>
+<li>La app recuerda el tamaño y la posición de la ventana, y abre una sola copia a la vez.</li></ul>
+<h4>Instalar</h4>
+<ol><li>Descarga el paquete de tu sistema (<code>OnlineDesktop-win-x64.zip</code> para Windows, <code>OnlineDesktop-linux-x64.zip</code> para Linux) y descomprímelo en una carpeta.</li>
+<li><b>Windows:</b> abre <code>OnlineDesktop.exe</code>. Si Windows muestra “Windows protegió su PC”, pulsa <b>Más información › Ejecutar de todas formas</b> (la app aún no tiene firma digital de pago). <b>Linux:</b> abre el archivo <code>OnlineDesktop</code> de la carpeta.</li>
+<li>Crea o abre tu .odisk como siempre.</li></ol>
+<h4>Actualizar</h4>
+<ul><li>La app trae una <b>copia de OnlineDesktop</b> y funciona sin internet. Para actualizar, descarga el paquete nuevo y reemplaza la carpeta (tu .odisk no se ve afectado).</li>
+<li>Si prefieres que se actualice sola, crea el archivo <code>od-desktop.json</code> en la carpeta de datos de la app con <code>{"url":"https://TU-DIRECCION"}</code>: pasa a abrir tu OnlineDesktop publicado.</li></ul>
+<h4>Límites (con sinceridad)</h4>
+<ul><li><b>Servicios con protección de copia</b> (Netflix, Spotify Web, Disney+) pueden no reproducirse: la app no incluye Widevine.</li>
+<li><b>El inicio de sesión de Google</b> puede rechazar navegadores embebidos. Si ocurre, usa el botón de abrir en el navegador.</li>
+<li><b>Ubicación:</b> la app no tiene el servicio de ubicación de Google; Postais usa la aproximación por internet o la ciudad que elijas.</li>
+<li><b>Solo Windows y Linux</b> por ahora. Cuidado con los sitios que abres: dentro de la app tienen menos barreras que en el navegador.</li></ul>`],
 ["🌌","Nebulosa Workspace",`<p>Programas gratuitos que funcionan en el navegador, abiertos aquí dentro: el sitio <b>nebulosaworkspace.com.br</b> se abre en la propia pestaña de OnlineDesktop, sin salir del sistema.</p>
 <ul><li>Es un sitio externo, así que necesita internet. Lo que guarda (y cómo) lo decide el propio sitio.</li><li>OnlineDesktop le permite pantalla completa, audio, portapapeles, micrófono y cámara, para los programas que los usan (el navegador igualmente pide tu permiso).</li><li>Si algo no carga dentro de la pestaña, prueba a recargarla o usa el botón de abrir en ventana propia de la barra de pestañas.</li></ul>`]
 ]

@@ -206,7 +206,7 @@ async function doCreate(){
 }
 
 /* ---------- entrar: ligar a memória e carregar o resto do sistema ---------- */
-const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-manager.js","js/od-embedext.js","js/od-native.js","js/od-programs.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual-apps.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od.js"];
+const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-manager.js","js/od-embedext.js","js/od-native.js","js/od-system.js","js/od-programs.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual-apps.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od.js"];
 function loadRest(){ // baixa todos de uma vez, mas executa na ordem da lista (async=false); no sistema, os arquivos são locais e carregam rápido
   const v = "?v=" + (typeof OD_VERSION !== "undefined" ? OD_VERSION : "");
   return Promise.all(REST.map(src => new Promise((res, rej) => { const s = document.createElement("script"); s.async = false; s.src = src + v; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); })));

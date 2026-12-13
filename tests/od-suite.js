@@ -8,9 +8,10 @@ const { chromium, _electron } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 
 const MODE = process.argv[2] === "electron" ? "electron" : "chrome";
-const OFFLINE = process.argv.includes("--offline"), QUICK = process.argv.includes("--quick");
+const OFFLINE = process.argv.includes("--offline"), QUICK = process.argv.includes("--quick"), SYS_ONLY = process.argv.includes("--sys-only");
+const SYS = (process.argv.find(a => a.startsWith("--sys=")) || "--sys=none").slice(6); // none | mock | fake  (ponte do sistema, só no Electron)
 const ROOT = path.resolve(__dirname, ".."), OUT = path.join(__dirname, "out");
-const SHOTS = path.join(OUT, "shots-" + MODE + (OFFLINE ? "-offline" : ""));
+const SHOTS = path.join(OUT, "shots-" + MODE + (OFFLINE ? "-offline" : "") + (MODE === "electron" && SYS !== "none" ? "-sys-" + SYS : ""));
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const R = { mode: MODE, offline: OFFLINE, start: new Date().toISOString(), checks: [], apps: {}, jsErrors: [], consoleErrors: [], localFailures: [], externalRequests: {}, timing: {} };
@@ -30,7 +31,7 @@ function serve(port) {
 }
 
 (async () => {
-  let server = null, browser = null, app = null, page, base;
+  let server = null, browser = null, app = null, page, base, FAKE_DIR = "";
   const t0 = Date.now();
   if (MODE === "chrome") {
     server = await serve(8841);
@@ -43,7 +44,16 @@ function serve(port) {
     const dd = path.join(ROOT, "desktop");
     if (!fs.existsSync(path.join(dd, "app", "index.html"))) { console.error("Rode antes: node desktop/scripts/sync-web.js"); process.exit(2); }
     const electronBin = process.env.ELECTRON_BIN || "/home/claude/odbuild/node_modules/electron/dist/electron";
-    app = await _electron.launch({ executablePath: electronBin, args: [dd, "--no-sandbox", "--no-proxy-server", "--user-data-dir=/tmp/odsuite" + Date.now()], env: { ...process.env, OD_TEST_NOFSA: "1" } });
+    const env = { ...process.env, OD_TEST_NOFSA: "1" };
+    if (SYS === "mock") env.OD_SYS_MOCK = "1";
+    if (SYS === "fake") { // ferramentas falsas (tests/fakebin) no lugar de nmcli, wpctl…: testa o motor Linux de verdade, sem hardware
+      const sd = fs.mkdtempSync(path.join(require("os").tmpdir(), "odfake-ui-")); FAKE_DIR = sd;
+      const bat = path.join(sd, "ps", "BAT0"); fs.mkdirSync(bat, { recursive: true }); fs.mkdirSync(path.join(sd, "ps", "AC"), { recursive: true });
+      for (const [f, v] of Object.entries({ type: "Battery", capacity: "62", status: "Discharging", energy_now: "30000000", energy_full: "48000000", power_now: "9000000" })) fs.writeFileSync(path.join(bat, f), v + "\n");
+      fs.writeFileSync(path.join(sd, "ps", "AC", "type"), "Mains\n"); fs.writeFileSync(path.join(sd, "ps", "AC", "online"), "0\n");
+      Object.assign(env, { PATH: path.join(__dirname, "fakebin") + path.delimiter + process.env.PATH, FAKE_STATE: sd, OD_OS: "1", OD_SYSFS: path.join(sd, "ps"), SWAYSOCK: "/tmp/fake-sway" });
+    }
+    app = await _electron.launch({ executablePath: electronBin, args: [dd, "--no-sandbox", "--no-proxy-server", "--user-data-dir=/tmp/odsuite" + Date.now()], env });
     page = await app.firstWindow();
     if (OFFLINE) await page.context().route(u => !/^(od:\/\/|data:|blob:|about:|devtools:)/.test(u.toString()), r => r.abort());
     base = null;
@@ -60,6 +70,78 @@ function serve(port) {
 
   const eva = (fn, a) => page.evaluate(fn, a);
   const shot = async n => { try { await page.screenshot({ path: path.join(SHOTS, n + ".png") }); } catch (e) {} };
+
+  /* ---- ponte do sistema: volume, rede, bluetooth, bateria, energia… ---- */
+  const sysSection = async () => {
+    console.log("\n[7b] Ponte do sistema (" + (MODE === "electron" ? SYS : "navegador") + ")");
+    cur = "system";
+    const closeAll = () => eva(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); const p = document.getElementById("pop-sys"); if (p) p.hidden = true; });
+    if (MODE !== "electron" || SYS === "none") {
+      const info = await eva(() => ({ avail: !!(window.ODSystem && ODSystem.available), btn: !!document.getElementById("btn-sys") && !document.getElementById("btn-sys").hidden, has: !!(window.odDesktop && odDesktop.sys) }));
+      if (MODE !== "electron") ck("navegador comum: nenhum botão de sistema aparece", !info.avail && !info.btn && !info.has, JSON.stringify(info));
+      else ck("sem ferramentas do sistema: botão fica escondido e nada quebra", !info.btn, JSON.stringify(info));
+      return;
+    }
+    await page.waitForFunction(() => window.ODSystem && ODSystem.available && ODSystem._state().caps, null, { timeout: 15000 }).catch(() => {});
+    await sleep(600);
+    const sy = (m, ...a) => page.evaluate(([m, a]) => odDesktop.sys(m, ...a), [m, a]);
+    ck("botão do sistema aparece na barra", await eva(() => { const b = document.getElementById("btn-sys"); return !!b && !b.hidden && b.querySelector("svg") !== null; }));
+    const caps = await sy("caps");
+    ck("ponte reconhece tudo (rede, bluetooth, bateria, energia…)", ["audio", "brightness", "wifi", "bluetooth", "battery", "power", "timezone"].every(k => caps[k]), JSON.stringify(caps));
+    // Central do sistema
+    await page.click("#btn-sys"); await sleep(700);
+    ck("Central do sistema abre", await eva(() => !document.getElementById("pop-sys").hidden && document.querySelectorAll("#pop-sys [data-sy-range]").length >= 1));
+    await shot("sys-central");
+    await eva(() => { const r = document.querySelector("#pop-sys [data-sy-range=vol]"); r.value = 33; r.dispatchEvent(new Event("input", { bubbles: true })); r.dispatchEvent(new Event("change", { bubbles: true })); }); await sleep(900);
+    ck("slider de volume chega ao sistema", (await sy("status")).audio.volume === 33);
+    await page.click("#pop-sys [data-sy=mute]"); await sleep(900);
+    ck("silenciar funciona e o painel continua aberto", (await sy("status")).audio.muted === true && await eva(() => !document.getElementById("pop-sys").hidden));
+    await page.click("#pop-sys [data-sy=mute]"); await sleep(700);
+    // bateria baixa → aviso (só no mock, onde dá para simular)
+    if (SYS === "mock") {
+      await sy("__mock", { battery: { percent: 11, status: "discharging", minutes: 20 } }); await eva(() => ODSystem._refresh()); await sleep(700);
+      ck("bateria fraca gera aviso no sino", await eva(() => st.notices.some(n => n.key === "sys-lowbat")));
+      await sy("__mock", { battery: { percent: 62, status: "discharging", minutes: 205 } }); await eva(() => ODSystem._refresh());
+    }
+    // tela do Sistema
+    await page.click("#pop-sys [data-sy=open-sheet]"); await sleep(700);
+    ck("tela Sistema abre pela engrenagem", await eva(() => sheet.dataset.view === "system"));
+    const tabs = await eva(() => [...document.querySelectorAll(".sy-tabs button")].map(b => b.dataset.sy.slice(4)));
+    const sysBefore = R.jsErrors.length;
+    for (const tb of tabs) { await page.click('.sy-tabs [data-sy="tab:' + tb + '"]'); await sleep(tb === "net" || tb === "bt" ? 1800 : 600); const tx = await eva(() => document.getElementById("sy-body").innerText); ck("aba " + tb + " mostra conteúdo", tx.trim().length > 10 && !/undefined|\[object|NaN/.test(tx), tx.slice(0, 60)); await shot("sys-aba-" + tb); }
+    ck("nenhum erro de JavaScript percorrendo as abas", R.jsErrors.length === sysBefore);
+    // Wi-Fi: senha errada, depois certa
+    await page.click('.sy-tabs [data-sy="tab:net"]'); await sleep(1800);
+    await page.click('[data-sy="wifi-sel:VIVO-1A2B"], [data-sy="wifi-sel:VIVO:1A2B"]'); await sleep(300);
+    await page.fill("#sy-pw", "senhaerrada"); await page.press("#sy-pw", "Enter"); await sleep(2200);
+    ck("Wi-Fi: senha errada mostra erro (e não conecta)", await eva(() => !!document.querySelector(".sy-err")) && (await sy("status")).network.wifi.connected.ssid !== undefined && !/VIVO/.test(String((await sy("status")).network.wifi.connected && (await sy("status")).network.wifi.connected.ssid)));
+    await shot("sys-wifi-erro");
+    await page.fill("#sy-pw", "12345678"); await page.press("#sy-pw", "Enter"); await sleep(2800);
+    ck("Wi-Fi: senha certa conecta", /VIVO/.test(String(((await sy("status")).network.wifi.connected || {}).ssid)));
+    // Bluetooth
+    await page.click('.sy-tabs [data-sy="tab:bt"]'); await sleep(1200); await page.click('[data-sy="bt-scan"]'); await sleep(2400);
+    await page.click('[data-sy="bt-con:DE:AD:BE:EF:00:01"]'); await sleep(2200);
+    ck("Bluetooth: varrer, parear e conectar um dispositivo novo", (await sy("status")).bluetooth.connected.some(n => /K380/.test(n)));
+    // Energia com confirmação
+    await page.click('.sy-tabs [data-sy="tab:pwr"]'); await sleep(500);
+    await page.click('[data-sy="pw:poweroff"]'); await sleep(300);
+    const powers = async () => SYS === "mock" ? (await sy("__mock", {})).power : (fs.existsSync(path.join(FAKE_DIR, "power.log")) ? fs.readFileSync(path.join(FAKE_DIR, "power.log"), "utf8").split("\n").filter(Boolean) : []);
+    ck("desligar pede confirmação e ainda NÃO desliga", await eva(() => document.querySelector('[data-sy="pw:poweroff"]').classList.contains("sure")) && (await powers()).length === 0);
+    await page.click('[data-sy="pw:poweroff"]'); await sleep(2500);
+    ck("segundo toque desliga (depois de salvar o disco)", (await powers()).join(",") === "poweroff", JSON.stringify(await powers()));
+    // fuso horário e teclado
+    await page.click('.sy-tabs [data-sy="tab:tm"]'); await sleep(900); await page.selectOption("[data-sy-sel=tz]", "Europe/Lisbon"); await sleep(800);
+    ck("fuso horário muda", (await sy("tzGet")).tz === "Europe/Lisbon");
+    await page.click('.sy-tabs [data-sy="tab:kb"]'); await sleep(800); await page.click('[data-sy="kb:us"]'); await sleep(700);
+    ck("layout de teclado muda", await eva(() => document.querySelector('[data-sy="kb:us"]').classList.contains("on")));
+    await closeAll();
+    // integração: Configurações e paleta
+    await eva(() => run("appearance")); await sleep(500);
+    ck("Configurações tem o bloco Sistema", await eva(() => !!document.querySelector('#sheet [data-sy="open-sheet:vol"]')));
+    await closeAll();
+    ck("ação 'Ajustes do sistema' existe na busca", await eva(() => !!(ODSystem.act() && ODSystem.act()[0] === "sys-open")));
+  };
+
 
   /* ---- 1. boot + criar disco ---- */
   console.log("\n[1] Boot e disco");
@@ -80,6 +162,7 @@ function serve(port) {
   ck("versão exibida no sistema", await eva(() => typeof OD_VERSION === "string" && /^\d+\.\d+\.\d+$/.test(OD_VERSION)), await eva(() => OD_VERSION));
   ck("fontes locais carregadas (Outfit)", await eva(async () => { try { await document.fonts.load("600 16px Outfit"); return document.fonts.check("600 16px Outfit") && [...document.fonts].some(f => f.family.replace(/"/g, "") === "Outfit" && f.status === "loaded"); } catch (e) { return false; } }));
 
+  if (!SYS_ONLY) {
   /* ---- 2. lista de apps ---- */
   const apps = await eva(() => APPS.map(a => ({ id: a.id, name: a.name, external: !!a.external, search: !!a.search, program: !!a.program, needsExt: !!a.needsExt, custom: !!a.custom, url: a.url })));
   console.log("\n[2] Apps (" + apps.length + ")");
@@ -182,6 +265,11 @@ function serve(port) {
   cur = "persist";
   const saved = await eva(async () => { st.__suite = "ok-" + 42; try { await ODLock.save({ manual: true }); } catch (e) { return String(e); } return "ok"; });
   ck("salvar o disco", saved === "ok", saved);
+
+  } // fim das seções 2..7 (puladas com --sys-only)
+
+  /* ---- 7b. ponte do sistema ---- */
+  await sysSection();
 
   /* ---- 8. memória / desempenho ---- */
   const perf = await eva(() => ({ mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, nodes: document.getElementsByTagName("*").length, scripts: document.scripts.length }));

@@ -1,0 +1,25 @@
+OnlineDesktop — aplicativo de desktop (Electron)
+=================================================
+
+Para usar (sem instalar nada): baixe o pacote pronto (OnlineDesktop-win-x64.zip ou OnlineDesktop-linux-x64.zip),
+extraia e abra OnlineDesktop.exe (Windows) ou o arquivo OnlineDesktop (Linux).
+
+Para gerar você mesmo (precisa do Node.js 18+):
+  cd desktop
+  npm install
+  npm start            # abre o app (copia o OD da pasta de cima para desktop/app)
+  npm run pack:win     # gera dist/OnlineDesktop-win32-x64
+  npm run pack:linux   # gera dist/OnlineDesktop-linux-x64
+
+Como funciona:
+- scripts/sync-web.js copia o OnlineDesktop (a pasta de cima) para desktop/app. O app carrega de od://app (cópia local, funciona sem internet).
+- main.js libera os sites dentro dos quadros (tira X-Frame-Options/CSP), conserta cookies de terceiros, apresenta-se como Chrome,
+  captura o som do sistema no Windows (loopback) e expõe window.odDesktop para o OD (js/od-native.js).
+- Para o app abrir o seu OD publicado na internet (e se atualizar sozinho), crie od-desktop.json na pasta de dados do app:
+  {"url":"https://SEU-ENDERECO"}    (Windows: %APPDATA%\OnlineDesktop ; Linux: ~/.config/OnlineDesktop)
+- Linux como root precisa de --no-sandbox. Para usuário comum, ok.
+
+MODO DE TESTE DO SISTEMA (v1.20)
+O arquivo OnlineDesktop-modo-teste-sistema.bat (Windows) / .sh (Linux) abre o app com volume, Wi-Fi, Bluetooth, bateria e energia SIMULADOS,
+para você ver e testar os controles do sistema sem mexer no seu computador. Abrindo pelo OnlineDesktop.exe normal, só aparece o que o seu
+computador realmente tem (no Windows, por enquanto, a bateria).
