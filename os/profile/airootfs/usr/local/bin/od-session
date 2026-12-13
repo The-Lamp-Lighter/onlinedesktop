@@ -7,15 +7,19 @@ echo "=== sessão $(date -Is) ==="
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=OnlineDesktop
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb" SDL_VIDEODRIVER="wayland,x11" GDK_BACKEND="wayland,x11"
-# máquinas virtuais: cursor por software e renderização por software como reserva (o sway usa a GPU virtual quando dá)
+# máquinas virtuais: a GPU virtual (VMSVGA) falha ao trocar de quadro ("Atomic commit failed / Page-flip failed" = tela preta).
+# Então: renderização por software (pixman), que funciona em qualquer VM.
 if systemd-detect-virt -q 2>/dev/null; then
-  export WLR_NO_HARDWARE_CURSORS=1 WLR_RENDERER_ALLOW_SOFTWARE=1
+  export WLR_NO_HARDWARE_CURSORS=1 WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_RENDERER=pixman
   echo "máquina virtual detectada: $(systemd-detect-virt)"
 fi
 SWAY="${OD_SWAY:-sway}"
 CONF="${OD_SWAY_CONF:-/etc/sway/od.conf}"
+( sleep "${OD_DIAG_DELAY:-25}"; "${OD_DIAG:-/usr/local/bin/od-diag}" ) &
+DIAG=$!
 "$SWAY" --config "$CONF"
 rc=$?
+kill "$DIAG" 2>/dev/null
 echo "sway terminou com código $rc"
 # se o sway cair em loop, não fica reiniciando sem parar
 sleep 2

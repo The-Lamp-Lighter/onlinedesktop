@@ -48,6 +48,9 @@ sed -i -e 's/^iso_name=.*/iso_name="onlinedesktop-os"/' -e 's/^iso_application=.
 } >> "$PROFILE/profiledef.sh"
 # nome no menu de boot (só o texto visível; os parâmetros do kernel não são tocados)
 for f in "$PROFILE"/syslinux/*.cfg "$PROFILE"/efiboot/loader/entries/*.conf "$PROFILE"/grub/*.cfg; do [ -f "$f" ] && sed -i 's/Arch Linux install medium/OnlineDesktop OS/g; s/Arch Linux/OnlineDesktop OS/g' "$f"; done
+# VÍDEO SEGURO: "nomodeset" faz o kernel usar o framebuffer simples da UEFI (simpledrm) em vez do driver da placa. O sway desenha por software
+# nele, e isso aparece em qualquer VM/PC. (Com vmwgfx/vboxvideo o sway rodava, mas a tela do VirtualBox ficava preta.)
+for f in "$PROFILE"/syslinux/*.cfg "$PROFILE"/efiboot/loader/entries/*.conf "$PROFILE"/grub/*.cfg; do [ -f "$f" ] && sed -i 's/archisobasedir=%INSTALL_DIR%/nomodeset archisobasedir=%INSTALL_DIR%/g' "$f"; done
 
 echo "==> mkarchiso"
 mkdir -p "$OUT"; rm -rf "$WORK"

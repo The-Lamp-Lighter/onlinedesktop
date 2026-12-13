@@ -4,9 +4,11 @@
 APP="${OD_APP:-/opt/onlinedesktop/OnlineDesktop}"
 SWAYMSG="${OD_SWAYMSG:-swaymsg}"
 n=0
+VM=0; systemd-detect-virt -q 2>/dev/null && VM=1   # em máquina virtual já começa sem GPU (a GPU virtual não serve ao Chromium)
 while true; do
   flags=(--ozone-platform=wayland)
-  [ "$n" -ge 1 ] && flags+=(--disable-gpu) && echo "reiniciando o OD sem GPU (tentativa $((n+1)))"
+  [ "$VM" = 1 ] && flags+=(--disable-gpu)
+  [ "$n" -ge 1 ] && [ "$VM" != 1 ] && flags+=(--disable-gpu) && echo "reiniciando o OD sem GPU (tentativa $((n+1)))"
   "$APP" "${flags[@]}" "$@"
   rc=$?
   [ "$rc" -eq 0 ] && break

@@ -25,7 +25,7 @@ Uma **ISO** é um arquivo que funciona como um CD/pendrive do sistema. Quem mont
 4. Disco: pode criar **20 GB** (o sistema de teste roda "ao vivo" e nem usa).
 5. Antes de ligar, em **Configurações**:
    - **Sistema → Placa-mãe**: marque **Habilitar EFI**.
-   - **Tela**: Memória de vídeo **128 MB**, Controladora gráfica **VMSVGA**, marque **Habilitar aceleração 3D**.
+   - **Tela**: Memória de vídeo **128 MB**, Controladora gráfica **VBoxSVGA** e **desmarque** "Habilitar aceleração 3D". (A imagem já inclui o "vídeo seguro": o kernel usa o framebuffer da UEFI e o sway desenha por software, o que aparece em qualquer VM. Com a placa VMSVGA a tela ficava preta.)
    - **Rede**: NAT (padrão). O Wi-Fi do seu PC aparece na VM como "cabo", então a internet funciona sozinha.
 6. Ligue. No menu preto, deixe o primeiro item (**OnlineDesktop OS**) e espere.
 
@@ -45,11 +45,12 @@ Uma **ISO** é um arquivo que funciona como um CD/pendrive do sistema. Quem mont
 
 ## 4. Se algo der errado
 
+- **Relatório automático:** 25 segundos depois que a sessão abre, o sistema grava `/home/od/od-diag.txt` (placa de vídeo, saídas do sway, processos). Se algo falhar, o `cat` desse arquivo e do `od-session.log` dizem o que houve.
 - **Tela preta ou volta para um texto de login:** espere 20 segundos. Se persistir, aperte **Ctrl+Alt+F2** (no VirtualBox: *Entrada → Teclado → Inserir Ctrl+Alt+F2*), entre como **root** (sem senha) e rode:
   `cat /home/od/od-session.log`
   Tire uma foto/captura dessa tela e me mande.
 - **Tela muito pequena ou cortada:** *Tela → Escala* ou, na VM, ajuste em *Exibir → Modo de tela virtual*.
-- **Lento:** dê mais CPUs e 4 GB+ de memória; confirme VMSVGA + 3D ligado.
+- **Lento:** dê mais CPUs e 4 GB+ de memória; confirme VBoxSVGA e 3D desligado; sem aceleração de vídeo, o OD roda por software (mais lento que num PC real).
 - **O OD reabre sozinho em modo "sem GPU":** é de propósito quando a primeira tentativa cai. Fica mais lento, mas funciona.
 - Para voltar ao terminal 1 (a sessão): **Ctrl+Alt+F1**.
 
