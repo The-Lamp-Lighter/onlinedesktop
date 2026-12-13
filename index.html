@@ -7,17 +7,15 @@
 <meta name="description" content="OnlineDesktop: um desktop de entretenimento no navegador, com Anime Atlas, Ressonância, Tá Feito, jogos e itens colecionáveis.">
 <meta name="theme-color" content="#0E0B1F">
 <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <script>
 /* aplica skin, modo e idioma antes de desenhar a página, para não piscar */
 (function(){try{var p=JSON.parse(localStorage.getItem("od:prefs")||"{}"),h=document.documentElement;
 h.dataset.skin=p.skin||"aurora";var m=p.mode||"auto";if(m==="auto")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";h.dataset.mode=m;
 if(p.lang)h.lang=p.lang;}catch(e){}})();
 </script>
-<link rel="stylesheet" href="css/od.css?v=1.16.1">
-<link rel="stylesheet" href="css/od-intro.css?v=1.16.1">
+<link rel="stylesheet" href="css/od.css?v=1.19.0">
+<link rel="stylesheet" href="css/od-intro.css?v=1.19.0">
 </head>
 <body>
 <canvas id="wallpaper" aria-hidden="true"></canvas>
@@ -67,13 +65,13 @@ if(p.lang)h.lang=p.lang;}catch(e){}})();
 <input type="file" id="restore-file" accept=".json,application/json" hidden>
 <input type="file" id="photo-file" accept="image/*" hidden>
 
-<script src="js/od-store.js?v=1.16.1"></script>
-<script src="js/vendor/fflate.js?v=1.16.1"></script>
-<script src="js/od-data.js?v=1.16.1"></script>
-<script src="js/od-disk.js?v=1.16.1"></script>
+<script src="js/od-store.js?v=1.19.0"></script>
+<script src="js/vendor/fflate.js?v=1.19.0"></script>
+<script src="js/od-data.js?v=1.19.0"></script>
+<script src="js/od-disk.js?v=1.19.0"></script>
 <!-- od-lock.js é a porta de entrada: abre/cria o .odisk e só então carrega o resto do sistema -->
-<script src="js/od-tour.js?v=1.16.1"></script>
-<script src="js/od-lockbg.js?v=1.16.1"></script>
-<script src="js/od-lock.js?v=1.16.1"></script>
+<script src="js/od-tour.js?v=1.19.0"></script>
+<script src="js/od-lockbg.js?v=1.19.0"></script>
+<script src="js/od-lock.js?v=1.19.0"></script>
 </body>
 </html>

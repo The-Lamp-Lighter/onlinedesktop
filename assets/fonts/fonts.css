@@ -1,0 +1,16 @@
+/* Fontes locais (sem depender da internet). Subconjunto latino, cobre português, inglês e espanhol. */
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400;font-display:swap;src:url(outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:500;font-display:swap;src:url(outfit-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url(outfit-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:700;font-display:swap;src:url(outfit-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:800;font-display:swap;src:url(outfit-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:500;font-display:swap;src:url(unbounded-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url(unbounded-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url(unbounded-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-style:normal;font-weight:400;font-display:swap;src:url(m-plus-rounded-1c-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-style:normal;font-weight:500;font-display:swap;src:url(m-plus-rounded-1c-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-style:normal;font-weight:700;font-display:swap;src:url(m-plus-rounded-1c-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-style:normal;font-weight:800;font-display:swap;src:url(m-plus-rounded-1c-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Mochiy Pop One';font-style:normal;font-weight:400;font-display:swap;src:url(mochiy-pop-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-style:normal;font-weight:500;font-display:swap;src:url(caveat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-style:normal;font-weight:700;font-display:swap;src:url(caveat-latin-700-normal.woff2) format('woff2')}

@@ -143,6 +143,7 @@ function openApp(id){
   if(!appById(id)) return;
   const ap = appById(id);
   if(!ap.external && !ap.search){ st.visited = st.visited || []; if(!st.visited.includes(id)){ st.visited.push(id); saveState(); if(window.ODX) ODX.check(); } }
+  if(ap.program){ if(window.ODPrograms) ODPrograms.launch(id); return; } // programa do computador: abre na janela dele
   if(ap.needsExt && window.ODEmbedExt && !ODEmbedExt.ok){ ODEmbedExt.gate(id); return; } // precisa da extensão (WhatsApp)
   if(ap.external){ window.open(ap.external, "_blank", "noopener"); return; } // atalho: abre o site em outra janela
   if(!st.tabs.includes(id)) st.tabs.push(id);
@@ -342,15 +343,26 @@ function wallVisible(){
   wallOn = !lite && !custom && !document.hidden && (st.active === "home" || !!wl);
   if(wallOn && !wallRaf) wallRaf = requestAnimationFrame(wallLoop);
 }
+/* qualidade adaptativa: mede quanto custa desenhar o papel de parede e, se o computador estiver sofrendo (sem placa de vídeo, máquina virtual…),
+   diminui quadros por segundo e resolução sozinho. Numa máquina boa nada muda. */
+let wallLevel = 0, wallFrames = 0, wallWin = 0; // wallLevel 0 = cheio; 1, 2, 3 = cada vez mais econômico
+const WALL_FPS = [40, 30, 20, 12], WALL_DPR = [1.5, 1.25, 1, .75];
+function softGpu(){ // sem placa de vídeo de verdade (máquina virtual, drivers genéricos)? então o desenho é feito pelo processador
+  try{ const g = document.createElement("canvas").getContext("webgl"); if(!g) return true; const e = g.getExtension("WEBGL_debug_renderer_info"); return !!e && /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(String(g.getParameter(e.UNMASKED_RENDERER_WEBGL))); }catch(e){ return false; }
+}
+wallLevel = softGpu() ? 2 : 0;
 function wallLoop(now){
   wallRaf = 0; if(!wallOn) return;
-  if(now - wallLast > 1000 / 40){ // ~40 fps basta
-    wallLast = now;
-    const dpr = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if(now - wallLast > 1000 / WALL_FPS[wallLevel]){
+    wallLast = now; wallFrames++;
+    const dpr = Math.min(devicePixelRatio || 1, WALL_DPR[wallLevel]), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
     const id = owns(st.equip.wallpaper) && WP[st.equip.wallpaper] ? st.equip.wallpaper : "wp-nebula";
     if(wc.width !== w || wc.height !== h || id !== wallId){ wc.width = w; wc.height = h; wallId = id; wallObj = Object.create(WP[id]); wallObj.init(w, h); }
     wallObj.draw(wg, w, h, (now - wallT0) / 1000, PAL);
   }
+  /* se o ritmo real ficou bem abaixo do alvo (computador sofrendo), desce um nível */
+  if(!wallWin) wallWin = now;
+  if(now - wallWin > 3000){ const fps = wallFrames / ((now - wallWin) / 1000); if(fps < WALL_FPS[wallLevel] * .7 && wallLevel < 3) wallLevel++; wallFrames = 0; wallWin = now; }
   wallRaf = requestAnimationFrame(wallLoop);
 }
 document.addEventListener("visibilitychange", () => { wallVisible(); fxVisible(); });
@@ -498,6 +510,7 @@ function openAppearance(){
   const m = prefs.mode;
   openSheet("appearance", head(t("appearance")) + `<div class="sh-body">
     ${window.ODSys ? ODSys.settingsHtml() : ""}
+    ${window.ODNative ? ODNative.settingsHtml() : ""}
     ${window.ODLite ? ODLite.html() : ""}
     <p class="lbl-h">${esc(t("mode"))}</p>
     <div class="seg">${["light", "dark", "auto"].map(k => `<button class="${m === k ? "on" : ""}" data-act="set-mode" data-mode="${k}">${esc(t(k))}</button>`).join("")}</div>
@@ -695,7 +708,7 @@ function run(act, d){
     case "tf-ok": st.tfNote = true; saveState(); $$(".app-note").forEach(n => n.remove()); break;
     case "dlg-close": dlg.close(); break;
     case "manual": closePops(); ODManual.open(); break;
-    case "fullscreen": try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){} break;
+    case "fullscreen": if(window.odDesktop){ odDesktop.fullscreen(); break; } try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){} break;
     case "aqua": if(window.ODAqua) setTimeout(() => ODAqua.start(), 150); break;
     case "wall-disk": case "wall-pc": case "wall-clear": case "wall-set": if(window.ODWall) ODWall.run(act, d); break;
     case "stats": closePops(); if(window.ODStats) ODStats.open(); break;
@@ -777,6 +790,7 @@ function renderAll(){ applyLang(); renderRail(); renderTabs(); renderBell(); if(
 function boot(){
   if(window.ODManager) ODManager.apply();
   if(window.ODApps) ODApps.load();
+  if(window.ODPrograms) ODPrograms.load();
   $("#rail-logo").innerHTML = icon("logo");
   applySkin(); applyLang();
   checkAchievements(true);

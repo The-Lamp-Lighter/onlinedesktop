@@ -14,15 +14,19 @@ const WP = {
     init(w, h){ this.blobs = Array.from({length:5}, (_, i) => ({x:rnd(0,1), y:rnd(0,1), r:rnd(.35,.6), k:i % 3, sp:rnd(.02,.05), ph:rnd(0,TAU)}));
       this.stars = Array.from({length:Math.round(w * h / 9000)}, () => ({x:rnd(0,w), y:rnd(0,h), r:rnd(.3,1.4), ph:rnd(0,TAU)})); },
     draw(g, w, h, t, P){
-      g.fillStyle = P.bg; g.fillRect(0, 0, w, h);
-      g.globalCompositeOperation = P.dark ? "lighter" : "source-over";
+      /* as manchas são degradês suaves: desenhadas num quadro pequeno (1/4) e esticadas, ficam iguais e custam ~16x menos */
+      const bw = Math.max(64, w >> 2), bh = Math.max(64, h >> 2);
+      if(!this.buf || this.buf.width !== bw || this.buf.height !== bh){ this.buf = document.createElement("canvas"); this.buf.width = bw; this.buf.height = bh; this.bg = this.buf.getContext("2d"); }
+      const b2 = this.bg; b2.globalCompositeOperation = "source-over"; b2.fillStyle = P.bg; b2.fillRect(0, 0, bw, bh);
+      b2.globalCompositeOperation = P.dark ? "lighter" : "source-over";
       for(const b of this.blobs){
-        const x = (b.x + Math.sin(t * b.sp + b.ph) * .12) * w, y = (b.y + Math.cos(t * b.sp * .8 + b.ph) * .1) * h, r = b.r * Math.max(w, h);
-        const c = [P.wp1, P.wp2, P.wp3][b.k], gr = g.createRadialGradient(x, y, 0, x, y, r);
+        const x = (b.x + Math.sin(t * b.sp + b.ph) * .12) * bw, y = (b.y + Math.cos(t * b.sp * .8 + b.ph) * .1) * bh, r = b.r * Math.max(bw, bh);
+        const c = [P.wp1, P.wp2, P.wp3][b.k], gr = b2.createRadialGradient(x, y, 0, x, y, r);
         gr.addColorStop(0, hexA(c, P.dark ? .34 : .55)); gr.addColorStop(1, hexA(c, 0));
-        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        b2.fillStyle = gr; b2.fillRect(0, 0, bw, bh);
       }
-      g.globalCompositeOperation = "source-over";
+      b2.globalCompositeOperation = "source-over";
+      g.globalCompositeOperation = "source-over"; g.imageSmoothingEnabled = true; g.drawImage(this.buf, 0, 0, w, h);
       for(const s of this.stars){ g.globalAlpha = (P.dark ? .55 : .35) + Math.sin(t * 1.6 + s.ph) * .3; g.fillStyle = P.dark ? "#fff" : P.wp1; g.beginPath(); g.arc(s.x, s.y, s.r, 0, TAU); g.fill(); }
       g.globalAlpha = 1;
     }},

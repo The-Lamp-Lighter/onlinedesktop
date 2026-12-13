@@ -1,0 +1,8 @@
+Testes automáticos do OnlineDesktop
+===================================
+Rodam no ambiente de desenvolvimento (precisam de Node, Playwright, Chrome e xvfb). Não são necessários para usar o sistema.
+  python3 tests/static-check.py                      -> verificação sem navegador (rápida)
+  NODE_PATH=$(npm root -g) xvfb-run -a node tests/od-suite.js chrome [--offline] [--quick]
+  NODE_PATH=$(npm root -g) xvfb-run -a node tests/od-suite.js electron [--quick]    (antes: node desktop/scripts/sync-web.js)
+  NODE_PATH=$(npm root -g) bash tests/run-all.sh      -> tudo
+Os relatórios e capturas de tela ficam em tests/out/.

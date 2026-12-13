@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.16.1" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.16.1"></script><script src="i18n.js?v=1.16.1"></script>
+<script src="../../shared/od-bridge.js?v=1.19.0" data-app="ressonancia"></script><script src="../../shared/od-i18n.js?v=1.19.0"></script><script src="i18n.js?v=1.19.0"></script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ressonância: um visualizador de som que reage a qualquer áudio, com 10 skins, tremor na batida e jogo do dinossauro em sala com amigos.">
@@ -3381,6 +3381,7 @@ $('#iNew').classList.toggle('rec',!Intro.seen);$('#iPro').classList.toggle('rec'
 /* ───────────── painel de salas, roda de cor, convites e login ───────────── */
 const rm=$('#room'),toast=$('#toast');
 function openRoom(){
+  mpConnect(); /* a conexão com o servidor de salas só abre quando você abre as Salas (privacidade e uso offline) */
   if(MP.race||body.classList.contains('intro'))return;
   mn.hidden=true;rm.hidden=false;roomUI();wake();
   try{(MP.room?$('#rmInvIn'):$('#rmCreate')).focus({preventScroll:true})}catch(e){}
@@ -3998,12 +3999,12 @@ requestAnimationFrame(t=>{last=t;frame(t)});
 if(window.OD&&OD.inOD){
   const ph=document.getElementById('popHint');if(ph){ph.hidden=false;document.getElementById('popBtn').onclick=()=>OD.popout()}
   try{const pr=(JSON.parse(localStorage.getItem('od:state')||'{}').profile)||{};
-    if(!Me.name)Me.name=cleanName(String(pr.name||''))||('Player '+MP.code.slice(0,3));saveMe();mpConnect()}catch(e){}
+    if(!Me.name)Me.name=cleanName(String(pr.name||''))||('Player '+MP.code.slice(0,3));saveMe()}catch(e){}
   setTimeout(()=>{try{introGo('pro')}catch(e){}},80);
 }
 })();
 </script>
 
-<script src="ext-bundle.js?v=1.16.1"></script>
+<script src="ext-bundle.js?v=1.19.0"></script>
 </body>
 </html>
