@@ -18,10 +18,10 @@ const gen = new Set(["/opt/onlinedesktop/OnlineDesktop", "/opt/onlinedesktop/chr
 ck("permissões: cada caminho existe na imagem (ou é do app empacotado)", perms.every(([p]) => gen.has(p) || fs.existsSync(path.join(AR, p))), perms.filter(([p]) => !gen.has(p) && !fs.existsSync(path.join(AR, p))));
 const must = ["/usr/local/bin/od-session", "/usr/local/bin/onlinedesktop", "/etc/sudoers.d/10-od", "/opt/onlinedesktop/chrome-sandbox"];
 ck("permissões: scripts executáveis, sudoers 0440, sandbox do Electron SUID", must.every(m => perms.find(x => x[0] === m)) && perms.find(x => x[0] === "/etc/sudoers.d/10-od")[1] === "0:0:440" && perms.find(x => x[0] === "/opt/onlinedesktop/chrome-sandbox")[1] === "0:0:4755");
-ck("scripts do airootfs têm o bit de execução no repositório", ["usr/local/bin/od-session", "usr/local/bin/onlinedesktop"].every(f => (fs.statSync(path.join(AR, f)).mode & 0o111) !== 0));
+ck("scripts do airootfs existem (o bit de execução vem do file_permissions.txt, pois o upload pela web o perde)", ["usr/local/bin/od-session", "usr/local/bin/onlinedesktop"].every(f => fs.existsSync(path.join(AR, f))));
 
 /* ----- sintaxe de scripts ----- */
-for (const f of ["os/build/make-iso.sh", "os/profile/airootfs/usr/local/bin/od-session", "os/profile/airootfs/usr/local/bin/onlinedesktop", "os/profile/airootfs/usr/share/od/skel/.bash_profile", "os/profile/airootfs/usr/share/od/skel/.bashrc"]) {
+for (const f of ["os/build/make-iso.sh", "os/profile/airootfs/usr/local/bin/od-session", "os/profile/airootfs/usr/local/bin/onlinedesktop", "os/profile/airootfs/usr/share/od/skel/bash_profile", "os/profile/airootfs/usr/share/od/skel/bashrc"]) {
   let ok = true, err = ""; try { cp.execFileSync("bash", ["-n", path.join(ROOT, f)], { stdio: "pipe" }); } catch (e) { ok = false; err = String(e.stderr); }
   ck("sintaxe bash: " + f, ok, err);
 }
@@ -38,7 +38,7 @@ ck("autologin: zera o ExecStart e entra como od", /^ExecStart=$/m.test(ag) && /-
 const su = lines("os/profile/airootfs/etc/sysusers.d/od.conf");
 ck("sysusers: usuário od uid 1000 nos grupos certos", su.some(l => /^u od 1000 /.test(l)) && ["wheel", "audio", "video", "input", "render"].every(g => su.includes("m od " + g)) && ["wheel", "audio", "video", "input", "render"].every(g => su.includes("g " + g + " -")), su);
 ck("tmpfiles: home do od copiado do molde", lines("os/profile/airootfs/etc/tmpfiles.d/od.conf").some(l => /^C \/home\/od 0750 od od - \/usr\/share\/od\/skel$/.test(l)));
-ck("molde da home inicia a sessão só no terminal 1", /tty1/.test(rd("os/profile/airootfs/usr/share/od/skel/.bash_profile")) && /od-session/.test(rd("os/profile/airootfs/usr/share/od/skel/.bash_profile")));
+ck("molde da home inicia a sessão só no terminal 1", /tty1/.test(rd("os/profile/airootfs/usr/share/od/skel/bash_profile")) && /od-session/.test(rd("os/profile/airootfs/usr/share/od/skel/bash_profile")));
 ck("sudoers de teste está marcado como só da imagem de teste", /IMAGEM DE TESTE/.test(rd("os/profile/airootfs/etc/sudoers.d/10-od")));
 
 /* ----- sway: atalhos conhecidos pelo OD, sem mover janelas ----- */
@@ -115,7 +115,7 @@ ck("od-session: em máquina real NÃO liga o modo de software", /WLR= SOFT=/.tes
   ck("montagem simulada: o script termina sem erro e chama o mkarchiso", r.status === 0 && fs.existsSync(path.join(sim, "mk.args")), [r.status, String(r.stderr).slice(-300)]);
   const pkgs = fs.readFileSync(path.join(sim, "prof/packages.x86_64"), "utf8").split("\n").filter(Boolean);
   ck("montagem simulada: pacotes somados sem repetir (sway e sudo só uma vez)", pkgs.includes("firefox") && pkgs.includes("networkmanager") && pkgs.filter(x => x === "sway").length === 1 && pkgs.filter(x => x === "sudo").length === 1 && pkgs.includes("base"), pkgs);
-  ck("montagem simulada: nossos arquivos chegam à imagem (OD em /opt, sway conf, scripts, release com a versão)", ex("opt/onlinedesktop/OnlineDesktop") && ex("etc/sway/od.conf") && ex("usr/local/bin/od-session") && ex("etc/sudoers.d/10-od") && new RegExp('VERSION="' + JSON.parse(rd("desktop/package.json")).version.replace(/\./g, "\\.") + '"').test(fs.readFileSync(path.join(A, "etc/od-release"), "utf8")));
+  ck("montagem simulada: nossos arquivos chegam à imagem (OD em /opt, sway conf, scripts, release com a versão)", ex("opt/onlinedesktop/OnlineDesktop") && ex("etc/sway/od.conf") && ex("usr/local/bin/od-session") && ex("usr/share/od/skel/.bash_profile") && ex("usr/share/od/skel/.bashrc") && !ex("usr/share/od/skel/bashrc") && ex("etc/sudoers.d/10-od") && new RegExp('VERSION="' + JSON.parse(rd("desktop/package.json")).version.replace(/\./g, "\\.") + '"').test(fs.readFileSync(path.join(A, "etc/od-release"), "utf8")));
   ck("montagem simulada: sshd, networkd, iwd, motd e o script automático do releng foram removidos", !ex("etc/systemd/system/multi-user.target.wants/sshd.service") && !ex("etc/systemd/system/multi-user.target.wants/systemd-networkd.service") && !ex("etc/systemd/system/multi-user.target.wants/iwd.service") && !ex("etc/motd") && !ex("root/.automated_script.sh") && !ex("etc/ssh/sshd_config.d/10-archiso.conf") && !ex("etc/systemd/network"));
   ck("montagem simulada: o que não é nosso continua (vboxservice)", ex("etc/systemd/system/multi-user.target.wants/vboxservice.service"));
   ck("montagem simulada: NetworkManager e bluetooth ligados no boot", ["NetworkManager", "bluetooth"].every(u => fs.readlinkSync(path.join(A, "etc/systemd/system/multi-user.target.wants", u + ".service")) === "/usr/lib/systemd/system/" + u + ".service"));

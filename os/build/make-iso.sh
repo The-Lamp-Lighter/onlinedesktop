@@ -21,6 +21,8 @@ mv "$PROFILE/packages.new" "$PROFILE/packages.x86_64"
 
 echo "==> arquivos do OnlineDesktop OS"
 cp -a "$REPO/os/profile/airootfs/." "$AR/"
+# arquivos que começam com ponto não sobem pelo upload do GitHub: no repositório ficam sem o ponto e ganham o ponto aqui
+for f in bash_profile bashrc; do mv "$AR/usr/share/od/skel/$f" "$AR/usr/share/od/skel/.$f"; done
 install -Dm644 "$REPO/desktop/os/sway-od.conf" "$AR/etc/sway/od.conf"
 mkdir -p "$AR/opt"; rm -rf "$AR/opt/onlinedesktop"; cp -a "$OD_DIR" "$AR/opt/onlinedesktop"
 printf 'NAME="OnlineDesktop OS"\nVERSION="%s"\n' "$VERSION" > "$AR/etc/od-release"

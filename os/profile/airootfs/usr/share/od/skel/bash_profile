@@ -1,0 +1,4 @@
+# Só no terminal 1: inicia a sessão do OnlineDesktop OS (sway + OD). Nos outros terminais (Ctrl+Alt+F2…) dá um terminal normal para depurar.
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(tty)" = "/dev/tty1" ]; then
+  exec /usr/local/bin/od-session
+fi
