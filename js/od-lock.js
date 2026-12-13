@@ -203,7 +203,7 @@ async function doUnlock(pw){
     await enter(disk, G.handle, G.file.name, {wipe:localStorage.getItem("odgate.wipe") === "1", recovered});
   }catch(e){
     busy(false); fails++; shake();
-    if(e.code === "badpw") msg(fails >= 3 ? x("hint") : x("wrong"), true); else if(e.code === "newer") msg(x("newer"), true); else msg(x("badFile"), true);
+    if(e.code === "badpw") msg(fails >= 3 ? x("hint") : x("wrong"), true); else if(e.code === "newer") msg(x("newer"), true); else if(e.code === "badfile") msg(x("badFile"), true); else { console.error("odisk open", e); msg("Erro ao abrir: " + String(e && e.message || e).slice(0, 160), true); }
     const i = dl.querySelector("#lk-p1"); if(i){ i.focus(); i.select(); }
   }
 }
