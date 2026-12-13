@@ -1,0 +1,60 @@
+#!/bin/bash
+# OnlineDesktop OS — DIAGNÓSTICO DE VÍDEO SEM DIGITAR NADA (entrada "Diagnostico" do menu de boot).
+# Testa, um de cada vez, o Xorg e o sway, e mostra na tela o que cada um encontrou. Tire foto de cada tela e mande.
+# Tudo também fica em ~/od-boot-diag.txt.
+OUT="${OD_BD_OUT:-$HOME/od-boot-diag.txt}"
+SECS="${OD_BD_SECS:-8}"
+PAUSE="${OD_BD_PAUSE:-1}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+: > "$OUT"
+show() { echo "$*" | tee -a "$OUT"; }
+page() { # mostra as últimas linhas do que veio no stdin e espera Enter
+  local t; t="$(cat)"; echo "$t" >> "$OUT"; echo "$t" | cut -c1-110 | tail -n "${OD_BD_LINES:-22}"
+  if [ "$PAUSE" = 1 ]; then echo; read -r -p ">>> TIRE UMA FOTO desta tela e aperte Enter para continuar " _ </dev/tty; fi
+  [ "$PAUSE" = 1 ] && clear
+}
+VIRT="$(systemd-detect-virt 2>/dev/null || echo nenhuma)"
+[ "$PAUSE" = 1 ] && clear
+{
+  echo "=== DIAGNOSTICO 1/4: maquina e driver de video ==="
+  echo "virtualizacao: $VIRT"
+  echo "kernel: $(uname -r)"
+  echo "linha de boot: $(cat /proc/cmdline 2>/dev/null | tr ' ' '\n' | grep -E 'nomodeset|od\.mode|video=' | tr '\n' ' ')"
+  echo "--- /dev/dri:"; ls /dev/dri 2>&1
+  echo "--- drivers carregados:"; lsmod 2>/dev/null | awk '{print $1}' | grep -E 'vbox|vmwgfx|simpledrm|drm|fb|vga' | tr '\n' ' '; echo
+  echo "--- kernel (video):"; (sudo -n dmesg 2>/dev/null || dmesg 2>/dev/null) | grep -iE 'drm|fb0|simple|vbox|efifb|vmwgfx|svga' | tail -12
+} 2>&1 | page
+
+# ---- teste do Xorg: sem janelas nenhuma. Se o vídeo funciona, a tela fica CINZA com um X no meio.
+XLOG="$HOME/Xorg-diag.log"; rm -f "$XLOG"
+{
+  echo "=== DIAGNOSTICO 2/4: teste do Xorg ==="
+  echo "Agora a tela vai ficar CINZA com um X por ${SECS}s. Veja se ela fica cinza ou preta e anote."
+} 2>&1 | page
+if [ "$PAUSE" = 1 ]; then :; fi
+if [ -n "${OD_BD_XINIT:-}" ]; then "$OD_BD_XINIT"; xrc=$?; else
+  xinit /usr/bin/sleep "$SECS" -- "${OD_XSERVER:-/usr/bin/Xorg}" ${OD_XSERVER_ARGS:-:0 vt1 -keeptty -nolisten tcp -noreset} -logfile "$XLOG" >/dev/null 2>&1; xrc=$?
+fi
+{
+  echo "=== DIAGNOSTICO 3/4: resultado do Xorg (codigo $xrc) ==="
+  echo "Na tela, durante o teste ela ficou: CINZA com X, ou PRETA?  (anote)"
+  if [ -f "$XLOG" ]; then
+    grep -E '\(EE\)|Using config|Loading .*drv|modeset\(0\)|Screen 0|no screens|Fatal' "$XLOG" | grep -vE 'Ignoring|dbus-core|warning,' | head -30
+  else echo "o Xorg nem criou o arquivo de log ($XLOG)"; fi
+} 2>&1 | page
+
+# ---- teste do sway: fundo ROXO sozinho
+SLOG="$HOME/sway-diag.log"; SCONF="$(mktemp)"; printf 'output * bg #6a2cc4 solid_color\n' > "$SCONF"
+{
+  echo "=== DIAGNOSTICO 4/4: teste do sway ==="
+  echo "Agora a tela vai ficar ROXA por ${SECS}s. Veja se fica roxa ou preta e anote."
+} 2>&1 | page
+if [ "$VIRT" != nenhuma ]; then export WLR_NO_HARDWARE_CURSORS=1 WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_RENDERER=pixman; fi
+timeout "$SECS" "${OD_SWAY:-sway}" -d --config "$SCONF" >"$SLOG" 2>&1; src=$?
+rm -f "$SCONF"
+{
+  echo "=== resultado do sway (codigo $src; 124 = rodou ate o fim) ==="
+  echo "Na tela, durante o teste ela ficou: ROXA, ou PRETA?  (anote)"
+  grep -E 'ERROR|failed|Failed|Found|Using|renderer|backend|No ' "$SLOG" | grep -vE 'keysym|xkb' | head -30
+} 2>&1 | page
+echo "Pronto. Relatorio completo em $OUT. Para abrir o sistema normal reinicie e escolha a primeira opcao."

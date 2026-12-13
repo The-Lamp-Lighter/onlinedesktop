@@ -64,6 +64,7 @@ x11|Modo compativel (X11)|od.mode=x11
 drm|Modo direto (DRM)|od.mode=drm
 safe|Video seguro (nomodeset + X11)|nomodeset od.mode=x11
 shell|Somente terminal (sem interface)|od.mode=shell
+diag|DIAGNOSTICO de video (sem digitar nada)|od.mode=diag
 EOT
 fi
 SYS="$PROFILE/syslinux"

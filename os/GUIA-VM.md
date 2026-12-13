@@ -31,6 +31,7 @@ Uma **ISO** é um arquivo que funciona como um CD/pendrive do sistema. Quem mont
    - **Modo compativel (X11)**: força o Xorg (é o que o primeiro item já faz em VM);
    - **Modo direto (DRM)**: o sway direto no vídeo (o que se usa em PC de verdade);
    - **Video seguro (nomodeset + X11)**: Xorg com o vídeo mais básico possível;
+   - **DIAGNOSTICO de video (sem digitar nada)**: testa o Xorg (tela cinza) e o sway (tela roxa) um de cada vez e mostra na tela o que cada um achou; tire foto de cada tela;
    - **Somente terminal**: não abre interface; serve para ler os relatórios (`cat /home/od/od-session.log`).
    Se o primeiro modo falhar sozinho, o sistema tenta o outro automaticamente.
 

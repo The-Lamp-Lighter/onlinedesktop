@@ -2,6 +2,7 @@
 
 # compositor e base gráfica
 sway
+swaybg
 # servidor de vídeo clássico (Xorg): caminho padrão em máquina virtual, onde o vídeo direto do sway falha (tela preta)
 xorg-server
 xorg-xinit
@@ -51,6 +52,7 @@ ttf-liberation
 
 # programas nativos de exemplo para testar as abas do OD (Etapa 4)
 foot
+grim
 firefox
 mousepad
 mpv

@@ -29,12 +29,20 @@ VIRT="$(systemd-detect-virt 2>/dev/null || true)"
 if [ -z "$MODE" ]; then
   if systemd-detect-virt -q 2>/dev/null; then MODE=x11; else MODE=drm; fi
 fi
-case "$MODE" in x11|drm|shell) ;; *) echo "modo desconhecido '$MODE', usando drm"; MODE=drm;; esac
+case "$MODE" in x11|drm|shell|diag) ;; *) echo "modo desconhecido '$MODE', usando drm"; MODE=drm;; esac
 echo "máquina virtual: ${VIRT:-nenhuma} | modo: $MODE"
 
 if [ "$MODE" = shell ]; then
   say "Modo terminal: o OnlineDesktop não foi iniciado. Para abrir: od-session   (ou reinicie e escolha outra opção no menu de boot)"
-  exit 0
+  # fica num terminal (sair daqui reiniciaria o login automático e repetiria tudo)
+  { exec </dev/tty >/dev/tty 2>&1; } 2>/dev/null; exec ${OD_SHELL:-bash --noprofile --norc -i}
+fi
+
+if [ "$MODE" = diag ]; then
+  # diagnóstico guiado na tela (sem digitar): ver od-boot-diag. Sai do log para o terminal.
+  { exec >/dev/tty 2>&1 </dev/tty; } 2>/dev/null
+  "${OD_BOOT_DIAG:-/usr/local/bin/od-boot-diag}"
+  exec ${OD_SHELL:-bash --noprofile --norc -i}
 fi
 
 run_drm() {
@@ -50,6 +58,8 @@ run_x11() {
 
 ( sleep "${OD_DIAG_DELAY:-25}"; "${OD_DIAG:-/usr/local/bin/od-diag}" ) &
 DIAG=$!
+( "${OD_WATCH:-/usr/local/bin/od-watch}" ) &
+WATCH=$!
 
 OTHER=drm; [ "$MODE" = drm ] && OTHER=x11
 SECONDS=0
@@ -66,5 +76,5 @@ if [ "$rc" -ne 0 ] || [ "$SECONDS" -lt "${OD_MIN_UP:-20}" ]; then
     sleep "${OD_FAIL_PAUSE:-30}"
   fi
 fi
-kill "$DIAG" 2>/dev/null
+kill "$DIAG" "$WATCH" 2>/dev/null
 exit "$rc"
