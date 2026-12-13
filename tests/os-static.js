@@ -16,12 +16,12 @@ const perms = lines("os/profile/file_permissions.txt").map(l => l.split(/\s+/));
 ck("permissões: formato dono:grupo:modo", perms.every(([p, m]) => p.startsWith("/") && /^\d+:\d+:[0-7]{3,4}$/.test(m)), perms);
 const gen = new Set(["/opt/onlinedesktop/OnlineDesktop", "/opt/onlinedesktop/chrome-sandbox"]);
 ck("permissões: cada caminho existe na imagem (ou é do app empacotado)", perms.every(([p]) => gen.has(p) || fs.existsSync(path.join(AR, p))), perms.filter(([p]) => !gen.has(p) && !fs.existsSync(path.join(AR, p))));
-const must = ["/usr/local/bin/od-session", "/usr/local/bin/onlinedesktop", "/etc/sudoers.d/10-od", "/opt/onlinedesktop/chrome-sandbox"];
+const must = ["/usr/local/bin/od-session", "/usr/local/bin/od-x11", "/usr/local/bin/od-diag", "/usr/local/bin/onlinedesktop", "/etc/sudoers.d/10-od", "/opt/onlinedesktop/chrome-sandbox"];
 ck("permissões: scripts executáveis, sudoers 0440, sandbox do Electron SUID", must.every(m => perms.find(x => x[0] === m)) && perms.find(x => x[0] === "/etc/sudoers.d/10-od")[1] === "0:0:440" && perms.find(x => x[0] === "/opt/onlinedesktop/chrome-sandbox")[1] === "0:0:4755");
 ck("scripts do airootfs existem (o bit de execução vem do file_permissions.txt, pois o upload pela web o perde)", ["usr/local/bin/od-session", "usr/local/bin/onlinedesktop"].every(f => fs.existsSync(path.join(AR, f))));
 
 /* ----- sintaxe de scripts ----- */
-for (const f of ["os/build/make-iso.sh", "os/profile/airootfs/usr/local/bin/od-diag", "os/profile/airootfs/usr/local/bin/od-session", "os/profile/airootfs/usr/local/bin/onlinedesktop", "os/profile/airootfs/usr/share/od/skel/bash_profile", "os/profile/airootfs/usr/share/od/skel/bashrc"]) {
+for (const f of ["os/build/make-iso.sh", "os/profile/airootfs/usr/local/bin/od-diag", "os/profile/airootfs/usr/local/bin/od-session", "os/profile/airootfs/usr/local/bin/od-x11", "os/profile/airootfs/usr/local/bin/onlinedesktop", "os/profile/airootfs/usr/share/od/skel/bash_profile", "os/profile/airootfs/usr/share/od/skel/bashrc"]) {
   let ok = true, err = ""; try { cp.execFileSync("bash", ["-n", path.join(ROOT, f)], { stdio: "pipe" }); } catch (e) { ok = false; err = String(e.stderr); }
   ck("sintaxe bash: " + f, ok, err);
 }
@@ -55,7 +55,7 @@ const mk = rd("os/build/make-iso.sh");
 ck("make-iso: parte do perfil releng oficial e usa mkarchiso", /configs\/releng/.test(mk) && /mkarchiso -v/.test(mk));
 ck("make-iso: tira ssh/networkd e liga NetworkManager+bluetooth", /sshd/.test(mk) && /systemd-networkd/.test(mk) && /NetworkManager\.service bluetooth\.service/.test(mk));
 ck("make-iso: instala o sway-od.conf em /etc/sway/od.conf e o OD em /opt/onlinedesktop", /sway-od\.conf" "\$AR\/etc\/sway\/od\.conf"/.test(mk) && /\$AR\/opt\/onlinedesktop/.test(mk));
-ck("make-iso: troca o texto do menu e só acrescenta nomodeset (vídeo seguro) aos parâmetros do kernel", /s\/Arch Linux install medium\/OnlineDesktop OS\/g/.test(mk) && /s\/archisobasedir=%INSTALL_DIR%\/nomodeset archisobasedir=%INSTALL_DIR%\/g/.test(mk) && !/archisolabel/.test(mk));
+ck("make-iso: troca o texto do menu, NÃO força nomodeset na entrada padrão e cria entradas extras (x11, drm, vídeo seguro, terminal)", /s\/Arch Linux install medium\/OnlineDesktop OS\/g/.test(mk) && !/s\/archisobasedir=%INSTALL_DIR%\/nomodeset/.test(mk) && /od\.mode=x11/.test(mk) && /od\.mode=drm/.test(mk) && /od\.mode=shell/.test(mk) && /nomodeset od\.mode=x11/.test(mk) && !/archisolabel/.test(mk));
 const profileOd = "/etc/sway/od.conf"; ck("od-session usa o mesmo caminho do sway conf", rd("os/profile/airootfs/usr/local/bin/od-session").includes(profileOd));
 
 /* ----- workflow ----- */
@@ -89,16 +89,40 @@ ck("onlinedesktop: em VM abre direto com --disable-gpu", /--disable-gpu/.test(fs
 reset(); mkApp("1 0"); run("onlinedesktop", { OD_APP: fakeApp, OD_SWAYMSG: path.join(tmp, "swaymsg") });
 ck("onlinedesktop: em VM, queda reabre sem repetir a flag", fs.readFileSync(flagsLog, "utf8").trim().split("\n").every(l => (l.match(/--disable-gpu/g) || []).length === 1));
 fs.writeFileSync(path.join(bin, "systemd-detect-virt"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
-/* od-session: ambiente, log e código de saída do sway */
-const fsway = path.join(tmp, "sway"); fs.writeFileSync(fsway, `#!/bin/bash\necho "ARGS=$@ TYPE=$XDG_SESSION_TYPE DESK=$XDG_CURRENT_DESKTOP WLR=$WLR_NO_HARDWARE_CURSORS SOFT=$WLR_RENDERER_ALLOW_SOFTWARE RENDERER=$WLR_RENDERER NOATOMIC=$WLR_DRM_NO_ATOMIC RUNDIR=$XDG_RUNTIME_DIR"\nexit 3\n`, { mode: 0o755 });
-fs.writeFileSync(path.join(bin, "systemd-detect-virt"), "#!/bin/sh\n[ \"$1\" = \"-q\" ] && exit 0\necho oracle\n", { mode: 0o755 });
-const log = path.join(tmp, "session.log"); r = run("od-session", { OD_SWAY: fsway, OD_SESSION_LOG: log });
-const lg = fs.existsSync(log) ? fs.readFileSync(log, "utf8") : "";
-ck("od-session: chama o sway com a configuração do OD, ambiente Wayland e devolve o código dele", r.status === 3 && /ARGS=--config \/etc\/sway\/od\.conf TYPE=wayland DESK=sway/.test(lg), lg);
-ck("od-session: em máquina virtual liga cursor/renderização por software e registra no log", /WLR=1 SOFT=1 RENDERER=pixman NOATOMIC=/.test(lg) && /máquina virtual detectada: oracle/.test(lg));
-fs.writeFileSync(path.join(bin, "systemd-detect-virt"), "#!/bin/sh\nexit 1\n", { mode: 0o755 }); fs.unlinkSync(log); run("od-session", { OD_SWAY: fsway, OD_SESSION_LOG: log });
-ck("od-session: em máquina real NÃO liga o modo de software", /WLR= SOFT= RENDERER= NOATOMIC=/.test(fs.readFileSync(log, "utf8")));
-
+/* od-session: modos x11/drm/shell, queda -> tenta o outro, log e código de saída */
+const fsway = path.join(tmp, "sway"); fs.writeFileSync(fsway, `#!/bin/bash\necho "SWAY ARGS=$@ TYPE=$XDG_SESSION_TYPE DESK=$XDG_CURRENT_DESKTOP WLR=$WLR_NO_HARDWARE_CURSORS SOFT=$WLR_RENDERER_ALLOW_SOFTWARE RENDERER=$WLR_RENDERER BACKENDS=$WLR_BACKENDS RUNDIR=$XDG_RUNTIME_DIR"\nexit \${SWAY_RC:-3}\n`, { mode: 0o755 });
+const fxinit = path.join(tmp, "xinit"); fs.writeFileSync(fxinit, `#!/bin/bash\necho "XINIT ARGS=$@"\nexit \${XINIT_RC:-4}\n`, { mode: 0o755 });
+const setVirt = v => fs.writeFileSync(path.join(bin, "systemd-detect-virt"), v ? "#!/bin/sh\n[ \"$1\" = \"-q\" ] && exit 0\necho " + v + "\n" : "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+const sess = (env) => { const lgp = path.join(tmp, "session.log"); try { fs.unlinkSync(lgp); } catch (e) {} const rr = run("od-session", Object.assign({ OD_SWAY: fsway, OD_XINIT: fxinit, OD_SESSION_LOG: lgp, OD_CMDLINE: path.join(tmp, "cmdline"), OD_DIAG: "/bin/true", OD_FAIL_PAUSE: "0", OD_MIN_UP: "0" }, env)); return { r: rr, lg: fs.existsSync(lgp) ? fs.readFileSync(lgp, "utf8") : "" }; };
+fs.writeFileSync(path.join(tmp, "cmdline"), "BOOT_IMAGE=/arch/boot/x86_64/vmlinuz-linux archisobasedir=arch quiet\n");
+setVirt("oracle"); let q = sess({});
+ck("od-session: em máquina virtual o padrão é o modo X11 (Xorg), via xinit com o od-x11", /modo: x11/.test(q.lg) && /XINIT ARGS=\/usr\/local\/bin\/od-x11 -- \/usr\/bin\/Xorg :0 vt1 -keeptty -nolisten tcp -noreset/.test(q.lg), q.lg);
+q = sess({ XINIT_RC: "0", OD_MIN_UP: "0" }); ck("od-session: X11 que termina bem (usuário saiu) devolve 0 e não tenta o outro modo", q.r.status === 0 && !/SWAY ARGS/.test(q.lg), q.lg);
+q = sess({ XINIT_RC: "1" }); ck("od-session: X11 que falha cai sozinho para o modo DRM (sway direto) com cursor/renderização por software", /\[x11\] terminou com código 1/.test(q.lg) && /SWAY ARGS=--config \/etc\/sway\/od\.conf TYPE=wayland DESK=sway WLR=1 SOFT=1 RENDERER=pixman/.test(q.lg), q.lg);
+q = sess({ XINIT_RC: "1", SWAY_RC: "1" }); ck("od-session: se os dois modos falham, avisa no log e devolve erro (sem laço eterno)", q.r.status === 1 && /Nenhum modo gráfico funcionou/.test(q.lg), q.lg);
+q = sess({ XINIT_RC: "0", OD_MIN_UP: "9999" }); ck("od-session: modo que cai em segundos (mesmo com código 0) também tenta o outro", /tentando o modo drm/.test(q.lg), q.lg);
+fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch od.mode=drm quiet\n"); q = sess({ SWAY_RC: "0", XINIT_RC: "9" });
+ck("od-session: od.mode=drm no boot força o sway direto (mesmo em VM) e não usa o xinit", /modo: drm/.test(q.lg) && /SWAY ARGS/.test(q.lg) && !/XINIT ARGS/.test(q.lg) && q.r.status === 0, q.lg);
+fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch nomodeset od.mode=x11\n"); q = sess({ XINIT_RC: "0" }); ck("od-session: od.mode=x11 (entrada 'vídeo seguro' junto com nomodeset) usa o Xorg", /modo: x11/.test(q.lg) && /XINIT ARGS/.test(q.lg), q.lg);
+fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch od.mode=shell\n"); q = sess({}); ck("od-session: od.mode=shell não abre interface nenhuma (fica no terminal)", q.r.status === 0 && !/XINIT ARGS|SWAY ARGS/.test(q.lg) && /Modo terminal/.test(q.lg), q.lg);
+fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch od.mode=bobagem\n"); q = sess({ SWAY_RC: "0" }); ck("od-session: modo desconhecido vira drm (não trava)", /usando drm/.test(q.lg), q.lg);
+fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch quiet\n"); setVirt(null); q = sess({ SWAY_RC: "0" });
+ck("od-session: em máquina real o padrão é DRM direto e NÃO liga o modo de software", /modo: drm/.test(q.lg) && /SWAY ARGS=--config \/etc\/sway\/od\.conf TYPE=wayland DESK=sway WLR= SOFT= RENDERER=/.test(q.lg) && !/XINIT ARGS/.test(q.lg), q.lg);
+q = sess({ OD_MODE: "x11", XINIT_RC: "0" }); ck("od-session: OD_MODE no ambiente sobrepõe a detecção", /modo: x11/.test(q.lg));
+setVirt("oracle");
+/* od-x11: ajusta a saída do sway ao tamanho da tela do Xorg e repassa o código do sway */
+{
+  const xb = path.join(tmp, "xbin"); fs.mkdirSync(xb); const ml = path.join(tmp, "x11.msgs"), xl = path.join(tmp, "x11.sway");
+  fs.writeFileSync(path.join(xb, "xdpyinfo"), "#!/bin/sh\necho '  dimensions:    1366x768 pixels (361x203 millimeters)'\n", { mode: 0o755 });
+  fs.writeFileSync(path.join(xb, "xsetroot"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  const rt = path.join(tmp, "xrun"); fs.mkdirSync(rt, { recursive: true });
+  fs.writeFileSync(path.join(xb, "sway"), `#!/bin/bash\necho "BACKENDS=$WLR_BACKENDS OUTS=$WLR_X11_OUTPUTS RENDERER=$WLR_RENDERER ARGS=$@" > "${xl}"\npython3 -c "import socket,os,sys;p=sys.argv[1];s=socket.socket(socket.AF_UNIX);s.bind(p);import time;time.sleep(1.2)" "${rt}/sway-ipc.$(id -u).$$.sock" &\nsleep 1.5\nexit 5\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(xb, "swaymsg"), `#!/bin/sh\necho "$@" >> "${ml}"\nexit 0\n`, { mode: 0o755 });
+  const rx = cp.spawnSync("bash", [path.join(AR, "usr/local/bin/od-x11")], { env: Object.assign({}, process.env, { PATH: xb + ":" + process.env.PATH, XDG_RUNTIME_DIR: rt, OD_SWAY: path.join(xb, "sway"), OD_SWAYMSG: path.join(xb, "swaymsg") }), encoding: "utf8", timeout: 20000 });
+  ck("od-x11: abre o sway com backend X11, uma saída e renderização por software", fs.existsSync(xl) && /BACKENDS=x11 OUTS=1 RENDERER=pixman ARGS=--config \/etc\/sway\/od\.conf/.test(fs.readFileSync(xl, "utf8")), [rx.stdout, rx.stderr]);
+  ck("od-x11: ajusta a saída do sway ao tamanho da tela do Xorg (1366x768) e devolve o código do sway", fs.existsSync(ml) && /-s .*sway-ipc\.\d+\.\d+\.sock output \* resolution 1366x768/.test(fs.readFileSync(ml, "utf8")) && rx.status === 5, [rx.status, fs.existsSync(ml) && fs.readFileSync(ml, "utf8")]);
+}
+/* de ponta a ponta com programas REAIS (só se existirem na máquina de teste): xinit + Xvfb + sway no backend x11 */
 /* ----- montagem simulada: roda o make-iso.sh de verdade contra um "releng" de mentira, com pacman/mkarchiso falsos ----- */
 {
   const sim = fs.mkdtempSync(path.join(os.tmpdir(), "odiso-")), rel = path.join(sim, "releng"), fb = path.join(sim, "bin"), repo = path.join(sim, "repo"), out = path.join(sim, "out");
@@ -109,7 +133,7 @@ ck("od-session: em máquina real NÃO liga o modo de software", /WLR= SOFT= REND
   fs.writeFileSync(path.join(rel, "airootfs/etc/motd"), "bem-vindo ao arch"); fs.writeFileSync(path.join(rel, "airootfs/etc/ssh/sshd_config.d/10-archiso.conf"), "PermitRootLogin yes"); fs.writeFileSync(path.join(rel, "airootfs/root/.automated_script.sh"), "x"); fs.writeFileSync(path.join(rel, "airootfs/etc/systemd/network/20.network"), "x");
   fs.writeFileSync(path.join(rel, "packages.x86_64"), "base\nlinux\nsway\nsudo\n");
   fs.writeFileSync(path.join(rel, "profiledef.sh"), '#!/usr/bin/env bash\niso_name="archlinux"\niso_label="ARCH_$(date +%Y%m)"\niso_publisher="Arch Linux <https://archlinux.org>"\niso_application="Arch Linux Live/Rescue DVD"\niso_version="1"\ninstall_dir="arch"\nfile_permissions=(\n  ["/etc/shadow"]="0:0:400"\n)\n');
-  fs.writeFileSync(path.join(rel, "syslinux/archiso_sys-linux.cfg"), "LABEL arch64\nMENU LABEL Arch Linux install medium (x86_64, BIOS)\nAPPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%\n");
+  fs.writeFileSync(path.join(rel, "syslinux/archiso_sys.cfg"), "INCLUDE archiso_sys-linux.cfg\n"); fs.writeFileSync(path.join(rel, "syslinux/archiso_sys-linux.cfg"), "LABEL arch64\nMENU LABEL Arch Linux install medium (x86_64, BIOS)\nAPPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%\n");
   fs.writeFileSync(path.join(rel, "efiboot/loader/entries/01-archiso-linux.conf"), "title    Arch Linux install medium (x86_64, UEFI)\noptions  archisobasedir=%INSTALL_DIR%\n");
   // "repositório" mínimo: só o que o script lê
   fs.mkdirSync(path.join(repo, "desktop/os"), { recursive: true }); fs.mkdirSync(path.join(repo, "os/build/out/onlinedesktop"), { recursive: true });
@@ -131,7 +155,11 @@ ck("od-session: em máquina real NÃO liga o modo de software", /WLR= SOFT= REND
   ck("montagem simulada: profiledef.sh continua válido e com nome/aplicação trocados", vars === "onlinedesktop-os|OnlineDesktop OS|OnlineDesktop", [vars, fs.existsSync(path.join(sim, "src.err")) && fs.readFileSync(path.join(sim, "src.err"), "utf8")]);
   ck("montagem simulada: permissões do releng preservadas e as nossas somadas (sandbox SUID, sudoers 440)", /\/etc\/shadow=0:0:400/.test(perm) && /\/opt\/onlinedesktop\/chrome-sandbox=0:0:4755/.test(perm) && /\/etc\/sudoers\.d\/10-od=0:0:440/.test(perm) && /\/usr\/local\/bin\/od-session=0:0:755/.test(perm), perm);
   const sl = fs.readFileSync(path.join(sim, "prof/syslinux/archiso_sys-linux.cfg"), "utf8"), ef = fs.readFileSync(path.join(sim, "prof/efiboot/loader/entries/01-archiso-linux.conf"), "utf8");
-  ck("montagem simulada: nome do menu trocado, nomodeset acrescentado e parâmetros do archiso intactos", /nomodeset archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%/.test(sl) && /options  nomodeset archisobasedir=%INSTALL_DIR%/.test(ef) && /OnlineDesktop OS \(x86_64, BIOS\)/.test(sl) && /OnlineDesktop OS \(x86_64, UEFI\)/.test(ef) && /archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%/.test(sl) && /archisobasedir=%INSTALL_DIR%/.test(ef));
+  const ed = path.join(sim, "prof/efiboot/loader/entries"), efs = fs.readdirSync(ed).sort(), rdE = f => fs.readFileSync(path.join(ed, f), "utf8");
+  ck("montagem simulada: entrada padrão só muda de nome (sem nomodeset nem od.mode) e parâmetros do archiso intactos", !/nomodeset|od\.mode/.test(sl) && !/nomodeset|od\.mode/.test(ef) && /OnlineDesktop OS \(x86_64, BIOS\)/.test(sl) && /OnlineDesktop OS \(x86_64, UEFI\)/.test(ef) && /archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%/.test(sl) && /archisobasedir=%INSTALL_DIR%/.test(ef), [sl, ef]);
+  const ex1 = efs.filter(f => /-od-/.test(f));
+  ck("montagem simulada: 4 entradas extras no menu UEFI (x11, drm, vídeo seguro, terminal), cada uma com seu parâmetro e título", ex1.length === 4 && /od\.mode=x11/.test(rdE(ex1.find(f => /-x11/.test(f)))) && /od\.mode=drm/.test(rdE(ex1.find(f => /-drm/.test(f)))) && /nomodeset od\.mode=x11/.test(rdE(ex1.find(f => /-safe/.test(f)))) && /od\.mode=shell/.test(rdE(ex1.find(f => /-shell/.test(f)))) && ex1.every(f => /^title   OnlineDesktop OS - /m.test(rdE(f)) && /archisobasedir=%INSTALL_DIR%/.test(rdE(f)) && (rdE(f).match(/^sort-key/gm) || []).length === 1), efs);
+  ck("montagem simulada: menu BIOS ganha a entrada do modo compatível", /od\.mode=x11/.test(fs.readFileSync(path.join(sim, "prof/syslinux/archiso_sys-od.cfg"), "utf8")) && !/nomodeset/.test(fs.readFileSync(path.join(sim, "prof/syslinux/archiso_sys-od.cfg"), "utf8")));
   const noApp = cp.spawnSync("bash", [path.join(ROOT, "os/build/make-iso.sh")], { env: Object.assign({}, process.env, { PATH: fb + ":" + process.env.PATH, REPO: (fs.mkdirSync(path.join(sim, "vazio/desktop"), { recursive: true }), fs.copyFileSync(path.join(ROOT, "desktop/package.json"), path.join(sim, "vazio/desktop/package.json")), path.join(sim, "vazio")), OUT: out, RELENG: rel }), encoding: "utf8" });
   ck("montagem simulada: sem o app empacotado o script para com mensagem clara", noApp.status !== 0 && /falta o app empacotado|versão/.test(noApp.stderr), noApp.stderr);
 }

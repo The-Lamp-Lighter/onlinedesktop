@@ -25,9 +25,14 @@ Uma **ISO** é um arquivo que funciona como um CD/pendrive do sistema. Quem mont
 4. Disco: pode criar **20 GB** (o sistema de teste roda "ao vivo" e nem usa).
 5. Antes de ligar, em **Configurações**:
    - **Sistema → Placa-mãe**: marque **Habilitar EFI**.
-   - **Tela**: Memória de vídeo **128 MB**, Controladora gráfica **VBoxSVGA** e **desmarque** "Habilitar aceleração 3D". (A imagem já inclui o "vídeo seguro": o kernel usa o framebuffer da UEFI e o sway desenha por software, o que aparece em qualquer VM. Com a placa VMSVGA a tela ficava preta.)
+   - **Tela**: Memória de vídeo **128 MB**, Controladora gráfica **VBoxSVGA** e **desmarque** "Habilitar aceleração 3D". (Em máquina virtual a imagem abre o OD pelo **Xorg**, o servidor de vídeo clássico, que funciona em qualquer VM. O caminho "direto" do sway dava tela preta no VirtualBox.)
    - **Rede**: NAT (padrão). O Wi-Fi do seu PC aparece na VM como "cabo", então a internet funciona sozinha.
-6. Ligue. No menu preto, deixe o primeiro item (**OnlineDesktop OS**) e espere.
+6. Ligue. No menu, deixe o primeiro item (**OnlineDesktop OS**) e espere. Se a tela ficar preta por mais de 40 segundos, reinicie a VM e escolha no menu (setas + Enter) uma das opções de baixo:
+   - **Modo compativel (X11)**: força o Xorg (é o que o primeiro item já faz em VM);
+   - **Modo direto (DRM)**: o sway direto no vídeo (o que se usa em PC de verdade);
+   - **Video seguro (nomodeset + X11)**: Xorg com o vídeo mais básico possível;
+   - **Somente terminal**: não abre interface; serve para ler os relatórios (`cat /home/od/od-session.log`).
+   Se o primeiro modo falhar sozinho, o sistema tenta o outro automaticamente.
 
 ## 3. O que você deve ver
 

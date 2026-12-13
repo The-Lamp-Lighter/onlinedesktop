@@ -48,9 +48,29 @@ sed -i -e 's/^iso_name=.*/iso_name="onlinedesktop-os"/' -e 's/^iso_application=.
 } >> "$PROFILE/profiledef.sh"
 # nome no menu de boot (só o texto visível; os parâmetros do kernel não são tocados)
 for f in "$PROFILE"/syslinux/*.cfg "$PROFILE"/efiboot/loader/entries/*.conf "$PROFILE"/grub/*.cfg; do [ -f "$f" ] && sed -i 's/Arch Linux install medium/OnlineDesktop OS/g; s/Arch Linux/OnlineDesktop OS/g' "$f"; done
-# VÍDEO SEGURO: "nomodeset" faz o kernel usar o framebuffer simples da UEFI (simpledrm) em vez do driver da placa. O sway desenha por software
-# nele, e isso aparece em qualquer VM/PC. (Com vmwgfx/vboxvideo o sway rodava, mas a tela do VirtualBox ficava preta.)
-for f in "$PROFILE"/syslinux/*.cfg "$PROFILE"/efiboot/loader/entries/*.conf "$PROFILE"/grub/*.cfg; do [ -f "$f" ] && sed -i 's/archisobasedir=%INSTALL_DIR%/nomodeset archisobasedir=%INSTALL_DIR%/g' "$f"; done
+# Entradas extras no menu de boot (a primeira, padrão, escolhe sozinha: x11 em máquina virtual, drm em máquina real). Cada uma só soma um parâmetro:
+#   od.mode=x11 / od.mode=drm / od.mode=shell (ver /usr/local/bin/od-session); "vídeo seguro" = nomodeset + x11.
+# Não mexemos na entrada padrão: ela continua exatamente como o archiso gerou (menos o nome).
+EFI="$PROFILE/efiboot/loader/entries"
+BASE_EFI="$(ls "$EFI"/01-*.conf 2>/dev/null | head -1)"
+if [ -n "$BASE_EFI" ]; then
+  n=20
+  while IFS='|' read -r id titulo extra; do
+    n=$((n+1)); dst="$EFI/${n}-od-${id}.conf"
+    sed -e "s|^title .*|title   OnlineDesktop OS - ${titulo}|" -e "s|^sort-key .*|sort-key ${n}-od-${id}|" -e "/^options/ s|\$| ${extra}|" "$BASE_EFI" > "$dst"
+    grep -q '^sort-key' "$dst" || echo "sort-key ${n}-od-${id}" >> "$dst"
+  done <<'EOT'
+x11|Modo compativel (X11)|od.mode=x11
+drm|Modo direto (DRM)|od.mode=drm
+safe|Video seguro (nomodeset + X11)|nomodeset od.mode=x11
+shell|Somente terminal (sem interface)|od.mode=shell
+EOT
+fi
+SYS="$PROFILE/syslinux"
+if [ -f "$SYS/archiso_sys-linux.cfg" ] && [ -f "$SYS/archiso_sys.cfg" ]; then
+  sed -e 's/^LABEL arch64$/LABEL od-x11/' -e 's/^MENU LABEL .*/MENU LABEL OnlineDesktop OS - Modo compativel (X11)/' -e '/^APPEND/ s|$| od.mode=x11|' "$SYS/archiso_sys-linux.cfg" > "$SYS/archiso_sys-od.cfg"
+  echo "INCLUDE archiso_sys-od.cfg" >> "$SYS/archiso_sys.cfg"
+fi
 
 echo "==> mkarchiso"
 mkdir -p "$OUT"; rm -rf "$WORK"

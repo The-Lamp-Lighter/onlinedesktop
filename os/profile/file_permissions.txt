@@ -2,6 +2,7 @@
 /usr/local/bin/od-session            0:0:755
 /usr/local/bin/onlinedesktop         0:0:755
 /usr/local/bin/od-diag               0:0:755
+/usr/local/bin/od-x11                0:0:755
 /etc/sudoers.d/10-od                 0:0:440
 /opt/onlinedesktop/OnlineDesktop     0:0:755
 /opt/onlinedesktop/chrome-sandbox    0:0:4755

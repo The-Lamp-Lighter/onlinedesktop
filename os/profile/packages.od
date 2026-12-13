@@ -2,6 +2,16 @@
 
 # compositor e base gráfica
 sway
+# servidor de vídeo clássico (Xorg): caminho padrão em máquina virtual, onde o vídeo direto do sway falha (tela preta)
+xorg-server
+xorg-xinit
+xorg-xdpyinfo
+xorg-xsetroot
+xorg-xrandr
+xf86-video-fbdev
+xf86-video-vesa
+xf86-input-libinput
+xcursor-themes
 xorg-xwayland
 mesa
 libva-mesa-driver

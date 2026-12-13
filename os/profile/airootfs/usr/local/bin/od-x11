@@ -1,0 +1,27 @@
+#!/bin/bash
+# OnlineDesktop OS — roda DENTRO do Xorg (chamado pelo od-session via xinit): abre o sway como uma janela do Xorg do tamanho da tela inteira,
+# e o sway abre o OD. A saída do sway encerra o Xorg.
+export WLR_BACKENDS=x11 WLR_X11_OUTPUTS=1 WLR_NO_HARDWARE_CURSORS=1 WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_RENDERER=pixman
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+SWAY="${OD_SWAY:-sway}"
+CONF="${OD_SWAY_CONF:-/etc/sway/od.conf}"
+SWAYMSG="${OD_SWAYMSG:-swaymsg}"
+xsetroot -solid '#14102a' 2>/dev/null
+xsetroot -cursor_name left_ptr 2>/dev/null
+size="$(xdpyinfo 2>/dev/null | awk '/dimensions:/{print $2; exit}')"
+echo "Xorg: tela de ${size:-tamanho desconhecido}"
+"$SWAY" --config "$CONF" &
+PID=$!
+if [ -n "$size" ]; then
+  S="$XDG_RUNTIME_DIR/sway-ipc.$(id -u).$PID.sock"
+  for _ in $(seq 1 100); do [ -S "$S" ] && break; kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
+  if [ -S "$S" ]; then
+    # a janela do sway nasce com 1024x768; ajusta para a tela toda
+    for _ in 1 2 3 4 5; do "$SWAYMSG" -s "$S" output '*' resolution "$size" >/dev/null 2>&1 && break; sleep 0.5; done
+    echo "sway ajustado para $size"
+  fi
+fi
+wait "$PID"
+rc=$?
+echo "sway (x11) terminou com código $rc"
+exit "$rc"

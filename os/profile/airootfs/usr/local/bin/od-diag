@@ -2,6 +2,8 @@
 # OnlineDesktop OS — fotografia do estado da sessão gráfica, gravada em ~/od-diag.txt (o od-session chama sozinho, 25 s depois de abrir).
 # Para ver depois: cat /home/od/od-diag.txt
 OUT="${OD_DIAG_OUT:-$HOME/od-diag.txt}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+[ -z "$SWAYSOCK" ] && SWAYSOCK="$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock 2>/dev/null | head -1)" && export SWAYSOCK
 {
   echo "=== od-diag $(date -Is) ==="
   echo "--- virtualização: $(systemd-detect-virt 2>&1)"
@@ -11,5 +13,6 @@ OUT="${OD_DIAG_OUT:-$HOME/od-diag.txt}"
   echo "--- saídas do sway:"; swaymsg -t get_outputs 2>&1 | head -40
   echo "--- janelas do sway:"; swaymsg -t get_tree 2>&1 | grep -E '"(name|app_id|pid|visible|focused|fullscreen_mode)"' | head -30
   echo "--- processos:"; ps -eo pid,etime,pcpu,pmem,args 2>&1 | grep -E "sway|OnlineDesktop" | grep -v grep | cut -c1-170
+  echo "--- Xorg (erros):"; for f in "$HOME/.local/share/xorg/Xorg.0.log" /var/log/Xorg.0.log; do [ -f "$f" ] && { echo "[$f]"; grep -E "\(EE\)|\(WW\).*(driver|screen)|Using|Loading.*drv" "$f" | head -25; }; done
   echo "--- kernel (vídeo):"; (sudo -n dmesg 2>/dev/null || dmesg 2>&1) | grep -iE "drm|fb0|simple|vbox|efifb|vmwgfx" | tail -25
 } > "$OUT" 2>&1

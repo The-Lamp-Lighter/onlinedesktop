@@ -1,26 +1,70 @@
 #!/bin/bash
-# OnlineDesktop OS — inicia a sessão: o sway (compositor) abre e executa o OD (ver /etc/sway/od.conf).
-# Tudo que der errado fica em ~/od-session.log (veja pelo terminal 2: Ctrl+Alt+F2, entre como root, e leia /home/od/od-session.log).
+# OnlineDesktop OS — inicia a sessão gráfica e abre o OD. Dois caminhos:
+#   x11 : Xorg (servidor de vídeo clássico, funciona em qualquer máquina virtual) + sway dentro dele + OD   <- padrão em máquina virtual
+#   drm : sway direto no vídeo da placa (mais leve)                                                          <- padrão em máquina real
+# Escolha manual: parâmetro de boot  od.mode=x11 | od.mode=drm | od.mode=shell  (há uma entrada de cada no menu de boot).
+# Se o caminho escolhido cair logo, o outro é tentado automaticamente.
+# Tudo fica em ~/od-session.log. Para ler: Ctrl direita + F2 (VirtualBox), entre como root (Enter na senha) e: cat /home/od/od-session.log
 LOG="${OD_SESSION_LOG:-$HOME/od-session.log}"
 exec >>"$LOG" 2>&1
 echo "=== sessão $(date -Is) ==="
+say() { echo "$*"; { echo "$*" >/dev/tty; } 2>/dev/null; true; }
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=OnlineDesktop
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb" SDL_VIDEODRIVER="wayland,x11" GDK_BACKEND="wayland,x11"
-# máquinas virtuais: a GPU virtual (VMSVGA) falha ao trocar de quadro ("Atomic commit failed / Page-flip failed" = tela preta).
-# Então: renderização por software (pixman), que funciona em qualquer VM.
-if systemd-detect-virt -q 2>/dev/null; then
-  export WLR_NO_HARDWARE_CURSORS=1 WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_RENDERER=pixman
-  echo "máquina virtual detectada: $(systemd-detect-virt)"
-fi
+
 SWAY="${OD_SWAY:-sway}"
 CONF="${OD_SWAY_CONF:-/etc/sway/od.conf}"
+XINIT="${OD_XINIT:-xinit}"
+X11CLIENT="${OD_X11_CLIENT:-/usr/local/bin/od-x11}"
+XSERVER="${OD_XSERVER:-/usr/bin/Xorg}"
+XSERVER_ARGS="${OD_XSERVER_ARGS:-:0 vt1 -keeptty -nolisten tcp -noreset}"
+
+# --- escolhe o modo
+MODE="${OD_MODE:-}"
+if [ -z "$MODE" ] && [ -r "${OD_CMDLINE:-/proc/cmdline}" ]; then
+  for w in $(cat "${OD_CMDLINE:-/proc/cmdline}"); do case "$w" in od.mode=*) MODE="${w#od.mode=}";; esac; done
+fi
+VIRT="$(systemd-detect-virt 2>/dev/null || true)"
+if [ -z "$MODE" ]; then
+  if systemd-detect-virt -q 2>/dev/null; then MODE=x11; else MODE=drm; fi
+fi
+case "$MODE" in x11|drm|shell) ;; *) echo "modo desconhecido '$MODE', usando drm"; MODE=drm;; esac
+echo "máquina virtual: ${VIRT:-nenhuma} | modo: $MODE"
+
+if [ "$MODE" = shell ]; then
+  say "Modo terminal: o OnlineDesktop não foi iniciado. Para abrir: od-session   (ou reinicie e escolha outra opção no menu de boot)"
+  exit 0
+fi
+
+run_drm() {
+  if [ -n "$VIRT" ]; then
+    # GPU virtual: sem cursor de hardware e com renderização por software
+    export WLR_NO_HARDWARE_CURSORS=1 WLR_RENDERER_ALLOW_SOFTWARE=1 WLR_RENDERER=pixman
+  fi
+  "$SWAY" --config "$CONF"
+}
+run_x11() {
+  "$XINIT" "$X11CLIENT" -- "$XSERVER" $XSERVER_ARGS
+}
+
 ( sleep "${OD_DIAG_DELAY:-25}"; "${OD_DIAG:-/usr/local/bin/od-diag}" ) &
 DIAG=$!
-"$SWAY" --config "$CONF"
-rc=$?
+
+OTHER=drm; [ "$MODE" = drm ] && OTHER=x11
+SECONDS=0
+"run_$MODE"; rc=$?
+echo "[$MODE] terminou com código $rc após ${SECONDS}s"
+# caiu logo (menos de 20 s) ou com erro: tenta o outro caminho uma vez
+if [ "$rc" -ne 0 ] || [ "$SECONDS" -lt "${OD_MIN_UP:-20}" ]; then
+  say "O modo $MODE não funcionou; tentando o modo $OTHER..."
+  SECONDS=0
+  "run_$OTHER"; rc=$?
+  echo "[$OTHER] terminou com código $rc após ${SECONDS}s"
+  if [ "$rc" -ne 0 ] || [ "$SECONDS" -lt "${OD_MIN_UP:-20}" ]; then
+    say "Nenhum modo gráfico funcionou. Veja $LOG (cat $LOG) ou reinicie e escolha 'Modo compatível' no menu de boot."
+    sleep "${OD_FAIL_PAUSE:-30}"
+  fi
+fi
 kill "$DIAG" 2>/dev/null
-echo "sway terminou com código $rc"
-# se o sway cair em loop, não fica reiniciando sem parar
-sleep 2
 exit "$rc"
