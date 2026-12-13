@@ -1,0 +1,59 @@
+name: Gerar ISO do OnlineDesktop OS
+
+# Como usar: aba "Actions" do repositório > "Gerar ISO do OnlineDesktop OS" > "Run workflow".
+# Leva uns 20-40 minutos. No fim, a ISO aparece em "Artifacts" no fim da página da execução (baixe o .zip e extraia a .iso).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["os-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verificações estáticas da imagem
+        run: node tests/os-static.js
+
+      - name: Empacotar o OnlineDesktop para Linux (Electron)
+        run: |
+          cd desktop
+          npm install --no-audit --no-fund
+          npm run pack:linux
+          cd ..
+          mkdir -p os/build/out
+          rm -rf os/build/out/onlinedesktop
+          cp -r desktop/dist/OnlineDesktop-linux-x64 os/build/out/onlinedesktop
+          ls os/build/out/onlinedesktop | head
+
+      - name: Montar a ISO (Arch Linux + archiso, dentro de um contêiner)
+        run: |
+          mkdir -p out
+          docker run --rm --privileged \
+            -v "$PWD":/work -v "$PWD/out":/out \
+            archlinux:latest bash /work/os/build/make-iso.sh
+
+      - name: Checksum
+        run: |
+          cd out
+          sha256sum *.iso | tee SHA256SUMS.txt
+          ls -lh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onlinedesktop-os-iso
+          path: |
+            out/*.iso
+            out/SHA256SUMS.txt
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
