@@ -90,10 +90,104 @@ class Vol{
   }
 }
 
+/* ---------- volume REAL (modo sistema): arquivos de verdade no disco do computador ----------
+   A árvore fica espelhada em memória (a interface do Arquivos continua síncrona); cada mudança é aplicada no espelho na hora
+   e enviada, em fila e em ordem, ao processo principal (desktop/files.js), que confere tudo antes de tocar no disco.
+   Os ids vêm do caminho (iguais em toda sessão), então papel de parede/fundo escolhidos continuam valendo. */
+const PCN = {"pt-BR":"Este computador", en:"This computer", es:"Este equipo"};
+const STUB = {usage:() => ({file:0}), getFile:async () => null, putFile(){}, delFile(){}};
+const hid = rel => { let h1 = 0x811c9dc5, h2 = 0x1b873593; for(let i = 0; i < rel.length; i++){ const c = rel.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 0x85ebca6b) >>> 0; } return "p" + h1.toString(36) + h2.toString(36); };
+const rid12 = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, "0")).join(""); };
+class RealVol extends Vol{
+  constructor(name){
+    super(name, {v:1, nodes:{}}, STUB, true, null);
+    this.real = true; this.q = Promise.resolve(); this.pending = 0; this.ready = false; this.scanning = null; this.err = ""; this.favs0 = new Set(); this.free = 0; this.total = 0;
+    try{ this.favs0 = new Set(JSON.parse(ODStore.getItem("od:fs-favs") || "[]")); }catch(e){}
+  }
+  F(m, ...a){ return odDesktop.fs(m, ...a); }
+  rel(id){ const n = this.T.nodes[id]; if(!n) return null; const a = []; for(let c = n, g = 0; c && g < 99; c = c.p && c.p !== "root" ? this.T.nodes[c.p] : null, g++) a.unshift(c.n); return a.join("/"); }
+  unique(pid, name, except){ let r = super.unique(pid, name, except); if(r.startsWith(".")) r = "_" + r.replace(/^\.+/, ""); return r || "Sem nome"; }
+  /* fila: as operações do disco rodam uma por vez, na ordem em que o usuário as fez */
+  op(m, ...a){
+    this.pending++;
+    const p = this.q.then(() => this.F(m, ...a)).then(r => { if(!r || !r.ok) throw Object.assign(new Error((r && (r.msg || r.error)) || "fs"), {code:r && r.error}); return r.data; });
+    this.q = p.catch(() => {});
+    p.then(() => {}, e => { this.fail(e); }).then(() => { if(--this.pending <= 0){ this.pending = 0; clearTimeout(this.rt); this.rt = setTimeout(() => this.refresh(), 150); } });
+    return p;
+  }
+  fail(e){ try{ if(window.toast) toast("⚠ " + (({exists:"Já existe um item com esse nome", outside:"Caminho fora da sua pasta", toobig:"Arquivo grande demais para abrir aqui"})[e.code] || "Não foi possível gravar no disco"), String(e.message || "").slice(0, 120), "warn"); }catch(x){} console.warn("fs", e); }
+  async refresh(){
+    if(this.scanning){ this.again = true; return this.scanning; }
+    this.scanning = (async () => {
+      do{ this.again = false; await this.q; const r = await this.F("scan"); if(!r || !r.ok){ this.err = (r && r.error) || "scan"; break; } this.err = ""; this.apply(r.data); }while(this.again);
+      try{ const sf = await this.F("statfs"); if(sf && sf.ok){ this.free = sf.data.free; this.total = sf.data.total; } }catch(e){}
+    })().finally(() => { this.scanning = null; this.ready = true; });
+    return this.scanning;
+  }
+  apply(d){
+    const nodes = {}, ids = new Map();
+    for(const e of d.entries){
+      const i = e.p.lastIndexOf("/"), nm = i < 0 ? e.p : e.p.slice(i + 1), pp = i < 0 ? "" : e.p.slice(0, i);
+      let id = hid(e.p); while(nodes[id]) id += "x";
+      const pid = pp ? ids.get(pp) : "root"; if(!pid) continue; ids.set(e.p, id);
+      const n = {id, p:pid, n:nm, d:e.d ? 1 : 0, t:e.t, c:e.c}; if(!e.d){ n.s = e.s; n.m = mimeOf(nm); } if(this.favs0.has(e.p)) n.f = 1; nodes[id] = n;
+    }
+    for(const t of d.trash){
+      const i = t.from.lastIndexOf("/"), pp = i < 0 ? "" : t.from.slice(0, i), pid = (pp ? ids.get(pp) : "root") || "root", id = "t" + t.id;
+      nodes[id] = {id, p:pid, n:t.n, d:t.d, s:t.s, t:t.t, c:t.t, x:t.t, xp:pid, tid:t.id, m:t.d ? undefined : mimeOf(t.n)};
+    }
+    this.T.nodes = nodes; this.changed();
+  }
+  async start(){
+    await this.refresh();
+    if(!this.err && !Object.values(this.T.nodes).some(n => !n.x)){ const N = NAMES[lang()] || NAMES["pt-BR"]; await this.batch(() => ["docs", "img", "mus", "vid", "dl"].forEach(k => this.mkdir("root", N[k]))); }
+    try{ await this.F("watch"); if(odDesktop.onFsChanged) odDesktop.onFsChanged(() => { if(!this.pending) this.refresh(); }); }catch(e){}
+    addEventListener("focus", () => { if(!this.pending) this.refresh(); });
+  }
+  /* ---- leitura ---- */
+  async read(id){ const n = this.T.nodes[id]; if(!n || n.d) return null; const rel = n.tid ? null : this.rel(id); if(rel == null) return new Uint8Array(0);
+    const r = await this.F("read", rel); if(!r || !r.ok){ const e = new Error((r && r.error) || "read"); e.code = r && r.error; throw e; } return toBytes(r.data); }
+  usage(){ const by = {}, all = Object.values(this.T.nodes).filter(n => !n.d && !n.x); let b = 0; all.forEach(n => { b += n.s || 0; const k = kindOf(n); by[k] = (by[k] || 0) + (n.s || 0); }); return {bytes:b, files:all.length, by, disk:0, free:this.free, total:this.total}; }
+  async openNative(id){ const rel = this.rel(id); if(rel == null) return false; const r = await this.F("open", rel); return !!(r && r.ok); }
+  /* ---- escrita ---- */
+  childRel(pid, nm){ const pr = pid === "root" ? "" : this.rel(pid); return (pr ? pr + "/" : "") + nm; }
+  mkdir(pid, name){ this.need(); const nm = this.unique(pid, name), rel = this.childRel(pid, nm), id = hid(rel), n = {id, p:pid, n:nm, d:1, t:Date.now(), c:Date.now()}; this.T.nodes[id] = n; this.changed(); this.op("mkdir", rel); return n; }
+  async write(pid, name, data){
+    this.need(); const b = await toBytes(data), nm = this.unique(pid, name), rel = this.childRel(pid, nm), id = hid(rel);
+    const n = {id, p:pid, n:nm, m:mimeOf(nm), s:b.length, t:Date.now(), c:Date.now()}; this.T.nodes[id] = n; this.changed();
+    try{ await this.op("write", rel, b); }catch(e){ delete this.T.nodes[id]; this.changed(); throw e; }
+    return n;
+  }
+  async update(id, data){ this.need(); const n = this.T.nodes[id], b = await toBytes(data); await this.op("write", this.rel(id), b); n.s = b.length; n.t = Date.now(); this.changed(); return n; }
+  rename(id, name){ this.need(); const old = this.rel(id), n = super.rename(id, name); if(n){ const nw = this.rel(id); if(nw !== old) this.op("move", old, nw); } return n; }
+  move(ids, pid){ this.need(); const olds = ids.map(id => [id, this.rel(id)]); super.move(ids, pid); olds.forEach(([id, o]) => { const nw = this.rel(id); if(o && nw && nw !== o) this.op("move", o, nw); }); }
+  toTrash(ids){
+    this.need(); const jobs = []; ids.forEach(id => { const n = this.T.nodes[id]; if(n && !n.x){ n.tid = rid12(); jobs.push([this.rel(id), n.tid]); } });
+    super.toTrash(ids); jobs.forEach(([r, tid]) => this.op("trash", r, tid));
+  }
+  restore(ids){
+    this.need(); const jobs = []; ids.forEach(id => { const n = this.T.nodes[id]; if(n && n.tid) jobs.push([id, n.tid]); });
+    super.restore(ids); jobs.forEach(([id, tid]) => { const r = this.rel(id); if(r) this.op("restore", tid, r); });
+  }
+  purge(ids){
+    this.need(); ids.forEach(id => { const n = this.T.nodes[id]; if(n && n.tid) this.op("purge", n.tid); });
+    super.purge(ids);
+  }
+  fav(id, on){ this.need(); const r = this.rel(id); if(r){ if(on) this.favs0.add(r); else this.favs0.delete(r); try{ ODStore.setItem("od:fs-favs", JSON.stringify([...this.favs0])); }catch(e){} } super.fav(id, on); }
+  async copyFrom(src, id, pid){
+    this.need(); const n = src.node(id); if(!n) return null;
+    if(src !== this) return super.copyFrom(src, id, pid);
+    const nm = this.unique(pid, n.n), from = this.rel(id), pr = pid === "root" ? "" : this.rel(pid), to = (pr ? pr + "/" : "") + nm;
+    await this.op("copy", from, to); await this.refresh(); return this.T.nodes[hid(to)] || null;
+  }
+}
+
 let main = null; const mounts = [];
 function lang(){ return typeof prefs !== "undefined" ? prefs.lang : "pt-BR"; }
 function init(){
   if(main) return main;
+  const osI = window.ODLock && ODLock.os && ODLock.os();
+  if(osI && window.odDesktop && odDesktop.fs){ main = new RealVol((PCN[lang()] || PCN["pt-BR"])); main.start(); return main; }
   let T = null; try{ T = JSON.parse(ODStore.getItem(KEY) || "null"); }catch(e){}
   const first = !T || !T.nodes; if(first) T = {v:1, nodes:{}};
   const disk = window.ODLock && ODLock.session() ? ODLock.session().disk : null;
@@ -108,6 +202,8 @@ async function mount(file, pw){
   const hint = d.hint || {}, v = new Vol((hint.name ? hint.name + " · " : "") + file.name.replace(/\.odisk$/i, ""), T, d, false, null);
   mounts.push(v); return v;
 }
+/* monta um disco JÁ aberto (a chave está nele) como volume somente leitura — usado pela importação */
+function mountDisk(d, file, T){ const hint = d.hint || {}; if(!T || !T.nodes) T = {v:1, nodes:{}}; const v = new Vol((hint.name ? hint.name + " · " : "") + (file && file.name || "").replace(/\.odisk$/i, ""), T, d, false, null); mounts.push(v); return v; }
 function unmount(v){ const i = mounts.indexOf(v); if(i >= 0) mounts.splice(i, 1); }
-window.ODFS = {init, get main(){ return init(); }, mounts, mount, unmount, kindOf, mimeOf, extOf, NAMES};
+window.ODFS = {RealVol, init, get main(){ return init(); }, mounts, mount, mountDisk, unmount, kindOf, mimeOf, extOf, NAMES};
 })();

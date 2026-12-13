@@ -50,7 +50,7 @@ function html(){
     <div class="row" style="justify-content:space-between;align-items:center"><span class="note" style="margin:0">${n ? esc(x("count").replace("{n}", n)) : ""}</span>${n ? `<button class="btn sm" data-mg-all>${esc(x("allOn"))}</button>` : ""}</div>
     <p class="lbl-h">${esc(x("sys"))}</p>${groups}
     <p class="lbl-h">${esc(x("mine"))}</p>${mine}
-    <div class="row" style="margin-top:14px"><button class="btn pri" data-act="app-add">+ ${esc(x("add"))}</button></div></div>`;
+    <div class="row" style="margin-top:14px"><button class="btn pri" data-act="app-add">+ ${esc(x("add"))}</button></div>${window.ODPrograms ? ODPrograms.manageHtml() : ""}</div>`;
 }
 function paint(){ if(dlg.open && sheet.dataset.view === "manager"){ const y = sheet.querySelector(".sh-body"); const top = y ? y.scrollTop : 0; sheet.innerHTML = html(); const z = sheet.querySelector(".sh-body"); if(z) z.scrollTop = top; } }
 function open(){ openSheet("manager", html(), "wide"); }

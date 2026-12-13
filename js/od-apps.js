@@ -106,7 +106,7 @@ function addHtml(){
       <div style="flex:1"><p class="lbl-h" style="margin:0 0 6px">${esc(x("icon"))}</p><div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">${esc(x("pick"))}<input id="ua-file" type="file" accept="image/*" hidden></label><button class="btn sm" data-ua="autoicon">${esc(x("auto"))}</button></div></div></div>
     <p class="lbl-h" style="margin:14px 0 6px">${esc(x("mode"))}</p>
     <div class="seg"><button class="${d.mode !== "window" ? "on" : ""}" data-ua-mode="frame">${esc(x("inFrame"))}</button><button class="${d.mode === "window" ? "on" : ""}" data-ua-mode="window">${esc(x("inWin"))}</button></div>
-    <p class="note" id="ua-warn" style="margin:10px 0 0" ${host && blocked(host) && d.mode !== "window" ? "" : "hidden"}>⚠ ${esc(x("warn"))}</p>
+    <p class="note" id="ua-warn" style="margin:10px 0 0" ${host && blocked(host) && d.mode !== "window" && !window.odDesktop ? "" : "hidden"}>⚠ ${esc(x("warn"))}</p>
     <p class="note" style="margin:6px 0 0">${esc(x("noteSafe"))}</p>
     <p class="note" id="ua-err" style="color:#ff8fa8;margin:6px 0 0" hidden>${esc(x("bad"))}</p>
     <div class="row" style="margin-top:16px;justify-content:flex-end;gap:8px"><button class="btn" data-ua="cancel">${esc(x("cancel"))}</button><button class="btn pri" data-ua="save">${esc(x("save"))}</button></div></div>`;
@@ -124,14 +124,14 @@ function onUrl(){
   if(!host){ return; }
   if(!draft.nameSet){ draft.name = niceName(host); document.getElementById("ua-name").value = draft.name; }
   if(!draft.colorSet){ draft.color = hashColor(host); document.getElementById("ua-color").value = draft.color; }
-  if(!draft.mode || !draft.modeSet) draft.mode = blocked(host) ? "window" : "frame";
+  if(!draft.mode || !draft.modeSet) draft.mode = blocked(host) && !window.odDesktop ? "window" : "frame"; /* no app de desktop tudo abre em quadro */
   syncMode(); draft.icon = ""; draft.iconOk = false; draft.iconUrl = favUrl(host); paintPrev();
   clearTimeout(urlTimer); urlTimer = setTimeout(async () => {
     const snap = draft.url; const ok = await probe(Object.assign(draft, {}), true);
     if(draft.url === snap){ paintPrev(); }
   }, 450);
 }
-function syncMode(){ sheet.querySelectorAll("[data-ua-mode]").forEach(b => b.classList.toggle("on", b.dataset.uaMode === draft.mode)); const w = document.getElementById("ua-warn"), host = hostOf(normUrl(draft.url)); w.hidden = !(host && blocked(host) && draft.mode !== "window"); }
+function syncMode(){ sheet.querySelectorAll("[data-ua-mode]").forEach(b => b.classList.toggle("on", b.dataset.uaMode === draft.mode)); const w = document.getElementById("ua-warn"), host = hostOf(normUrl(draft.url)); w.hidden = !!window.odDesktop || !(host && blocked(host) && draft.mode !== "window"); }
 function paintPrev(){ const e = document.getElementById("ua-ic"); if(e) e.innerHTML = tile(draft); }
 function saveDraft(){
   const u = normUrl(draft.url); if(!u){ document.getElementById("ua-err").hidden = false; return; }

@@ -18,10 +18,10 @@ const S = {
   help:["O WhatsApp não carregou? Veja o manual (Seção WhatsApp).","WhatsApp not loading? See the manual (WhatsApp section).","¿WhatsApp no carga? Mira el manual (sección WhatsApp)."]
 };
 const li = () => ({"pt-BR":0, en:1, es:2}[prefs.lang] || 0), x = k => S[k][li()];
-let ok = false;
+let ok = !!window.odDesktop; /* no app de desktop os quadros são liberados pelo próprio app: não precisa de extensão */
 const isFx = () => /firefox/i.test(navigator.userAgent);
 function detect(){
-  if(ok) return Promise.resolve(true);
+  if(ok || window.odDesktop) return Promise.resolve(true);
   if(typeof fetch !== "function" || isFx()) return Promise.resolve(false);
   return fetch("chrome-extension://" + EXT_ID + "/ok.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(j => { ok = !!(j && j.odEmbed); return ok; }).catch(() => false);
 }

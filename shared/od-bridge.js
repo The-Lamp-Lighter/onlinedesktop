@@ -128,8 +128,15 @@
     if((e.ctrlKey || e.metaKey) && !e.altKey && k === "s"){ e.preventDefault(); send("key", {key:"save"}); return; }
     if(k === "f5" || ((e.ctrlKey || e.metaKey) && !e.altKey && k === "r")){ e.preventDefault(); send("key", {key:"reload"}); return; }
     if(!e.altKey || e.ctrlKey || e.metaKey) return;
+    if(k === "m"){ e.preventDefault(); send("key", {key:"m"}); return; }
     if(k === "k" || k === "i" || k === "h" || k === "l" || k === "t" || /^[1-9]$/.test(k)){ e.preventDefault(); send("key", {key:k}); }
   }, true);
+
+  // tecla Meta (Windows/Super) tocada sozinha: abre o menu Iniciar do OnlineDesktop
+  (function(){ let down = false, other = false, t0 = 0;
+    window.addEventListener("keydown", e => { if(!inOD) return; if(e.key === "Meta" || e.key === "OS"){ if(!e.repeat){ down = true; other = false; t0 = Date.now(); } } else if(down) other = true; }, true);
+    window.addEventListener("keyup", e => { if(!inOD) return; if((e.key === "Meta" || e.key === "OS") && down){ down = false; if(!other && Date.now() - t0 < 1500) send("key", {key:"meta"}); } }, true);
+    window.addEventListener("blur", () => { down = false; }); })();
 
   // botão direito: dentro do OnlineDesktop o menu é o do sistema (Shift + botão direito abre o do navegador)
   window.addEventListener("contextmenu", e => {

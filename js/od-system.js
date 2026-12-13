@@ -341,6 +341,8 @@ window.ODSystem = {
     return false;
   },
   /* para os testes automáticos */
+  /* energia pedida pelo menu Iniciar (a confirmação em dois toques é feita lá) */
+  async power(k){ const r = await call("power", k); if(!r.ok) toast(x("fail"), r.error || "", "warn"); else if(r.mock) toast("🧪 " + x(k), x("mockNote"), "ok"); return r; },
   _state:() => ({caps, st, tab}), _refresh:refresh,
   /* chamado pelo boot() do od.js, quando $, closePops, openSheet… já existem (este arquivo carrega antes do od.js) */
   init(){

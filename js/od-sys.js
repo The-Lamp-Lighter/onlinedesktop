@@ -84,7 +84,7 @@ function tasksHtml(){
       return `<div class="tm-row ${state}"><span class="ic">${icon(id)}</span><div class="tm-n"><b>${esc(a.name)}</b><small>${esc(x(state))} · ${esc(x("since"))} ${esc(ago(Date.now() - (born[id] || Date.now())))}</small></div>
         ${f.susp ? `<button class="btn" data-tm="wake" data-id="${id}">${esc(x("wake"))}</button>` : st.active !== id ? `<button class="btn" data-tm="susp" data-id="${id}">${esc(x("suspend"))}</button>` : ""}
         <button class="btn" data-tm="close" data-id="${id}">${esc(x("close"))}</button></div>`; }).join("")}</div>` : `<p class="note">${esc(x("noApps"))}</p>`) +
-    (mem ? `<p class="note" style="margin-top:14px">${esc(x("mem"))}: <b>${mem}</b></p>` : "") + `<p class="note">${esc(x("taskNote"))}</p></div>`;
+    (window.ODPrograms ? ODPrograms.tasksHtml() : "") + (mem ? `<p class="note" style="margin-top:14px">${esc(x("mem"))}: <b>${mem}</b></p>` : "") + `<p class="note">${esc(x("taskNote"))}</p></div>`;
 }
 function openTasks(){
   openSheet("tasks", tasksHtml(), "narrow");
