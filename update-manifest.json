@@ -2,7 +2,7 @@
  "format": 1,
  "version": "1.23.1",
  "minShell": "1.21.0",
- "built": "2026-12-13T14:46:44.605Z",
+ "built": "2026-12-13T14:54:34.028Z",
  "notes": "",
  "files": {
   "apps/anime-atlas/i18n.js": {
@@ -330,8 +330,8 @@
    "size": 7332
   },
   "js/od-lock.js": {
-   "sha256": "2066bdd12dc702a5d6dcfda0c655623b731eac7a239c190f921841a0396211d0",
-   "size": 50341
+   "sha256": "7f4fcb2717a3cf48dc0c671183e1cb21fdbec778f60a0b9bddd2b8128394f6e0",
+   "size": 50466
   },
   "js/od-lockbg.js": {
    "sha256": "ad325bb6e0f3a62d0e737ac25c6a3e2d18d8df340d45475530b7c555644e914d",
