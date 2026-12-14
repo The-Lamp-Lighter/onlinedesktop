@@ -2,8 +2,9 @@
    Rode a cada versão (faz parte da rotina de lançamento). O workflow da ISO usa essa lista para conferir que o repositório do GitHub está completo. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..");
+/* arquivos e pastas ocultos (começam com ponto) ficam de fora: o envio pelo site do GitHub não os sobe */
 const SKIP_DIR = new Set([".git", "node_modules", "dist", "out"]);
-const SKIP_PATH = [/^desktop\/app(\/|$)/, /^tests\/out(\/|$)/, /^tests\/repo-files\.json$/, /^\.github(\/|$)/, /^[^/]+\.zip$/];
+const SKIP_PATH = [/(^|\/)\.[^/]+/, /^desktop\/app(\/|$)/, /^tests\/out(\/|$)/, /^tests\/repo-files\.json$/, /^\.github(\/|$)/, /^[^/]+\.zip$/];
 const list = [];
 (function walk(d, rel) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
