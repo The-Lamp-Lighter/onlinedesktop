@@ -1,7 +1,7 @@
 {
   "name": "onlinedesktop-app",
   "productName": "OnlineDesktop",
-  "version": "1.26.0",
+  "version": "1.26.1",
   "description": "OnlineDesktop como aplicativo de desktop: abre qualquer app e qualquer site dentro dele.",
   "main": "main.js",
   "private": true,

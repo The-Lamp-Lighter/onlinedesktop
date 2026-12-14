@@ -1,19 +1,49 @@
 #!/bin/bash
-# OnlineDesktop OS — abre o OD e o reabre se cair. Saída normal (Desligar, Reiniciar, Sair) encerra a sessão do sway.
-# Na 2ª tentativa liga o modo sem GPU (mais lento, mas funciona em placas de vídeo virtuais problemáticas).
+# OnlineDesktop OS — abre o OD, confere que a janela APARECEU e, se não aparecer ou ele cair, tenta de outro jeito:
+#   tentativa 1: Wayland com GPU (em máquina virtual já começa sem GPU)
+#   tentativa 2: Wayland sem GPU (renderização por software; mais lento, mas não depende do driver)
+#   tentativa 3: X11 (via Xwayland) sem GPU
+# Saída normal (Desligar, Reiniciar, Sair) encerra a sessão do sway. Se as três falharem, abre um terminal na tela com os relatórios.
 APP="${OD_APP:-/opt/onlinedesktop/OnlineDesktop}"
 SWAYMSG="${OD_SWAYMSG:-swaymsg}"
+TIMEOUT="${OD_WIN_TIMEOUT:-45}"      # segundos esperando a janela aparecer (o primeiro start lê o pendrive e pode demorar)
+MAX="${OD_MAX_TRIES:-3}"
+VM=0; systemd-detect-virt -q 2>/dev/null && VM=1
+has_window() { "$SWAYMSG" -t get_tree 2>/dev/null | grep -qiE '"app_id": "OnlineDesktop"|"class": "OnlineDesktop"'; }
+"$SWAYMSG" -t get_tree >/dev/null 2>&1 && CHECK=1 || CHECK=0   # sem como consultar o sway: não julga pela janela, só pelo código de saída
 n=0
-VM=0; systemd-detect-virt -q 2>/dev/null && VM=1   # em máquina virtual já começa sem GPU (a GPU virtual não serve ao Chromium)
 while true; do
-  flags=(--ozone-platform=wayland)
-  [ "$VM" = 1 ] && flags+=(--disable-gpu)
-  [ "$n" -ge 1 ] && [ "$VM" != 1 ] && flags+=(--disable-gpu) && echo "reiniciando o OD sem GPU (tentativa $((n+1)))"
-  "$APP" "${flags[@]}" "$@"
-  rc=$?
-  [ "$rc" -eq 0 ] && break
-  n=$((n+1)); echo "o OD saiu com erro $rc"
-  [ "$n" -ge 3 ] && break
+  case "$n" in
+    0) flags=(--ozone-platform=wayland); [ "$VM" = 1 ] && flags+=(--disable-gpu) ;;
+    1) flags=(--ozone-platform=wayland --disable-gpu) ;;
+    *) flags=(--ozone-platform=x11 --disable-gpu) ;;
+  esac
+  echo "[onlinedesktop] tentativa $((n+1)): ${flags[*]}"
+  "$APP" "${flags[@]}" "$@" &
+  pid=$!
+  seen=0
+  if [ "$CHECK" = 1 ]; then
+    t=0
+    while kill -0 "$pid" 2>/dev/null; do
+      has_window && { seen=1; break; }
+      t=$((t+1)); [ "$t" -ge "$TIMEOUT" ] && break
+      sleep 1
+    done
+  fi
+  if [ "$CHECK" = 1 ] && [ "$seen" = 0 ] && kill -0 "$pid" 2>/dev/null; then
+    echo "[onlinedesktop] a janela não apareceu em ${TIMEOUT}s: encerrando e tentando de outro jeito"
+    kill -KILL "$pid" 2>/dev/null; pkill -KILL -f -- "$APP" 2>/dev/null
+    wait "$pid" 2>/dev/null; rc=137
+  else
+    [ "$CHECK" = 1 ] && [ "$seen" = 1 ] && echo "[onlinedesktop] janela do OD apareceu"
+    wait "$pid"; rc=$?
+  fi
+  [ "$rc" -eq 0 ] && { "$SWAYMSG" exit; exit 0; }
+  n=$((n+1)); echo "[onlinedesktop] o OD saiu com erro $rc"
+  [ "$n" -ge "$MAX" ] && break
   sleep 1
 done
-"$SWAYMSG" exit
+echo "[onlinedesktop] nenhuma tentativa funcionou: abrindo um terminal com os relatórios"
+"${OD_DIAG:-/usr/local/bin/od-diag}" 2>/dev/null
+"$SWAYMSG" exec "foot -T 'OD relatorio' sh -c 'cat ~/od-diag.txt; tail -60 ~/od-session.log; exec bash'"
+sleep "${OD_HOLD:-86400}"

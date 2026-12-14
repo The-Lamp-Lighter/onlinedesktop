@@ -5,7 +5,7 @@
 LOG="${OD_WATCH_LOG:-$HOME/od-watch.log}"
 exec >>"$LOG" 2>&1
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-GRIM="${OD_GRIM:-grim}"; SWAYMSG="${OD_SWAYMSG:-swaymsg}"; DELAY="${OD_WATCH_DELAY:-30}"; WAIT="${OD_WATCH_WAIT:-25}"
+GRIM="${OD_GRIM:-grim}"; SWAYMSG="${OD_SWAYMSG:-swaymsg}"; DELAY="${OD_WATCH_DELAY:-150}"; WAIT="${OD_WATCH_WAIT:-25}"
 echo "=== vigia $(date -Is) ==="
 sleep "$DELAY"
 [ -z "$SWAYSOCK" ] && SWAYSOCK="$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock 2>/dev/null | head -1)"; export SWAYSOCK
