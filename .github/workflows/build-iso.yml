@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Conferir que o repositório está completo (nenhum arquivo ficou de fora do envio)
+        run: node tests/repo-complete.js
+
       - name: Verificações estáticas da imagem
         run: node tests/os-static.js
 
