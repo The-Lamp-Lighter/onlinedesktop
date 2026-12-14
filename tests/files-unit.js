@@ -1,0 +1,37 @@
+/* testes do módulo de arquivos reais (desktop/files.js) — sem Electron */
+const fs = require("fs"), os = require("os"), path = require("path"), assert = require("assert");
+const { createFiles } = require("../desktop/files");
+let ok = 0, bad = 0;
+const T = async (n, f) => { try { await f(); ok++; console.log("  ok  " + n); } catch (e) { bad++; console.log("  FALHA " + n + " -> " + (e && e.message)); } };
+(async () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "odfs-")), home = path.join(base, "home"), out = path.join(base, "fora");
+  fs.mkdirSync(out); fs.writeFileSync(path.join(out, "segredo.txt"), "senha");
+  const F = createFiles({ home, openPath: async p => (p.endsWith("naoabre") ? "erro" : "") });
+  const c = (m, ...a) => F.call(m, a);
+  await T("mkdir + write + read", async () => { assert((await c("mkdir", "Docs/sub")).ok); assert((await c("write", "Docs/a.txt", "olá")).ok); const r = await c("read", "Docs/a.txt"); assert(r.ok && Buffer.from(r.data).toString() === "olá"); });
+  await T("escrita binária", async () => { const b = new Uint8Array([0, 255, 7, 8]); assert((await c("write", "Docs/b.bin", b)).ok); assert.deepStrictEqual([...(await c("read", "Docs/b.bin")).data], [0, 255, 7, 8]); });
+  await T("sem arquivos temporários sobrando", async () => assert(!fs.readdirSync(path.join(home, "Docs")).some(n => n.includes(".odtmp-"))));
+  for (const bad2 of ["../fora/segredo.txt", "Docs/../../fora/segredo.txt", "Docs/..", "a\0b", "Docs\\..\\x", "./x/../.."]) await T("recusa caminho " + JSON.stringify(bad2), async () => { const r = await c("read", bad2); assert(!r.ok, "leu!"); const w = await c("write", bad2, "x"); assert(!w.ok, "escreveu!"); });
+  await T("caminho com / inicial é tratado como relativo à casa (nunca toca o /etc real)", async () => { const before = fs.readFileSync("/etc/passwd", "utf8"); assert(!(await c("read", "/etc/shadow-inexistente")).ok); assert((await c("write", "/etc/passwd", "falso")).ok); assert(fs.readFileSync("/etc/passwd", "utf8") === before); assert(fs.readFileSync(path.join(home, "etc/passwd"), "utf8") === "falso"); });
+  await T("link simbólico para FORA é recusado (ler)", async () => { fs.symlinkSync(out, path.join(home, "atalho")); const r = await c("read", "atalho/segredo.txt"); assert(!r.ok && r.error === "outside", JSON.stringify(r)); });
+  await T("link simbólico para FORA é recusado (escrever)", async () => { const r = await c("write", "atalho/novo.txt", "x"); assert(!r.ok); assert(!fs.existsSync(path.join(out, "novo.txt"))); });
+  await T("link para arquivo fora é recusado", async () => { fs.symlinkSync(path.join(out, "segredo.txt"), path.join(home, "Docs", "s.txt")); assert(!(await c("read", "Docs/s.txt")).ok); });
+  await T("link simbólico não aparece no scan", async () => { const s = (await c("scan")).data; assert(!s.entries.some(e => e.p.startsWith("atalho") || e.p === "Docs/s.txt")); });
+  await T("scan lista arquivos e pastas, esconde ocultos", async () => { fs.writeFileSync(path.join(home, ".oculto"), "x"); const s = (await c("scan")).data; const ps = s.entries.map(e => e.p); assert(ps.includes("Docs") && ps.includes("Docs/a.txt") && ps.includes("Docs/sub")); assert(!ps.includes(".oculto")); const a = s.entries.find(e => e.p === "Docs/a.txt"); assert(a.s === 4 && a.d === 0 && a.t > 0); });
+  await T("renomear/mover não sobrescreve", async () => { await c("write", "Docs/x.txt", "1"); await c("write", "Docs/y.txt", "2"); const r = await c("move", "Docs/x.txt", "Docs/y.txt"); assert(!r.ok && r.error === "exists"); assert(fs.readFileSync(path.join(home, "Docs/y.txt"), "utf8") === "2"); assert((await c("move", "Docs/x.txt", "Docs/sub/x2.txt")).ok); assert(fs.existsSync(path.join(home, "Docs/sub/x2.txt"))); });
+  await T("não move pasta para dentro dela mesma", async () => { const r = await c("move", "Docs", "Docs/sub/Docs"); assert(!r.ok); });
+  await T("copiar (arquivo e pasta) sem sobrescrever", async () => { assert((await c("copy", "Docs", "Copia")).ok); assert(fs.existsSync(path.join(home, "Copia/a.txt"))); assert(!(await c("copy", "Docs", "Copia")).ok); });
+  await T("lixeira: enviar, listar, restaurar", async () => { const id = "0123456789ab"; assert((await c("trash", "Copia", id)).ok); assert(!fs.existsSync(path.join(home, "Copia"))); const s = (await c("scan")).data; const t = s.trash.find(x => x.id === id); assert(t && t.n === "Copia" && t.from === "Copia" && t.d === 1); assert((await c("restore", id, "Copia")).ok); assert(fs.existsSync(path.join(home, "Copia/a.txt"))); assert((await c("scan")).data.trash.length === 0); });
+  await T("lixeira: esvaziar (purge)", async () => { const id = "aaaaaaaaaaaa"; await c("trash", "Copia", id); assert((await c("purge", id)).ok); assert(!fs.existsSync(path.join(home, ".Trash/files", id))); assert((await c("scan")).data.trash.length === 0); });
+  await T("id de lixeira inválido é recusado", async () => { for (const id of ["../../x", "xyz", "", "0123456789AB"]) assert(!(await c("trash", "Docs/a.txt", id)).ok && !(await c("purge", id)).ok); });
+  await T("pasta .Trash é inacessível por caminho normal", async () => { assert(!(await c("read", ".Trash/files/x")).ok); assert(!(await c("write", ".Trash/x", "1")).ok); assert(!(await c("mkdir", ".Trash/z")).ok); assert(!(await c("move", "Docs/a.txt", ".Trash/a")).ok); });
+  await T("raiz não pode ser excluída/movida", async () => { assert(!(await c("trash", "", "bbbbbbbbbbbb")).ok); assert(!(await c("move", "", "x")).ok); });
+  await T("escrever onde existe pasta é recusado", async () => { assert(!(await c("write", "Docs", "x")).ok); });
+  await T("método desconhecido / protótipo recusados", async () => { for (const m of ["constructor", "__proto__", "toString", "rm", "exec"]) assert(!(await F.call(m, [])).ok); });
+  await T("abrir arquivo (openPath) e erro dele", async () => { assert((await c("open", "Docs/a.txt")).ok); fs.writeFileSync(path.join(home, "naoabre"), "x"); assert(!(await c("open", "naoabre")).ok); });
+  await T("statfs devolve números", async () => { const s = (await c("statfs")).data; assert(s.total > 0 && s.free > 0); });
+  await T("nome muito longo recusado", async () => assert(!(await c("write", "x".repeat(300), "1")).ok));
+  await T("watch avisa mudanças (debounce)", async () => { let n = 0; const w = F.watch(() => n++); if (!w) return; await new Promise(r => setTimeout(r, 200)); fs.writeFileSync(path.join(home, "novo-externo.txt"), "1"); fs.writeFileSync(path.join(home, "novo-externo2.txt"), "1"); await new Promise(r => setTimeout(r, 1200)); F.close(); assert(n >= 1 && n <= 2, "n=" + n); });
+  F.close(); fs.rmSync(base, { recursive: true, force: true });
+  console.log(`\nfiles-unit: ${ok} ok, ${bad} falhas`); process.exit(bad ? 1 : 0);
+})();

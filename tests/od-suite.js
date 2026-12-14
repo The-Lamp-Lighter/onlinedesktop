@@ -147,10 +147,12 @@ function serve(port) {
   console.log("\n[1] Boot e disco");
   const tb = Date.now();
   if (base) await page.goto(base, { waitUntil: "load" }); else await page.waitForLoadState("load");
-  await page.waitForSelector("dialog [data-lk=new]", { timeout: 20000 }).catch(() => {});
-  ck("tela de bloqueio aparece", await eva(() => !!document.querySelector("dialog [data-lk=new]")));
+  await page.waitForSelector("dialog [data-lk=new], [data-lk=fb-next]", { timeout: 20000 }).catch(() => {});
+  if (await eva(() => !!document.querySelector("[data-lk=fb-next]"))) { await page.click("[data-lk=fb-next]"); await sleep(500); } // modo sistema: assistente de primeiro boot
+  await page.waitForSelector("dialog [data-lk=new], #lk-n", { timeout: 20000 }).catch(() => {});
+  ck("tela de bloqueio aparece", await eva(() => !!document.querySelector("dialog [data-lk=new], #lk-n")));
   R.timing.lockScreenMs = Date.now() - tb;
-  await page.click("dialog [data-lk=new]"); await page.fill("#lk-n", "Teste"); await page.fill("#lk-p1", "senha-de-teste-1"); await page.fill("#lk-p2", "senha-de-teste-1");
+  if (await eva(() => !!document.querySelector("dialog [data-lk=new]"))) await page.click("dialog [data-lk=new]"); await page.fill("#lk-n", "Teste"); await page.fill("#lk-p1", "senha-de-teste-1"); await page.fill("#lk-p2", "senha-de-teste-1");
   const tc = Date.now(); await page.click("dialog button[type=submit]");
   await page.waitForFunction(() => typeof APPS !== "undefined" && document.querySelector("#home") && typeof ODPrograms !== "undefined" && !document.querySelector("dialog[open] [data-lk=new]"), null, { timeout: 40000 }).catch(() => {});
   await sleep(1500);

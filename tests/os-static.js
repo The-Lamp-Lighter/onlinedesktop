@@ -69,6 +69,17 @@ ck("a pasta os/ não entra no app nem no manifesto de atualização", /"os"/.tes
 /* ----- scripts rodados de verdade, com sway/OD falsos ----- */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "odsess-")), bin = path.join(tmp, "bin"); fs.mkdirSync(bin);
 const run = (script, env, args) => cp.spawnSync("bash", [path.join(AR, "usr/local/bin", script), ...(args || [])], { env: Object.assign({ PATH: bin + ":" + process.env.PATH, HOME: tmp }, env), encoding: "utf8", timeout: 20000 });
+/* o programa empacotado precisa de TODOS os arquivos que o main.js pede (faltar um, como o files.js, deixa o OD sem janela) */
+{
+  const dd = path.join(ROOT, "desktop"); const miss = [];
+  for (const f of fs.readdirSync(dd).filter(x => /\.js$/.test(x))) for (const m of fs.readFileSync(path.join(dd, f), "utf8").matchAll(/require\("\.\/([\w.-]+)"\)/g)) if (!fs.existsSync(path.join(dd, m[1].endsWith(".js") ? m[1] : m[1] + ".js"))) miss.push(f + " -> " + m[1]);
+  ck("desktop: todo require(\"./x\") do Electron tem o arquivo correspondente", miss.length === 0, miss);
+  const wf = fs.readFileSync(path.join(ROOT, ".github/workflows/build-iso.yml"), "utf8");
+  ck("workflow: confere que o repositório está completo ANTES de tudo (tests/repo-complete.js)", /repo-complete\.js/.test(wf) && wf.indexOf("repo-complete.js") < wf.indexOf("os-static.js"), wf.slice(0, 200));
+  ck("repo-complete.js existe e a lista tests/repo-files.json inclui o desktop/files.js", fs.existsSync(path.join(ROOT, "tests/repo-complete.js")) && /"desktop\/files\.js"/.test(fs.readFileSync(path.join(ROOT, "tests/repo-files.json"), "utf8")));
+  const mj = fs.readFileSync(path.join(dd, "main.js"), "utf8");
+  ck("main.js: erro antes de ficar pronto não deixa caixa de erro parada (sai com erro e grava no od-app.log)", /od_booted/.test(mj) && /app\.exit\(1\)/.test(mj) && mj.indexOf("od_booted = false") < mj.indexOf('require("./files")'));
+}
 /* onlinedesktop: confere que a janela apareceu; sem janela/queda -> próxima tentativa (wayland+GPU, wayland sem GPU, x11 sem GPU); tudo falhou -> terminal com relatório */
 const fakeApp = path.join(tmp, "app.sh"), cnt = path.join(tmp, "n"), flagsLog = path.join(tmp, "flags"), msgLog = path.join(tmp, "msg"), winF = path.join(tmp, "win");
 fs.writeFileSync(path.join(tmp, "swaymsg"), `#!/bin/bash\nif [ "$1" = -t ]; then [ -f "${winF}" ] && echo '"app_id": "OnlineDesktop"'; exit 0; fi\necho "$@" >> "${msgLog}"\n`, { mode: 0o755 });
