@@ -7,6 +7,13 @@
    - expõe uma ponte pequena e segura (window.odDesktop) para o OD. */
 const { app, BrowserWindow, session, shell, protocol, net, ipcMain, Notification, Menu, dialog } = require("electron");
 const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url"), cp = require("child_process");
+/* se o programa não conseguir nem carregar (arquivo faltando, por exemplo), o Electron abriria uma caixa de erro e ficaria parado sem janela nenhuma.
+   Antes de ficar pronto, qualquer erro grave é gravado em ~/od-app.log (no OS) e o programa sai com erro, para quem o abriu poder tentar de novo ou avisar. */
+let od_booted = false;
+process.on("uncaughtException", e => {
+  try { if (fs.existsSync("/etc/od-release") || process.env.OD_TRACE) fs.appendFileSync(path.join(require("os").homedir(), "od-app.log"), new Date().toISOString().slice(11, 23) + " ERRO ao iniciar: " + (e && e.message || e) + "\n"); } catch (x) {}
+  if (!od_booted) { console.error("OnlineDesktop: erro ao iniciar:", e && e.message || e); app.exit(1); }
+});
 const { createSystem } = require("./system");
 const { createFiles } = require("./files");
 const { createUpdater } = require("./updater");
@@ -168,6 +175,7 @@ else {
   app.on("quit", (e, code) => trace("saindo (código " + code + ")"));
   trace("tem o bloqueio de instância única; aguardando o Electron ficar pronto");
   app.whenReady().then(() => {
+    od_booted = true;
     trace("Electron pronto");
     try { trace("GPU: " + JSON.stringify(app.getGPUFeatureStatus())); } catch (e) {}
     /* atualização segura: se há uma versão nova instalada (e confirmada ou em teste), o OD é servido dela; senão, da embutida */
