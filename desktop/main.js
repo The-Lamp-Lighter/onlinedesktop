@@ -14,6 +14,13 @@ const { createNative } = require("./native");
 const { createProcs } = require("./procs");
 const osmod = require("os");
 
+/* diagnóstico: no OnlineDesktop OS (ou com OD_TRACE=1) cada etapa da abertura vai para ~/od-app.log; ajuda a achar por que uma janela não aparece */
+const TRACE_FILE = (process.env.OD_TRACE === "0") ? null : (process.env.OD_TRACE || fs.existsSync("/etc/od-release")) ? path.join(process.env.OD_TRACE_FILE || path.join(osmod.homedir(), "od-app.log")) : null;
+function trace(m) { if (!TRACE_FILE) return; try { fs.appendFileSync(TRACE_FILE, new Date().toISOString().slice(11, 23) + " " + m + "\n"); } catch (e) {} }
+trace("main.js carregado (electron " + process.versions.electron + ", chrome " + process.versions.chrome + ", pid " + process.pid + ", args: " + process.argv.slice(1).join(" ") + ")");
+process.on("uncaughtException", e => { trace("ERRO não tratado: " + (e && e.stack || e)); });
+process.on("unhandledRejection", e => { trace("promessa rejeitada: " + (e && e.stack || e)); });
+
 const APP_DIR = path.join(__dirname, "app");
 const SCHEME = "od";
 
@@ -114,6 +121,7 @@ function setupSession(ses) {
 }
 
 function createWindow() {
+  trace("createWindow()");
   const cfg = readCfg();
   win = new BrowserWindow({
     width: cfg.w || 1366, height: cfg.h || 820, minWidth: 900, minHeight: 600,
@@ -121,6 +129,13 @@ function createWindow() {
     icon: path.join(__dirname, "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" }
   });
+  win.on("show", () => trace("janela: show")); win.on("ready-to-show", () => trace("janela: ready-to-show (primeiro quadro pronto)"));
+  win.webContents.on("did-start-loading", () => trace("página: começou a carregar"));
+  win.webContents.on("did-finish-load", () => trace("página: terminou de carregar"));
+  win.webContents.on("did-fail-load", (e, code, desc, url) => trace("página: FALHOU code=" + code + " " + desc + " " + url));
+  win.webContents.on("render-process-gone", (e, d) => trace("renderizador morreu: " + JSON.stringify(d)));
+  win.webContents.on("unresponsive", () => trace("página não responde")); win.webContents.on("responsive", () => trace("página voltou a responder"));
+  win.webContents.on("console-message", (e, level, msg, line, src) => { if (level >= 2) trace("console " + (level === 3 ? "ERRO" : "aviso") + ": " + String(msg).slice(0, 200) + " (" + String(src).slice(-60) + ":" + line + ")"); });
   if (cfg.max) win.maximize();
   if (cfg.fs && !process.env.SWAYSOCK) win.setFullScreen(true);       // no OS a janela do OD nunca fica em tela cheia (o sway esconderia os programas)
   Menu.setApplicationMenu(null);
@@ -145,11 +160,16 @@ function createWindow() {
 }
 
 const gotLock = app.requestSingleInstanceLock();
-if (!gotLock) app.quit();
+if (!gotLock) { trace("OUTRA instância já está rodando (bloqueio ocupado): saindo"); app.quit(); }
 else {
   app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
+  app.on("child-process-gone", (e, d) => trace("processo filho morreu: " + JSON.stringify(d)));
+  app.on("quit", (e, code) => trace("saindo (código " + code + ")"));
+  trace("tem o bloqueio de instância única; aguardando o Electron ficar pronto");
   app.whenReady().then(() => {
+    trace("Electron pronto");
+    try { trace("GPU: " + JSON.stringify(app.getGPUFeatureStatus())); } catch (e) {}
     /* atualização segura: se há uma versão nova instalada (e confirmada ou em teste), o OD é servido dela; senão, da embutida */
     const upd = createUpdater({ userData: app.getPath("userData"), appDir: APP_DIR, shellVersion: app.getVersion() });
     const bootInfo = upd.boot(); upd.cleanup();

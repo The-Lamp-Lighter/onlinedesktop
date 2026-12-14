@@ -1,18 +1,35 @@
 #!/bin/bash
-# OnlineDesktop OS — fotografia do estado da sessão gráfica, gravada em ~/od-diag.txt (o od-session chama sozinho, 25 s depois de abrir).
-# Para ver depois: cat /home/od/od-diag.txt
+# OnlineDesktop OS — relatório do estado da sessão gráfica, gravado em ~/od-diag.txt.
+# Começa por um RESUMO curto (o que mais importa), seguido dos detalhes. O od-session chama 25 s depois de abrir; o wrapper chama de novo se o OD não abrir.
+# Para ler depois:  less od-diag.txt   (Espaço = próxima página, q = sair)
 OUT="${OD_DIAG_OUT:-$HOME/od-diag.txt}"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 [ -z "$SWAYSOCK" ] && SWAYSOCK="$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock 2>/dev/null | head -1)" && export SWAYSOCK
+APPLOG="${OD_APP_LOG:-$HOME/od-app.log}"; CHLOG="${OD_CHROMIUM_LOG:-$HOME/od-chromium.log}"; SLOG="${OD_SESSION_LOG:-$HOME/od-session.log}"
 {
-  echo "=== od-diag $(date -Is) ==="
-  echo "--- virtualização: $(systemd-detect-virt 2>&1)"
+  echo "=== RESUMO ($(date -Is)) ==="
+  echo "virtualizacao: $(systemd-detect-virt 2>&1 | head -1) | modo de boot: $(tr ' ' '\n' < /proc/cmdline | grep -E '^od\.mode|^nomodeset' | tr '\n' ' ')"
+  echo "OD rodando agora: $(pgrep -f '/opt/onlinedesktop/OnlineDesktop' | wc -l) processos | janelas do sway: $(swaymsg -t get_tree 2>/dev/null | grep -c '"app_id"')"
+  echo "--- o que o OD registrou (od-app.log, ultimas linhas):"
+  [ -f "$APPLOG" ] && tail -14 "$APPLOG" | cut -c1-150 || echo "(nao existe: o OD nem chegou a rodar o codigo dele)"
+  echo "--- erros do Chromium (od-chromium.log):"
+  if [ -f "$CHLOG" ]; then E="$(grep -E 'ERROR|FATAL' "$CHLOG" | grep -vE 'bus.cc|NODE_OPTIONS|node_bindings' | tail -10 | cut -c1-170)"; echo "${E:-(nenhum erro importante registrado)}"; else echo "(nao existe)"; fi
+  echo "--- tentativas do wrapper (od-session.log):"
+  grep -E "^\[onlinedesktop\]|^\[(x11|drm)\]|modo:" "$SLOG" 2>/dev/null | tail -14 | cut -c1-150
+  echo
+  echo "=== DETALHES ==="
   echo "--- linha de comando do kernel: $(cat /proc/cmdline 2>&1)"
   echo "--- /dev/dri:"; ls -l /dev/dri 2>&1
-  echo "--- módulos de vídeo:"; lsmod 2>&1 | grep -E "vbox|vmwgfx|simpledrm|drm|fb" 
-  echo "--- saídas do sway:"; swaymsg -t get_outputs 2>&1 | head -40
+  echo "--- modulos de video:"; lsmod 2>&1 | grep -E "vbox|vmwgfx|simpledrm|amdgpu|i915|nouveau|radeon|drm|fb" | cut -c1-80
+  echo "--- saidas do sway:"; swaymsg -t get_outputs 2>&1 | grep -E '"(name|make|model|active|power|current_mode|width|height|refresh|scale)"' | head -24
   echo "--- janelas do sway:"; swaymsg -t get_tree 2>&1 | grep -E '"(name|app_id|pid|visible|focused|fullscreen_mode)"' | head -30
-  echo "--- processos:"; ps -eo pid,etime,pcpu,pmem,args 2>&1 | grep -E "sway|OnlineDesktop" | grep -v grep | cut -c1-170
+  echo "--- processos:"; ps -eo pid,etime,pcpu,pmem,args 2>&1 | grep -E "sway|OnlineDesktop|Xwayland" | grep -v grep | cut -c1-170
+  echo "--- sessao (logind):"; loginctl list-sessions --no-legend 2>&1 | head -5; loginctl session-status 2>&1 | grep -E "State|Type|Active|Seat|VTNr" | head -6
+  echo "--- grupos e dispositivos:"; id; ls -l /dev/dri/renderD128 /dev/shm -d 2>&1
+  echo "--- chrome-sandbox:"; ls -l /opt/onlinedesktop/chrome-sandbox 2>&1
   echo "--- Xorg (erros):"; for f in "$HOME/.local/share/xorg/Xorg.0.log" /var/log/Xorg.0.log; do [ -f "$f" ] && { echo "[$f]"; grep -E "\(EE\)|\(WW\).*(driver|screen)|Using|Loading.*drv" "$f" | head -25; }; done
-  echo "--- kernel (vídeo):"; (sudo -n dmesg 2>/dev/null || dmesg 2>&1) | grep -iE "drm|fb0|simple|vbox|efifb|vmwgfx" | tail -25
+  echo "--- od-app.log completo:"; [ -f "$APPLOG" ] && cut -c1-200 "$APPLOG" | tail -60
+  echo "--- od-chromium.log (so linhas de gpu/ozone/wayland/erro):"; [ -f "$CHLOG" ] && grep -iE "gpu|ozone|wayland|egl|error|fatal|sandbox" "$CHLOG" | tail -40 | cut -c1-200
+  echo "--- od-session.log (sem os avisos de fontes):"; grep -v "^Fontconfig" "$SLOG" 2>/dev/null | tail -50 | cut -c1-200
+  echo "--- kernel (video):"; (sudo -n dmesg 2>/dev/null || dmesg 2>&1) | grep -iE "drm|fb0|simple|vbox|efifb|vmwgfx|amdgpu|i915" | tail -25 | cut -c1-170
 } > "$OUT" 2>&1

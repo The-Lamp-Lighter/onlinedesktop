@@ -1,8 +1,8 @@
 {
  "format": 1,
- "version": "1.26.1",
+ "version": "1.26.2",
  "minShell": "1.21.0",
- "built": "2026-12-14T01:45:35.046Z",
+ "built": "2026-12-14T13:00:36.938Z",
  "notes": "",
  "files": {
   "apps/anime-atlas/i18n.js": {
@@ -10,11 +10,11 @@
    "size": 47104
   },
   "apps/anime-atlas/index.html": {
-   "sha256": "dbad772bdfce1f57db3e5dc8cc61b2bf4c9f60793fde59faf74276d98bf32db3",
+   "sha256": "cd61b669155df68c0a397e8a21d239902e3d488307a0235865642ea35468c32f",
    "size": 275819
   },
   "apps/arquivos/index.html": {
-   "sha256": "1f345e0a8eff9011adf815393e8f3183f91fd0d77b4825cf68dc8f6963d79436",
+   "sha256": "98144db992d71dcf8ce915468599082f017d2d37b2d35db2698af4bd075ba452",
    "size": 43390
   },
   "apps/cine-atlas/db.js": {
@@ -22,15 +22,15 @@
    "size": 12331
   },
   "apps/cine-atlas/index.html": {
-   "sha256": "2008d526666b4d4f2a7bb70041ff4759a5a4893b54c43e6b0eedd875a4f9efee",
+   "sha256": "d9837f30ba2edbb2a91641a104fe9214273cc45b64c642d1def2fda8ea13bd83",
    "size": 9769
   },
   "apps/diario/index.html": {
-   "sha256": "469dc640e44eb32a82ceb896ea6aff211e5c7315f7a43c1a13a13a3d1d2c7923",
+   "sha256": "dd717b3e76658c36f93100570881a7e0e654e94ffb0877753ed94ea75c993364",
    "size": 6887
   },
   "apps/foco/index.html": {
-   "sha256": "c3e94cff5c7c234228605f3e4fe47c8e60b9cee0300f1251cd260fed1ec55976",
+   "sha256": "9232e1ab1981b7bfeadfe760f55092cdb55dae09dcbaac9110f703000c0c7acd",
    "size": 7627
   },
   "apps/ilha/Lyra.glb": {
@@ -38,7 +38,7 @@
    "size": 4202568
   },
   "apps/ilha/index.html": {
-   "sha256": "e66e2419c30520d1b18b12f8c9a8be52af4ec09c765c54bf6c760a25eb3bc3d6",
+   "sha256": "f3f6694f6895a7b9257c592e7d274317f7cdabd69e3bb53c5f35ecaa943f27c1",
    "size": 9163
   },
   "apps/ilha/js/GLTFLoader.js": {
@@ -78,7 +78,7 @@
    "size": 8914
   },
   "apps/jardim/index.html": {
-   "sha256": "274eab4424ac54486b93b09144a77fe249c70da7b479d1635c7acaab0151f422",
+   "sha256": "f196bf85ee5ccdb32a885853e9229845615976e5f7a08610d1dbd77001e111d9",
    "size": 14662
   },
   "apps/jardim/paint.js": {
@@ -86,11 +86,11 @@
    "size": 17601
   },
   "apps/minijogos/index.html": {
-   "sha256": "f38fab42cf6d937bb73a7b139611bd7620a05b59b44f5629f73e13dfc9805e91",
+   "sha256": "88f44447dac15a8e3248a17c0674e62b8cf06d7be73bc8f8f9ba2a5e8c4ab564",
    "size": 9079
   },
   "apps/mural/index.html": {
-   "sha256": "74e31cd80be2027f8b2cc5b52013b55c353e217cee28e364efa18973f6e92a43",
+   "sha256": "298b4282af729b1fe01fc47f0a65b4c856e7109709ed857af487e9a843139bb4",
    "size": 6830
   },
   "apps/neon-breach/README.md": {
@@ -106,7 +106,7 @@
    "size": 20352
   },
   "apps/neon-breach/index.html": {
-   "sha256": "d13fd1e4ec7d4ceb6fd6c9375830a16d9aaac71a16da0a9ef9227dd1f9d50c66",
+   "sha256": "190c6eb5a202b80a27116973d65d650d9b2c97855b8c5989bfe2b4ead0d2d892",
    "size": 3574
   },
   "apps/neon-breach/js/audio.js": {
@@ -154,7 +154,7 @@
    "size": 5634
   },
   "apps/orbita/index.html": {
-   "sha256": "edde79c0c3526cb005988452b4365d3ac5be71cf41f800bac9c6daadc989efff",
+   "sha256": "40e98147c3bc58cb97a3d5e33003ae332c254ceb224e28247cd8b4ab58614878",
    "size": 128532
   },
   "apps/pet/dream.js": {
@@ -162,7 +162,7 @@
    "size": 9625
   },
   "apps/pet/index.html": {
-   "sha256": "ecbe87565a7c2ccd5857045def0108601cdcabc89471066d71766d3b2287194e",
+   "sha256": "f0af8500e96715e19f53d3f1a53405b78746c9a94b4d8b5ac6ed7cc444a4f7d1",
    "size": 50302
   },
   "apps/pet/room.js": {
@@ -170,7 +170,7 @@
    "size": 29251
   },
   "apps/postais/index.html": {
-   "sha256": "8dd39c61a802b36cd73a9f7bdf63abdbaa2423cf0efc1768f024db1bd089c0ac",
+   "sha256": "971cda91a57d88f677dce82453f892890a39bab1a98e0ed28e7a919a2f430db2",
    "size": 16058
   },
   "apps/postais/paint.js": {
@@ -178,7 +178,7 @@
    "size": 35822
   },
   "apps/radio/index.html": {
-   "sha256": "81efa3563a23d9c2cce8147caf9e776fabaa60da682d3514fc75bb1752fd79f4",
+   "sha256": "37c320e0a1dc21adb482c1093d29fd5c074a0eab3d7461068cc62449bfdab3a1",
    "size": 14299
   },
   "apps/ressonancia/ext-bundle.js": {
@@ -190,7 +190,7 @@
    "size": 34771
   },
   "apps/ressonancia/index.html": {
-   "sha256": "1f13f40b875dec1fee957b3eebf9c6459a10c9f20c15e44e48b2485657feacb2",
+   "sha256": "aa5a12d13ad47f80da855bb81322612471b2e3a4ec5e3ad198b6817ddff2e90f",
    "size": 593882
   },
   "apps/tafeito/i18n.js": {
@@ -198,11 +198,11 @@
    "size": 15358
   },
   "apps/tafeito/index.html": {
-   "sha256": "858549a36aed96c67a289a7d54739d88477d051d17c13bfb9b90f8b1b4a3172d",
+   "sha256": "777e9fdf595d25f41b076724b53aaab61deef27b45df71d4f059937022eac26e",
    "size": 48679
   },
   "apps/terminal/index.html": {
-   "sha256": "7a28ae351dff8a8327bc146d634835aad3b88bb590d396c75d315c3634285bd8",
+   "sha256": "14b7a060bb3a8f558437ed402106d4f6fc051e2a90225e6885aa95594169121b",
    "size": 1839
   },
   "assets/fonts/caveat-latin-500-normal.woff2": {
@@ -282,7 +282,7 @@
    "size": 91173
   },
   "index.html": {
-   "sha256": "9d6dd9877c90f41d92c49380da301c435f00e9fe6b7a3f037721cc4544f7d7c9",
+   "sha256": "249500e9dc6232c7482e06598707850c20a80e320e90113a9c3eb61f19697145",
    "size": 7847
   },
   "js/od-apps.js": {
@@ -298,7 +298,7 @@
    "size": 14695
   },
   "js/od-data.js": {
-   "sha256": "3a8b3c92acdf45931db84389286391292f9dbede7cd91435f33f505c55c16349",
+   "sha256": "ebb1c4254da5f66136fb109d6bbe498824e6fd8bfcbde7ce8fc66fa7cc51d0c9",
    "size": 67961
   },
   "js/od-disk.js": {

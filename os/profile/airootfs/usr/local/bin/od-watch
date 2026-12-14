@@ -5,14 +5,14 @@
 LOG="${OD_WATCH_LOG:-$HOME/od-watch.log}"
 exec >>"$LOG" 2>&1
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-GRIM="${OD_GRIM:-grim}"; SWAYMSG="${OD_SWAYMSG:-swaymsg}"; DELAY="${OD_WATCH_DELAY:-150}"; WAIT="${OD_WATCH_WAIT:-25}"
+GRIM="${OD_GRIM:-grim}"; SWAYMSG="${OD_SWAYMSG:-swaymsg}"; DELAY="${OD_WATCH_DELAY:-240}"; WAIT="${OD_WATCH_WAIT:-25}"
 echo "=== vigia $(date -Is) ==="
 sleep "$DELAY"
 [ -z "$SWAYSOCK" ] && SWAYSOCK="$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock 2>/dev/null | head -1)"; export SWAYSOCK
 [ -z "$WAYLAND_DISPLAY" ] && WAYLAND_DISPLAY="$(basename "$(ls "$XDG_RUNTIME_DIR"/wayland-* 2>/dev/null | grep -v '\.lock' | head -1)" 2>/dev/null)"; export WAYLAND_DISPLAY
 # brilho médio da imagem do compositor, de 0 (tudo preto) a 1 (tudo branco); imagem reduzida a 10% para ser rápido
 mean() { "$GRIM" -s 0.1 -t ppm - 2>/dev/null | od -An -v -tu1 | awk '{for(i=1;i<=NF;i++){s+=$i;n++}} END{if(n>0) printf "%.4f", s/n/255; else print "erro"}'; }
-has_window() { "$SWAYMSG" -t get_tree 2>/dev/null | grep -q '"app_id": "OnlineDesktop"'; }
+has_window() { "$SWAYMSG" -t get_tree 2>/dev/null | grep -qE '"app_id": "OnlineDesktop"|"name": "OnlineDesktop"|"class": "OnlineDesktop"'; }
 bad() { # 0 = ruim
   local m; m="$(mean)"; echo "brilho=$m janela_OD=$(has_window && echo sim || echo nao)"
   { [ "$m" = erro ] || awk -v m="$m" 'BEGIN{exit !(m<0.02)}'; } && return 0
@@ -26,4 +26,5 @@ sleep "$WAIT"
 if ! bad; then echo "recuperado após reiniciar o OD"; exit 0; fi
 echo "continua ruim: abrindo um terminal com os relatórios"
 "${OD_DIAG:-/usr/local/bin/od-diag}"
-"$SWAYMSG" exec "foot -T 'OD relatorio' sh -c 'cat ~/od-diag.txt ~/od-watch.log; tail -40 ~/od-session.log; exec bash'" 2>&1
+pgrep -x foot >/dev/null && { echo "já há um terminal aberto; não abro outro"; exit 0; }
+"$SWAYMSG" exec "foot -T 'OD relatorio' sh -c 'less ~/od-diag.txt; exec bash'" 2>&1

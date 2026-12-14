@@ -2,24 +2,28 @@
 # OnlineDesktop OS — abre o OD, confere que a janela APARECEU e, se não aparecer ou ele cair, tenta de outro jeito:
 #   tentativa 1: Wayland com GPU (em máquina virtual já começa sem GPU)
 #   tentativa 2: Wayland sem GPU (renderização por software; mais lento, mas não depende do driver)
-#   tentativa 3: X11 (via Xwayland) sem GPU
+#   tentativa 3: Wayland sem GPU e sem a proteção "sandbox" do Chromium (se o sandbox for o que trava)
+#   tentativa 4: X11 (via Xwayland) sem GPU e sem sandbox
+# O Chromium grava o próprio relatório em ~/od-chromium.log e o OD grava as etapas em ~/od-app.log (vão no relatório final).
 # Saída normal (Desligar, Reiniciar, Sair) encerra a sessão do sway. Se as três falharem, abre um terminal na tela com os relatórios.
 APP="${OD_APP:-/opt/onlinedesktop/OnlineDesktop}"
 SWAYMSG="${OD_SWAYMSG:-swaymsg}"
-TIMEOUT="${OD_WIN_TIMEOUT:-45}"      # segundos esperando a janela aparecer (o primeiro start lê o pendrive e pode demorar)
-MAX="${OD_MAX_TRIES:-3}"
+TIMEOUT="${OD_WIN_TIMEOUT:-40}"      # segundos esperando a janela aparecer (o primeiro start lê o pendrive e pode demorar)
+MAX="${OD_MAX_TRIES:-4}"
 VM=0; systemd-detect-virt -q 2>/dev/null && VM=1
-has_window() { "$SWAYMSG" -t get_tree 2>/dev/null | grep -qiE '"app_id": "OnlineDesktop"|"class": "OnlineDesktop"'; }
+has_window() { "$SWAYMSG" -t get_tree 2>/dev/null | grep -qiE '"app_id": "OnlineDesktop"|"class": "OnlineDesktop"|"name": "OnlineDesktop"'; }
+LOGS=(--enable-logging=file "--log-file=${OD_CHROMIUM_LOG:-$HOME/od-chromium.log}" --v=0)
 "$SWAYMSG" -t get_tree >/dev/null 2>&1 && CHECK=1 || CHECK=0   # sem como consultar o sway: não julga pela janela, só pelo código de saída
 n=0
 while true; do
   case "$n" in
     0) flags=(--ozone-platform=wayland); [ "$VM" = 1 ] && flags+=(--disable-gpu) ;;
     1) flags=(--ozone-platform=wayland --disable-gpu) ;;
-    *) flags=(--ozone-platform=x11 --disable-gpu) ;;
+    2) flags=(--ozone-platform=wayland --disable-gpu --no-sandbox --disable-dev-shm-usage) ;;
+    *) flags=(--ozone-platform=x11 --disable-gpu --no-sandbox --disable-dev-shm-usage) ;;
   esac
   echo "[onlinedesktop] tentativa $((n+1)): ${flags[*]}"
-  "$APP" "${flags[@]}" "$@" &
+  "$APP" "${flags[@]}" "${LOGS[@]}" "$@" &
   pid=$!
   seen=0
   if [ "$CHECK" = 1 ]; then
@@ -45,5 +49,5 @@ while true; do
 done
 echo "[onlinedesktop] nenhuma tentativa funcionou: abrindo um terminal com os relatórios"
 "${OD_DIAG:-/usr/local/bin/od-diag}" 2>/dev/null
-"$SWAYMSG" exec "foot -T 'OD relatorio' sh -c 'cat ~/od-diag.txt; tail -60 ~/od-session.log; exec bash'"
+pgrep -x foot >/dev/null || "$SWAYMSG" exec "foot -T 'OD relatorio' sh -c 'less ~/od-diag.txt; exec bash'"
 sleep "${OD_HOLD:-86400}"

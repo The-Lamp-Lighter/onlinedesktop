@@ -79,25 +79,27 @@ const reset = () => { for (const f of [cnt, flagsLog, msgLog, winF]) try { fs.un
 const E = (x) => Object.assign({ OD_APP: fakeApp, OD_SWAYMSG: path.join(tmp, "swaymsg"), OD_WIN_TIMEOUT: "2", OD_DIAG: "/bin/true", OD_HOLD: "0" }, x || {});
 const fls = () => fs.existsSync(flagsLog) ? fs.readFileSync(flagsLog, "utf8").trim().split("\n") : [], msgs = () => fs.existsSync(msgLog) ? fs.readFileSync(msgLog, "utf8") : "";
 reset(); mkApp("ok"); let r = run("onlinedesktop", E());
-ck("onlinedesktop: janela aparece e sai normal -> abre uma vez só (Wayland com GPU) e pede ao sway para encerrar a sessão", r.status === 0 && fls().length === 1 && fls()[0] === "--ozone-platform=wayland" && msgs().trim() === "exit", [r.stdout, r.stderr, fls(), msgs()]);
+ck("onlinedesktop: janela aparece e sai normal -> abre uma vez só (Wayland com GPU) e pede ao sway para encerrar a sessão", r.status === 0 && fls().length === 1 && fls()[0].startsWith("--ozone-platform=wayland ") && !fls()[0].includes("--disable-gpu") && msgs().trim() === "exit", [r.stdout, r.stderr, fls(), msgs()]);
 reset(); mkApp("nowin ok"); r = run("onlinedesktop", E());
-ck("onlinedesktop: janela NÃO aparece (tela roxa) -> mata e reabre sem GPU, que funciona", fls().length === 2 && !fls()[0].includes("--disable-gpu") && fls()[1] === "--ozone-platform=wayland --disable-gpu" && /não apareceu/.test(r.stdout) && msgs().trim() === "exit", [r.stdout, fls()]);
+ck("onlinedesktop: janela NÃO aparece (tela roxa) -> mata e reabre sem GPU, que funciona", fls().length === 2 && !fls()[0].includes("--disable-gpu") && fls()[1].startsWith("--ozone-platform=wayland --disable-gpu") && /não apareceu/.test(r.stdout) && msgs().trim() === "exit", [r.stdout, fls()]);
 reset(); mkApp("nowin nowin ok"); r = run("onlinedesktop", E());
-ck("onlinedesktop: sem janela duas vezes -> 3ª tentativa em X11 (Xwayland) sem GPU", fls().length === 3 && fls()[2] === "--ozone-platform=x11 --disable-gpu" && msgs().trim() === "exit", fls());
+ck("onlinedesktop: sem janela duas vezes -> 3ª tentativa sem GPU e sem sandbox; na 4ª, X11 (Xwayland)", fls().length === 3 && fls()[2].startsWith("--ozone-platform=wayland --disable-gpu --no-sandbox") && msgs().trim() === "exit", fls());
+reset(); mkApp("nowin nowin nowin ok"); r = run("onlinedesktop", E());
+ck("onlinedesktop: a 4ª tentativa usa X11 sem GPU e sem sandbox, e pede ao Chromium para gravar o relatório em arquivo", fls().length === 4 && fls()[3].startsWith("--ozone-platform=x11 --disable-gpu --no-sandbox") && /--enable-logging=file --log-file=\S*od-chromium\.log/.test(fls()[3]), fls());
 reset(); mkApp("crash ok"); r = run("onlinedesktop", E());
 ck("onlinedesktop: queda imediata também passa para a tentativa sem GPU", fls().length === 2 && fls()[1].includes("--disable-gpu"), fls());
 reset(); mkApp("wincrash ok"); r = run("onlinedesktop", E());
 ck("onlinedesktop: cai depois de abrir a janela -> reabre (mudando de modo)", fls().length === 2, fls());
-reset(); mkApp("nowin nowin nowin"); r = run("onlinedesktop", E());
-ck("onlinedesktop: as 3 tentativas falham -> NÃO encerra a sessão: abre terminal (foot) com os relatórios", fls().length === 3 && /exec foot/.test(msgs()) && !/^exit$/m.test(msgs()), [fls(), msgs()]);
+reset(); mkApp("nowin nowin nowin nowin"); r = run("onlinedesktop", E());
+ck("onlinedesktop: as 4 tentativas falham -> NÃO encerra a sessão: abre terminal (foot) com os relatórios", fls().length === 4 && /exec foot/.test(msgs()) && /less ~\/od-diag\.txt/.test(msgs()) && !/^exit$/m.test(msgs()), [fls(), msgs()]);
 reset(); mkApp("ok"); r = run("onlinedesktop", E({ OD_SWAYMSG: "/bin/false" }));
 ck("onlinedesktop: se o sway não responde a consultas, não julga pela janela (só pelo código de saída) e não trava", r.status === 0 && fls().length === 1, [r.stdout, r.stderr]);
 /* onlinedesktop em máquina virtual: já abre sem GPU */
 fs.writeFileSync(path.join(bin, "systemd-detect-virt"), "#!/bin/sh\n[ \"$1\" = \"-q\" ] && exit 0\necho oracle\n", { mode: 0o755 });
 reset(); mkApp("ok"); run("onlinedesktop", E());
-ck("onlinedesktop: em VM abre direto com --disable-gpu", fls()[0] === "--ozone-platform=wayland --disable-gpu", fls());
+ck("onlinedesktop: em VM abre direto com --disable-gpu", fls()[0].startsWith("--ozone-platform=wayland --disable-gpu"), fls());
 reset(); mkApp("nowin ok"); run("onlinedesktop", E());
-ck("onlinedesktop: em VM, sem janela vai direto ao X11 na 2ª tentativa", fls().length === 2 && fls()[1] === "--ozone-platform=wayland --disable-gpu" || fls()[1] === "--ozone-platform=x11 --disable-gpu", fls());
+ck("onlinedesktop: em VM, sem janela a 2ª tentativa também é sem GPU", fls().length === 2 && fls()[1].startsWith("--ozone-platform=wayland --disable-gpu"), fls());
 fs.writeFileSync(path.join(bin, "systemd-detect-virt"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
 /* od-session: modos x11/drm/shell, queda -> tenta o outro, log e código de saída */
 const fsway = path.join(tmp, "sway"); fs.writeFileSync(fsway, `#!/bin/bash\necho "SWAY ARGS=$@ TYPE=$XDG_SESSION_TYPE DESK=$XDG_CURRENT_DESKTOP WLR=$WLR_NO_HARDWARE_CURSORS SOFT=$WLR_RENDERER_ALLOW_SOFTWARE RENDERER=$WLR_RENDERER BACKENDS=$WLR_BACKENDS RUNDIR=$XDG_RUNTIME_DIR"\nexit \${SWAY_RC:-3}\n`, { mode: 0o755 });
@@ -201,6 +203,6 @@ fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch quiet\n");
 {
   const o = path.join(tmp, "diag.txt"), rr = run("od-diag", { OD_DIAG_OUT: o });
   const t = fs.existsSync(o) ? fs.readFileSync(o, "utf8") : "";
-  ck("od-diag: grava o relatório mesmo sem sway/dmesg", rr.status === 0 && /=== od-diag/.test(t) && /--- \/dev\/dri/.test(t) && /--- saídas do sway/.test(t) && /--- processos/.test(t), t.slice(0, 200));
+  ck("od-diag: grava o relatório mesmo sem sway/dmesg", rr.status === 0 && /=== RESUMO/.test(t) && /--- o que o OD registrou/.test(t) && /--- tentativas do wrapper/.test(t) && /--- \/dev\/dri/.test(t) && /--- saidas do sway/.test(t) && /--- processos/.test(t) && /--- grupos e dispositivos/.test(t), t.slice(0, 200));
 }
 console.log(fails ? "FALHAS: " + fails : "TUDO OK"); process.exit(fails ? 1 : 0);
