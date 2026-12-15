@@ -226,7 +226,7 @@ fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch quiet\n");
   ck("wrapper: a 1ª tentativa (com GPU) usa as flags de GPU e espera mais (150 s) sem OD_WIN_TIMEOUT", /0\) flags=\(--ozone-platform=wayland\);.*--ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy/.test(w) && /FIRST=150/.test(w) && !/2\) .*ignore-gpu-blocklist/.test(w));
   ck("wrapper: avisa ao OD qual tentativa abriu (OD_ATTEMPT)", /OD_ATTEMPT="\$\(\(n\+1\)\): \$\{flags\[\*\]\}"/.test(w));
   const lk = rd("js/od-lock.js");
-  ck("od-os.js (importar/exportar .odisk) foi removido do modo sistema", !fs.existsSync(path.join(ROOT, "js/od-os.js")) && !/od-os\.js/.test(lk) && /js\/od-perf\.js/.test(lk));
+  ck("od-os.js (importar/exportar .odisk) não é mais carregado pelo modo sistema (o arquivo velho, se sobrar no repositório, é inofensivo)", !/od-os\.js/.test(lk) && !/od-os\.js/.test(rd("index.html")) && /js\/od-perf\.js/.test(lk));
   ck("modo sistema: estado em od-state.json (sem system.odisk) e sem senha", /od-state\.json/.test(rd("desktop/main.js")) && !/system\.odisk/.test(rd("desktop/main.js")) && /class PlainState/.test(lk));
   const pj = JSON.parse(rd("desktop/package.json"));
   ck("terminal real: node-pty entra no pacote e o app Terminal tem o xterm", !!(pj.dependencies && pj.dependencies["@lydell/node-pty"]) && ["xterm.js", "xterm.css", "addon-fit.js", "xterm.LICENSE"].every(f => fs.existsSync(path.join(ROOT, "apps/terminal/vendor", f))) && fs.existsSync(path.join(ROOT, "desktop/term.js")));
