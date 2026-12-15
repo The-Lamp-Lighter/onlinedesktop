@@ -63,6 +63,11 @@ const onPath = (cmd, env) => {
   return false;
 };
 
+/* Programas que o OD já tem por conta própria (terminal, arquivos, configurações): não aparecem na lista do OS */
+const HIDE_CATS = new Set(["TerminalEmulator", "FileManager", "Settings", "DesktopSettings", "HardwareSettings", "PackageManager", "Screensaver"]);
+const HIDE_IDS = /^(foot|footclient|foot-server|xterm|uxterm|lxterminal|nm-connection-editor|pavucontrol|blueman-.*|org\.gnome\.Settings|systemsettings|nautilus|thunar|pcmanfm|dolphin)$/;
+const isSystem = (id, cats) => HIDE_IDS.test(id) || cats.some(c => HIDE_CATS.has(c));
+
 /* varre as pastas; a primeira pasta que tem um id vence (usuário antes do sistema) */
 function scan(opt) {
   opt = opt || {}; const env = opt.env || process.env, lang = opt.lang || "pt-BR", seen = new Set(), out = [];
@@ -82,6 +87,7 @@ function scan(opt) {
         if (/^true$/i.test(e.NoDisplay || "") || /^true$/i.test(e.Hidden || "")) continue;
         if (/^true$/i.test(e.Terminal || "")) continue;                      // programas de terminal: só quando houver terminal embutido
         const argv = execArgv(e.Exec); if (!argv) continue;
+        if (opt.hideSystem && isSystem(id, (e.Categories || "").split(";").filter(Boolean))) continue;
         if (e.TryExec && !onPath(e.TryExec, env)) continue;
         const name = loc(e, "Name", lang).slice(0, 80); if (!name) continue;
         out.push({ id, name, comment: loc(e, "Comment", lang).slice(0, 160), argv, icon: (e.Icon || "").slice(0, 300), cats: (e.Categories || "").split(";").filter(Boolean).slice(0, 8), wm: (e.StartupWMClass || "").slice(0, 80), file: f, cwd: e.Path || "" });
@@ -112,4 +118,4 @@ function findIcon(name, env) {
   return null;
 }
 
-module.exports = { scan, parse, execArgv, findIcon, dirs, unesc };
+module.exports = { scan, parse, execArgv, findIcon, dirs, unesc, isSystem };

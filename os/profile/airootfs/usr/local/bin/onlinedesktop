@@ -10,6 +10,9 @@ APP="${OD_APP:-/opt/onlinedesktop/OnlineDesktop}"
 SWAYMSG="${OD_SWAYMSG:-swaymsg}"
 TIMEOUT="${OD_WIN_TIMEOUT:-40}"      # segundos esperando a janela aparecer (o primeiro start lê o pendrive e pode demorar)
 MAX="${OD_MAX_TRIES:-4}"
+# a PRIMEIRA tentativa (a que usa a placa de vídeo) espera mais: no primeiro start o pendrive é lido devagar, e desistir cedo demais
+# jogava o OD na renderização por software (5-10 quadros por segundo) mesmo com a placa funcionando
+if [ -n "$OD_FIRST_TIMEOUT" ]; then FIRST="$OD_FIRST_TIMEOUT"; elif [ -n "$OD_WIN_TIMEOUT" ]; then FIRST="$TIMEOUT"; else FIRST=150; fi
 VM=0; systemd-detect-virt -q 2>/dev/null && VM=1
 has_window() { "$SWAYMSG" -t get_tree 2>/dev/null | grep -qiE '"app_id": "OnlineDesktop"|"class": "OnlineDesktop"|"name": "OnlineDesktop"'; }
 LOGS=(--enable-logging=file "--log-file=${OD_CHROMIUM_LOG:-$HOME/od-chromium.log}" --v=0)
@@ -17,25 +20,26 @@ LOGS=(--enable-logging=file "--log-file=${OD_CHROMIUM_LOG:-$HOME/od-chromium.log
 n=0
 while true; do
   case "$n" in
-    0) flags=(--ozone-platform=wayland); [ "$VM" = 1 ] && flags+=(--disable-gpu) ;;
+    0) flags=(--ozone-platform=wayland); if [ "$VM" = 1 ]; then flags+=(--disable-gpu); else flags+=(--ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy); fi ;;
     1) flags=(--ozone-platform=wayland --disable-gpu) ;;
     2) flags=(--ozone-platform=wayland --disable-gpu --no-sandbox --disable-dev-shm-usage) ;;
     *) flags=(--ozone-platform=x11 --disable-gpu --no-sandbox --disable-dev-shm-usage) ;;
   esac
   echo "[onlinedesktop] tentativa $((n+1)): ${flags[*]}"
-  "$APP" "${flags[@]}" "${LOGS[@]}" "$@" &
+  tmo="$TIMEOUT"; [ "$n" -eq 0 ] && tmo="$FIRST"
+  OD_ATTEMPT="$((n+1)): ${flags[*]}" "$APP" "${flags[@]}" "${LOGS[@]}" "$@" &
   pid=$!
   seen=0
   if [ "$CHECK" = 1 ]; then
     t=0
     while kill -0 "$pid" 2>/dev/null; do
       has_window && { seen=1; break; }
-      t=$((t+1)); [ "$t" -ge "$TIMEOUT" ] && break
+      t=$((t+1)); [ "$t" -ge "$tmo" ] && break
       sleep 1
     done
   fi
   if [ "$CHECK" = 1 ] && [ "$seen" = 0 ] && kill -0 "$pid" 2>/dev/null; then
-    echo "[onlinedesktop] a janela não apareceu em ${TIMEOUT}s: encerrando e tentando de outro jeito"
+    echo "[onlinedesktop] a janela não apareceu em ${tmo}s: encerrando e tentando de outro jeito"
     kill -KILL "$pid" 2>/dev/null; pkill -KILL -f -- "$APP" 2>/dev/null
     wait "$pid" 2>/dev/null; rc=137
   else

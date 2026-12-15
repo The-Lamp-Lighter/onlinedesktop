@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<script src="../../shared/od-bridge.js?v=1.26.3" data-app="terminal"></script>
+<script src="../../shared/od-bridge.js?v=1.27.0" data-app="terminal"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terminal</title>
 <style>
@@ -14,15 +14,82 @@ html,body{height:100%;margin:0;background:#0a0818;color:#d9dbf6;overflow:hidden}
 .tm-in input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;min-width:0}
 .tm-out::-webkit-scrollbar{width:10px}.tm-out::-webkit-scrollbar-thumb{background:#ffffff22;border-radius:6px}
 #nope{padding:30px;font:15px system-ui}
+
+#bar{display:none;flex:none;gap:6px;padding:8px 12px 0;background:#0d0a20;border-bottom:1px solid #ffffff14}
+#bar.on{display:flex}
+#bar button{background:none;border:0;border-bottom:2px solid transparent;color:#d9dbf6aa;font:600 13px system-ui,sans-serif;padding:6px 10px 8px;cursor:pointer}
+#bar button.on{color:#fff;border-bottom-color:var(--acc,#9B7BFF)}
+#wrap{position:absolute;inset:0;display:flex;flex-direction:column}
+#pane-od{flex:1;position:relative;min-height:0}
+#pane-real{flex:1;min-height:0;padding:8px 6px 4px 10px;background:#0a0818;display:none}
+#pane-real .xterm{height:100%}
+#pane-real .xterm-viewport{background:transparent!important}
 </style></head><body>
-<div id="t"></div>
+<link rel="stylesheet" href="vendor/xterm.css">
+<div id="wrap"><div id="bar"><button id="b-real" class="on"></button><button id="b-od"></button></div><div id="pane-real"></div><div id="pane-od"><div id="t"></div></div></div>
 <script>
 (function(){
   const root=document.getElementById("t");
-  let T=null;try{T=parent&&parent!==window?parent.ODTerm:null}catch(e){}
+  let P=null;try{P=parent&&parent!==window?parent:null}catch(e){}
+  let T=null;try{T=P?P.ODTerm:null}catch(e){}
   if(!T){root.innerHTML='<div id="nope">Abra o Terminal dentro do OnlineDesktop. / Open the Terminal inside OnlineDesktop.</div>';return}
-  try{const a=parent.PAL&&parent.PAL.acc;if(a)document.documentElement.style.setProperty("--acc",a)}catch(e){}
+  try{const a=P.PAL&&P.PAL.acc;if(a)document.documentElement.style.setProperty("--acc",a)}catch(e){}
   T.mount(root);
   if(window.OD)OD.on("prefs",p=>{if(p&&p.accent)document.documentElement.style.setProperty("--acc",p.accent)});
+
+  /* ---- modo sistema (Linux): shell de verdade em um pseudo-terminal, no lugar do console de comandos do OD ---- */
+  const D=P.odDesktop;
+  const L=(a,b,c)=>{let l="pt-BR";try{l=P.prefs.lang||l}catch(e){}return l==="en"?b:l==="es"?c:a};
+  const paneR=document.getElementById("pane-real"),paneO=document.getElementById("pane-od"),bar=document.getElementById("bar"),bR=document.getElementById("b-real"),bO=document.getElementById("b-od");
+  let term=null,fit=null,sid=null,unsub=null,exited=false,ready=false,queue=[],started=false;
+  const tr=(m,...a)=>{try{return D.term(m,...a)}catch(e){return Promise.resolve({ok:false})}};
+  function show(real){
+    paneR.style.display=real?"block":"none";paneO.style.display=real?"none":"block";
+    bR.classList.toggle("on",real);bO.classList.toggle("on",!real);
+    if(real){if(!started)startReal();else{setTimeout(()=>{try{fit.fit();term.focus()}catch(e){}},30)}}
+  }
+  const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)});
+  async function newSession(){
+    const r=await tr("open",{cols:term.cols,rows:term.rows});
+    if(!r||!r.ok){term.write("\r\n\x1b[31m"+L("Não foi possível abrir o shell","Couldn't open the shell","No se pudo abrir el shell")+(r&&r.error?" ("+r.error+")":"")+"\x1b[0m\r\n");return false}
+    sid=r.id;P.__odTermSid=sid;exited=false;return true;
+  }
+  async function startReal(){
+    started=true;
+    try{await load("vendor/xterm.js");await load("vendor/addon-fit.js")}catch(e){paneR.textContent="xterm: "+e.message;return}
+    let acc="#9B7BFF";try{acc=P.PAL.acc||acc}catch(e){}
+    term=new Terminal({fontFamily:'"DejaVu Sans Mono","Noto Sans Mono",ui-monospace,monospace',fontSize:14,cursorBlink:true,scrollback:5000,allowProposedApi:true,theme:{background:"#0a0818",foreground:"#d9dbf6",cursor:acc,selectionBackground:"#ffffff33"}});
+    fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(paneR);try{fit.fit()}catch(e){}
+    window.__term=term;
+    unsub=D.onTerm(ev=>{if(!ev||ev.id!==sid)return;if(!ready){queue.push(ev);return}handle(ev)});
+    const old=P.__odTermSid;let ok=false;
+    if(old){const a=await tr("attach",old);if(a&&a.ok){sid=old;if(a.buffer)term.write(a.buffer);exited=!a.alive;ok=true;if(!a.alive)term.write("\r\n[shell encerrado — pressione Enter para abrir outro]\r\n")}}
+    if(!ok)await newSession();
+    ready=true;queue.splice(0).forEach(handle);
+    term.onData(d=>{if(exited){if(d==="\r"){newSession()}return}if(sid)tr("write",sid,d)});
+    term.onResize(({cols,rows})=>{if(sid&&!exited)tr("resize",sid,cols,rows)});
+    term.attachCustomKeyEventHandler(e=>{
+      if(e.type==="keydown"&&e.ctrlKey&&e.shiftKey&&!e.altKey){
+        const k=e.key.toLowerCase();
+        if(k==="c"){const t=term.getSelection();if(t)navigator.clipboard.writeText(t).catch(()=>{});return false}
+        if(k==="v"){navigator.clipboard.readText().then(t=>{if(t)term.paste(t)}).catch(()=>{});return false}
+      }
+      return true;
+    });
+    new ResizeObserver(()=>{if(paneR.style.display!=="none"){try{fit.fit()}catch(e){}}}).observe(paneR);
+    term.focus();
+  }
+  function handle(ev){
+    if(ev.t==="data")term.write(ev.d);
+    else if(ev.t==="exit"){exited=true;term.write("\r\n\x1b[2m["+L("shell encerrado — pressione Enter para abrir outro","shell closed — press Enter to open another","shell cerrado — pulsa Enter para abrir otro")+"]\x1b[0m\r\n")}
+  }
+  addEventListener("pagehide",()=>{try{if(unsub)unsub()}catch(e){}});
+  (async()=>{
+    if(!D||!D.term)return;
+    const r=await tr("list");if(!r||!r.ok)return;                 // versão web ou fora do modo sistema: só o console do OD
+    bR.textContent=L("Shell","Shell","Shell");bO.textContent=L("Console do OD","OD console","Consola de OD");
+    bar.classList.add("on");bR.onclick=()=>show(true);bO.onclick=()=>show(false);
+    show(true);
+  })();
 })();
 </script></body></html>

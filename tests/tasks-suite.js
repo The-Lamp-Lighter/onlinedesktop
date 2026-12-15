@@ -24,7 +24,7 @@ const alive = pid => { try { process.kill(pid, 0); return !/\)\s+[ZX]/.test(fs.r
   try {
     await p.waitForLoadState("load"); await p.waitForTimeout(2500);
     await p.click("[data-lk=fb-next]"); await p.waitForTimeout(500);
-    await p.fill("#lk-n", "Luna"); await p.fill("#lk-p1", "senha1234"); await p.fill("#lk-p2", "senha1234"); await p.click("dialog button[type=submit]");
+    await p.fill("#lk-n", "Luna"); for (const q of ["#lk-p1", "#lk-p2"]) if (await p.$(q)) await p.fill(q, "senha1234"); await p.click("dialog button[type=submit]");
     await p.waitForFunction(() => window.ODNative && window.ODTasks && ODFS.main.ready, null, { timeout: 40000 }); await p.waitForTimeout(1200);
     await until(() => p.evaluate(() => ODNative._state().avail && ODNative._state().list.length >= 2));
     ck("gerenciador disponível no modo sistema", await p.evaluate(() => ODTasks.ok()));

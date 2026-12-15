@@ -3,6 +3,7 @@
    mesmo com o terminal fechado. Nada é gravado no navegador: o histórico vive só na memória (scripts: arquivos .sh no disco). */
 (function(){
 const L3 = (a, b, c) => [a, b, c][({"pt-BR":0, en:1, es:2}[typeof prefs !== "undefined" ? prefs.lang : "pt-BR"] || 0)];
+const OSMODE = !!(window.ODLock && ODLock.os && ODLock.os());   // modo sistema: sem .odisk, sem bloqueio por senha própria
 const LOG = [], HIST = [], ALIAS = {}; let UN = 0, view = null, outEl = null, inEl = null, psEl = null, chip = null, hi = 0, cwd = "root", busy = false, inTerm = false;
 const pad = (n, w) => String(n).padStart(w || 2, "0");
 const hms = d => pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
@@ -40,7 +41,7 @@ function hook(){
   wrap("openApp", id => emit("info", "app", "open " + id));
   wrap("closeTab", id => emit("info", "app", "close " + id));
   wrap("setLang", l => emit("info", "sys", "lang " + l));
-  let last = 0; setInterval(() => { try{ const s = ODLock.session(); if(s && s.last && s.last !== last){ if(last) emit("ok", "disco", L3("salvo ", "saved ", "guardado ") + s.fileName + " (" + (s.dur | 0) + " ms)"); last = s.last; } }catch(e){} }, 1500);
+  let last = 0; if(!OSMODE) setInterval(() => { try{ const s = ODLock.session(); if(s && s.last && s.last !== last){ if(last) emit("ok", "disco", L3("salvo ", "saved ", "guardado ") + s.fileName + " (" + (s.dur | 0) + " ms)"); last = s.last; } }catch(e){} }, 1500);
   addEventListener("message", e => {
     const d = e.data; if(!d || d.od !== "log" || typeof d.msg !== "string") return;
     emit(d.level === "error" ? "err" : "warn", "app:" + (d.app || "?"), d.msg);
@@ -108,11 +109,11 @@ def("sleep", "term", ["sleep segundos", "sleep seconds", "sleep segundos"], a =>
 /* sistema */
 def("version", "sys", ["version — versão do OnlineDesktop", "version — OnlineDesktop version", "version — versión de OnlineDesktop"], () => "OnlineDesktop " + (typeof OD_VERSION !== "undefined" ? OD_VERSION : "?") + "  ·  " + L3("armazenamento", "storage", "almacenamiento") + ": " + ODStore.mode, ["ver", "about"]);
 def("date", "sys", ["date — data e hora", "date — date and time", "date — fecha y hora"], () => new Date().toLocaleString(prefs.lang));
-def("save", "sys", ["save — salva o .odisk agora", "save — save the .odisk now", "save — guarda el .odisk ahora"], async () => { const ok = await ODLock.save({manual:true}); return ok === false ? Promise.reject(new Error(L3("não salvou", "not saved", "no se guardó"))) : L3("salvo", "saved", "guardado"); });
-def("lock", "sys", ["lock — bloqueia (pede a senha)", "lock — lock (asks the password)", "lock — bloquea (pide la contraseña)"], () => { ODLock.lock(); return ""; });
+if(!OSMODE) def("save", "sys", ["save — salva o .odisk agora", "save — save the .odisk now", "save — guarda el .odisk ahora"], async () => { const ok = await ODLock.save({manual:true}); return ok === false ? Promise.reject(new Error(L3("não salvou", "not saved", "no se guardó"))) : L3("salvo", "saved", "guardado"); });
+if(!OSMODE) def("lock", "sys", ["lock — bloqueia (pede a senha)", "lock — lock (asks the password)", "lock — bloquea (pide la contraseña)"], () => { ODLock.lock(); return ""; });
 def("exit", "sys", ["exit — salva (se preciso) e sai", "exit — save (if needed) and leave", "exit — guarda (si hace falta) y sale"], () => { ODLock.exit(); return ""; }, ["quit", "logout"]);
 def("reload", "sys", ["reload — recarrega o sistema", "reload — reload the system", "reload — recarga el sistema"], () => { ODLock.reload(); return ""; });
-def("disk", "sys", ["disk — estado do .odisk (arquivo, tamanho, salvamento)", "disk — .odisk status (file, size, saving)", "disk — estado del .odisk (archivo, tamaño, guardado)"], () => {
+if(!OSMODE) def("disk", "sys", ["disk — estado do .odisk (arquivo, tamanho, salvamento)", "disk — .odisk status (file, size, saving)", "disk — estado del .odisk (archivo, tamaño, guardado)"], () => {
   const s = ODLock.session(), u = ODLock.stats(); if(!s) return L3("sem disco aberto", "no disk open", "sin disco abierto");
   return table([["file", s.fileName || "—"], ["status", ODLock.statusLine()], ["last save", s.last ? new Date(s.last).toLocaleTimeString() : "—"], ["files", u ? u.files : "?"], ["size", u ? fmtSize(u.bytes) : "?"], ["storage", ODStore.mode], ["dirty", ODLock.dirty ? ODLock.dirty() : "?"]]);
 }, ["status"]);
@@ -120,7 +121,7 @@ def("stats", "sys", ["stats [reset] — tempo de uso", "stats [reset] — usage 
 def("manual", "sys", ["manual — abre o manual", "manual — open the manual", "manual — abre el manual"], () => { ODManual.open(0); return ""; });
 def("tour", "sys", ["tour — mostra o passeio de boas-vindas", "tour — show the welcome tour", "tour — muestra el paseo de bienvenida"], () => { emit("info", "sys", "tour"); return L3("o passeio aparece na tela de entrada (Primeira vez?)", "the tour is on the entry screen (First time?)", "el paseo está en la pantalla de entrada (¿Primera vez?)"); });
 def("profile", "sys", ["profile — abre o perfil", "profile — open the profile", "profile — abre el perfil"], () => { run_act("profile"); return ""; });
-def("backup", "sys", ["backup — painel do disco/backup", "backup — disk/backup panel", "backup — panel del disco/backup"], () => { ODLock.panel(); return ""; });
+if(!OSMODE) def("backup", "sys", ["backup — painel do disco/backup", "backup — disk/backup panel", "backup — panel del disco/backup"], () => { ODLock.panel(); return ""; });
 def("notices", "sys", ["notices [clear|read] — notificações do sino", "notices [clear|read] — bell notifications", "notices [clear|read] — notificaciones de la campana"], a => {
   if(a[0] === "clear"){ st.notices = []; saveState(); renderBell(); return "ok"; } if(a[0] === "read"){ st.notices.forEach(n => n.read = true); saveState(); renderBell(); return "ok"; }
   return st.notices.map(n => (n.read ? " " : "•") + " " + new Date(n.at).toLocaleString(prefs.lang) + "  " + n.title + (n.text ? " — " + n.text : "")).join("\n") || "—";

@@ -18,6 +18,7 @@ const { createSystem } = require("./system");
 const { createFiles } = require("./files");
 const { createUpdater } = require("./updater");
 const { createNative } = require("./native");
+const { createTerm } = require("./term");
 const { createProcs } = require("./procs");
 const osmod = require("os");
 
@@ -177,7 +178,9 @@ else {
   app.whenReady().then(() => {
     od_booted = true;
     trace("Electron pronto");
+    trace("tentativa de abertura do script: " + (process.env.OD_ATTEMPT || "(não informada)"));
     try { trace("GPU: " + JSON.stringify(app.getGPUFeatureStatus())); } catch (e) {}
+    app.getGPUInfo("basic").then(i => trace("GPU info: " + JSON.stringify((i.gpuDevice || []).map(d => ({ v: d.vendorId, d: d.deviceId, active: d.active, driver: d.driverVendor }))) + " renderer: " + (i.auxAttributes && i.auxAttributes.glRenderer || "?"))).catch(() => {});
     /* atualização segura: se há uma versão nova instalada (e confirmada ou em teste), o OD é servido dela; senão, da embutida */
     const upd = createUpdater({ userData: app.getPath("userData"), appDir: APP_DIR, shellVersion: app.getVersion() });
     const bootInfo = upd.boot(); upd.cleanup();
@@ -251,13 +254,26 @@ else {
     const sys = createSystem({ getCfg: readCfg, setCfg: o => writeCfg(Object.assign(readCfg(), o)) });
     ipcMain.handle("od:sys", async (e, method, args) => (!main(e) || typeof method !== "string") ? { ok: false, error: "denied" } : sys.call(method, args));
     if (sys.osMode && !sys.mock && readCfg().kb) setTimeout(() => sys.call("kbSet", [readCfg().kb]), 3000);
-    /* ---- modo sistema: o estado do OD (.odisk) mora em um arquivo do disco e os arquivos do usuário são REAIS ---- */
+    /* ---- modo sistema: o estado do OD mora em um arquivo comum (JSON) do disco e os arquivos do usuário são REAIS ---- */
     const STATE_DIR = process.env.OD_STATE || app.getPath("userData");
-    const STATE_FILE = path.join(STATE_DIR, "system.odisk");
+    const STATE_FILE = path.join(STATE_DIR, "od-state.json");
     let files = null;
     const getFiles = () => files || (files = createFiles({ home: process.env.OD_HOME || osmod.homedir(), openPath: p => shell.openPath(p) }));
     const osOnly = e => main(e) && sys.osMode;
     const atomicWrite = (file, bytes) => { const tmp = file + ".tmp-" + process.pid; fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(tmp, bytes); try { if (fs.existsSync(file)) fs.copyFileSync(file, file + ".bak"); } catch (x) {} fs.renameSync(tmp, file); };
+    /* desempenho: o OD (só o quadro principal) pergunta se a placa de vídeo está ligada e deixa suas medidas no registro */
+    ipcMain.handle("od:perf", async (e, method, args) => {
+      if (!main(e) || typeof method !== "string") return { ok: false, error: "denied" };
+      args = Array.isArray(args) ? args : [];
+      if (method === "gpu") {
+        let st = {}; try { st = app.getGPUFeatureStatus(); } catch (x) {}
+        let info = {}; try { info = await app.getGPUInfo("basic"); } catch (x) {}
+        const sw = String(st.gpu_compositing || "").includes("software") || String(st.gpu_compositing || "").startsWith("disabled");
+        return { ok: true, data: { status: st, software: sw, renderer: (info.auxAttributes && info.auxAttributes.glRenderer) || "", attempt: process.env.OD_ATTEMPT || "", args: process.argv.slice(1).filter(a => a.startsWith("--")).join(" ") } };
+      }
+      if (method === "log") { trace("OD: " + String(args[0] == null ? "" : args[0]).replace(/[\r\n]+/g, " ").slice(0, 300)); return { ok: true }; }
+      return { ok: false, error: "unknown" };
+    });
     ipcMain.handle("od:os", (e, method, args) => {
       if (!main(e) || typeof method !== "string") return { ok: false, error: "denied" };
       args = Array.isArray(args) ? args : [];
@@ -271,6 +287,14 @@ else {
       } catch (err) { return { ok: false, error: "fail", msg: String(err.message || err).slice(0, 200) }; }
       return { ok: false, error: "unknown" };
     });
+    /* terminal de verdade (shell em um pty): só o quadro principal do OD, só no modo sistema e só no Linux */
+    let term = null;
+    ipcMain.handle("od:term", (e, method, args) => {
+      if (!osOnly(e) || process.platform !== "linux" || typeof method !== "string") return { ok: false, error: "denied" };
+      if (!term) term = createTerm({ home: process.env.OD_HOME || osmod.homedir(), emit: o => { try { if (win && !win.isDestroyed()) win.webContents.send("od:term-event", o); } catch (x) {} } });
+      return term.call(method, args);
+    });
+    app.on("before-quit", () => { try { if (term) term.closeAll(); } catch (x) {} });
     ipcMain.handle("od:fs", async (e, method, args) => {
       if (!osOnly(e) || typeof method !== "string") return { ok: false, error: "denied" };
       const F = getFiles();

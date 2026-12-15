@@ -20,7 +20,7 @@ const ver=async p=>{await p.waitForLoadState('load');await p.waitForTimeout(1800
  let app=await launch();let p=await app.firstWindow();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
  const CUR=/OD_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT,'js/od-data.js'),'utf8'))[1];
  ck('1º início: versão embutida',(await ver(p))[0]===CUR);
- await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');await p.fill('#lk-p1','senha1234');await p.fill('#lk-p2','senha1234');await p.click('dialog button[type=submit]');
+ await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');for (const q of ["#lk-p1", "#lk-p2"]) if (await p.$(q)) await p.fill(q, "senha1234");await p.click('dialog button[type=submit]');
  await p.waitForFunction(()=>window.ODUpdate&&document.querySelector('#rail-apps .rail-btn'),null,{timeout:90000});await p.waitForTimeout(2500);
  await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  await p.evaluate(()=>openAppearance());await p.waitForTimeout(700);
@@ -45,20 +45,20 @@ const ver=async p=>{await p.waitForLoadState('load');await p.waitForTimeout(1800
  ck('após 3 inícios sem confirmar: VOLTA sozinho para a embutida 1.20.0',v[0]===CUR&&v[1]===null,v);
  const st2=JSON.parse(fs.readFileSync(base+'/ud/updates/state.json'));ck('estado registra a reversão',st2.rolled&&st2.rolled.from==='1.99.0'&&st2.rolled.reason==='failed'&&!st2.current,st2);
  // login: avisa a reversão
- await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');await p.fill('#lk-p1','senha1234');await p.fill('#lk-p2','senha1234');await p.click('dialog button[type=submit]');
+ await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');for (const q of ["#lk-p1", "#lk-p2"]) if (await p.$(q)) await p.fill(q, "senha1234");await p.click('dialog button[type=submit]');
  await p.waitForFunction(()=>window.ODUpdate&&document.querySelector('#rail-apps .rail-btn'),null,{timeout:90000});await p.waitForTimeout(3000);
  ck('aviso de reversão nas notificações',await p.evaluate(()=>st.notices.some(n=>n.key==='od-rolled')));
  app.process().kill('SIGKILL');await new Promise(r=>setTimeout(r,700));
  // reinstala e confirma
  app=await launch();p=await app.firstWindow();p.on('dialog',d=>d.accept());await p.waitForLoadState('load');await p.waitForTimeout(1500);
- await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');await p.fill('#lk-p1','senha1234');await p.fill('#lk-p2','senha1234');await p.click('dialog button[type=submit]');
+ await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');for (const q of ["#lk-p1", "#lk-p2"]) if (await p.$(q)) await p.fill(q, "senha1234");await p.click('dialog button[type=submit]');
  await p.waitForFunction(()=>window.ODUpdate&&document.querySelector('#rail-apps .rail-btn'),null,{timeout:90000});await p.waitForTimeout(2000);
  const r=await p.evaluate(async()=>{await odDesktop.update('download');await odDesktop.update('apply');return (await odDesktop.update('status')).data});
  ck('reinstalação manual: apply deixa a nova para o próximo início',r.running===CUR&&r.pending===null,r);
  app.process().kill('SIGKILL');await new Promise(r=>setTimeout(r,700));
  app=await launch();p=await app.firstWindow();p.on('pageerror',e=>errs.push(e.message));
  await p.waitForLoadState('load');await p.waitForTimeout(1500);
- await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');await p.fill('#lk-p1','senha1234');await p.fill('#lk-p2','senha1234');await p.click('dialog button[type=submit]');
+ await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');for (const q of ["#lk-p1", "#lk-p2"]) if (await p.$(q)) await p.fill(q, "senha1234");await p.click('dialog button[type=submit]');
  await p.waitForFunction(()=>window.ODUpdate&&document.querySelector('#rail-apps .rail-btn'),null,{timeout:90000});
  ck('boa versão nova: roda 1.99.0',await p.evaluate(()=>OD_VERSION)==='1.99.0');
  await p.waitForTimeout(10500);

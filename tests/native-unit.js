@@ -35,6 +35,12 @@ const until = async (f, ms = 4000) => { const t = Date.now(); while (Date.now() 
   ck("lista só aplicativos válidos e visíveis", ["alpha", "forky", "dlg", "crashy", "nowin", "stub", "splash", "shell", "sub-deep", "sub-alpha2"].every(i => by[i]) && !by.hidden && !by.term && !by.notry && !by.broken && !by.big, L.map(e => e.id));
   ck("nome traduzido (pt_BR)", by.alpha.name === "Alfa");
   ck("nome em inglês cai no padrão", entries.scan({ env, lang: "en" }).find(e => e.id === "alpha").name === "Alpha");
+  de("termemu", { kv: { Name: "TermEmu", Exec: `${NODE} ${FA} --id termemu`, Categories: "System;TerminalEmulator;" } });
+  de("filemgr", { kv: { Name: "FileMgr", Exec: `${NODE} ${FA} --id filemgr`, Categories: "System;FileManager;" } });
+  de("cfgtool", { kv: { Name: "CfgTool", Exec: `${NODE} ${FA} --id cfgtool`, Categories: "Settings;HardwareSettings;" } });
+  ck("sem hideSystem, tudo aparece (compatível com antes)", ["termemu", "filemgr", "cfgtool"].every(id => entries.scan({ env, lang: "pt-BR" }).some(e => e.id === id)));
+  const H = entries.scan({ env, lang: "pt-BR", hideSystem: true });
+  ck("hideSystem esconde terminal, gerenciador de arquivos e configurações, e mantém os outros", !H.some(e => ["termemu", "filemgr", "cfgtool"].includes(e.id)) && H.some(e => e.id === "alpha"), H.map(e => e.id));
   ck("Exec vira lista de argumentos sem shell", by.shell.argv[by.shell.argv.length - 1] === `a;touch ${base}/pwned` && by["sub-deep"].argv.join() === "deepcmd");
   ck("ícone encontrado vira data URL", /^data:image\/svg\+xml;base64,/.test(entries.findIcon("alpha-ic", env) || ""));
   ck("ícone com caminho estranho é recusado", entries.findIcon("../../etc/passwd", env) === null && entries.findIcon("/etc/passwd", env) === null);

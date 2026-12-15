@@ -10,6 +10,7 @@
    ========================================================================== */
 "use strict";
 const $ = s => document.querySelector(s);
+const OSM = () => !!(window.ODLock && ODLock.os && ODLock.os());   // modo sistema: sem .odisk, sem backup, sem senha própria
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SVG = {
@@ -234,7 +235,7 @@ function showSysMenu(x, y, appId){
   const id = appId || (st.active !== "home" && frames[st.active] ? st.active : null), ap = id && appById(id);
   const rows = [];
   if(ap){ if(!ap.native) rows.push(["reload", c("reload")]); rows.push(["imm", c("imm")]); if(ap.url) rows.push(["pop", c("pop")]); rows.push(["close", c("close")], "-"); }
-  rows.push(["home", c("home")], ["search", c("search") + "  Alt+K"], ["look", c("look")], "-", ["save", c("save") + "  Ctrl+S"], ["stats", c("stats")], ["lock", c("lock") + "  Alt+L"], ["manual", c("manual")]);
+  rows.push(["home", c("home")], ["search", c("search") + "  Alt+K"], ["look", c("look")], "-", ...(OSM() ? [] : [["save", c("save") + "  Ctrl+S"]]), ["stats", c("stats")], ...(OSM() ? [] : [["lock", c("lock") + "  Alt+L"]]), ["manual", c("manual")]);
   if(!sysMenu){ sysMenu = document.createElement("div"); sysMenu.className = "ctx"; sysMenu.id = "sysctx"; document.body.appendChild(sysMenu);
     sysMenu.addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if(!b) return; const k = b.dataset.sc, a = sysMenu.dataset.app; hideSysMenu();
       if(k === "reload"){ try{ frames[a].iframe.contentWindow.location.reload(); }catch(e2){} } else if(k === "imm") run("immersion"); else if(k === "pop"){ const p = appById(a); if(p && p.url) window.open(new URL(p.url, location.href).href, "_blank"); }
@@ -293,9 +294,9 @@ function renderHome(){
         <div class="bar"><i style="width:${(own / ITEMS.length * 100).toFixed(1)}%"></i></div><p><b>${esc(t("collected", own, ITEMS.length))}</b></p>
         <div class="mini-items">${preview.map(i => `<span class="${owns(i.id) ? "" : "lock"}" title="${esc(L(i.name))}${owns(i.id) ? "" : " — 🔒 " + esc(L(i.how))}">${thumbCanvas(i, 42)}</span>`).join("")}</div>
         <div class="row" style="margin-top:14px"><button class="btn sm" data-act="collection">${esc(t("a_collection"))}</button></div></div>
-      <div class="card"><h3>${esc(t("backup"))}</h3><p id="bk-l1">${window.ODLock ? esc(ODLock.fileLine()) : ""}</p>
+      ${OSM() ? "" : `<div class="card"><h3>${esc(t("backup"))}</h3><p id="bk-l1">${window.ODLock ? esc(ODLock.fileLine()) : ""}</p>
         <p id="bk-l2" style="margin-top:6px">${esc(window.ODLock ? ODLock.statusLine() : "")}</p>
-        <div class="row" style="margin-top:14px"><button class="btn sm" data-act="backup">${esc(t("a_backup"))}</button></div></div>
+        <div class="row" style="margin-top:14px"><button class="btn sm" data-act="backup">${esc(t("a_backup"))}</button></div></div>`}
     </section>
     <div class="foot"><span>${esc(t("footer"))}</span><span>OnlineDesktop · ${esc(t("version", OD_VERSION))}</span></div>`;
   paintThumbs($("#home"));
@@ -590,7 +591,7 @@ function openProfile(){
     <div class="row" style="margin-top:10px"><button class="btn sm" data-act="pf-photo">${esc(t("p_photo"))}</button>${draftPhoto ? `<button class="btn sm ghost" data-act="pf-nophoto">${esc(t("p_removePhoto"))}</button>` : ""}</div>
     <p class="lbl-h">${esc(t("k_frame"))}</p>
     <div class="fr-row">${frames.map(f => `<button class="${st.equip.frame === f.id ? "on" : ""}" data-act="equip-frame" data-id="${f.id}" ${owns(f.id) ? "" : `disabled title="${esc(L(f.how))}"`}>${avatarHtml(44, {frame:f.id})}${esc(L(f.name))}${owns(f.id) ? "" : " 🔒"}</button>`).join("")}</div>
-  </div><div class="sh-foot"><span style="margin-right:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="share-card">${window.ODX ? esc(ODX.strings("share")) : ""}</button>${window.ODLock ? `<button class="btn" data-act="pw-change">${esc(ODLock.t("change"))}</button>` : ""}</span><button class="btn ghost" data-act="dlg-close">${esc(t("cancel"))}</button><button class="btn pri" data-act="pf-save">${esc(t("save"))}</button></div>`, "narrow");
+  </div><div class="sh-foot"><span style="margin-right:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="share-card">${window.ODX ? esc(ODX.strings("share")) : ""}</button>${window.ODLock && !OSM() ? `<button class="btn" data-act="pw-change">${esc(ODLock.t("change"))}</button>` : ""}</span><button class="btn ghost" data-act="dlg-close">${esc(t("cancel"))}</button><button class="btn pri" data-act="pf-save">${esc(t("save"))}</button></div>`, "narrow");
 }
 function refreshProfileAv(){
   const tmp = st.profile; st.profile = Object.assign({}, tmp || {}, {photo:draftPhoto, avatar:draftAvatar});
@@ -652,7 +653,7 @@ function openPalette(){ closePops(); $("#pal-q").value = ""; renderPalette(); pa
 function renderPalette(){
   const q = $("#pal-q").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const acts = [["home", t("a_home"), SVG.home], ["appearance", t("a_appearance"), SVG.palette], ["collection", t("a_collection"), SVG.star], ["backup", t("a_backup"), SVG.cloud], ["profile", t("a_profile"), SVG.user], ["lang", t("a_lang"), SVG.globe]].concat(window.ODStats ? [["stats", ODStats.label("title"), SVG.star]] : []);
+  const acts = [["home", t("a_home"), SVG.home], ["appearance", t("a_appearance"), SVG.palette], ["collection", t("a_collection"), SVG.star], ["backup", t("a_backup"), SVG.cloud], ["profile", t("a_profile"), SVG.user], ["lang", t("a_lang"), SVG.globe]].filter(a => !(OSM() && a[0] === "backup")).concat(window.ODStats ? [["stats", ODStats.label("title"), SVG.star]] : []);
   const apps = APPS.filter(a => !q || norm(a.name + " " + L(a.desc)).includes(q)).map(a => ({act:"open", app:a.id, label:a.name, ic:icon(a.id), sub:t("g_" + a.group)}));
   const ac = (window.ODApps ? acts.concat([ODApps.act()]) : acts).concat(window.ODManager ? [ODManager.act()] : []).concat(window.ODSystem && ODSystem.act() ? [ODSystem.act()] : []).concat(window.ODTerm ? [ODTerm.act()] : []).filter(a => !q || norm(a[1]).includes(q)).map(a => ({act:a[0], label:a[1], ic:a[2]}));
   const dat = window.ODSys ? ODSys.search(q) : [];

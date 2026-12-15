@@ -48,9 +48,10 @@ function pinned(){
   return l;
 }
 const sysSt = () => { try{ return window.ODSystem && ODSystem._state ? ODSystem._state() : null; }catch(e){ return null; } };
+const osm = () => !!(window.ODLock && ODLock.os && ODLock.os());   // modo sistema: sem .odisk e sem bloqueio por senha própria (chega na etapa de Segurança)
 function actions(){
   const A = [
-    ["appearance", x("settings"), IC.gear], ["profile", x("profile"), IC.sliders], ["lock", x("lock"), IC.lock], ["backup", x("disk"), IC.cloud],
+    ["appearance", x("settings"), IC.gear], ["profile", x("profile"), IC.sliders], ...(osm() ? [] : [["lock", x("lock"), IC.lock], ["backup", x("disk"), IC.cloud]]),
     ["collection", x("coll"), IC.star], ["manual", x("manual"), IC.book], ["fullscreen", x("fs"), IC.full], ["theme", x("theme"), IC.sun], ["home", x("home"), IC.home]
   ];
   const s = sysSt(); if(s && s.caps && s.caps.any) A.push(["sys-open", x("sysc"), IC.vol]);
@@ -85,7 +86,7 @@ function statusTiles(){
   return out.length ? `<div class="st-tiles">${out.join("")}</div>` : "";
 }
 function powerHtml(){
-  const rows = [["lock", IC.lock, x("lock")], ["signout", IC.out, x("signout")]];
+  const rows = [...(osm() ? [] : [["lock", IC.lock, x("lock")]]), ["signout", IC.out, x("signout")]];
   if(canPower()) rows.push(["suspend", IC.moon, x("suspend")], ["reboot", IC.restart, x("reboot")], ["poweroff", IC.power, x("poweroff")]);
   return `<div class="st-power" id="st-power">${rows.map(r => `<button data-st="pw" data-k="${r[0]}" data-l="${esc(r[2])}">${r[1]}<span>${esc(r[2])}</span></button>`).join("")}</div>`;
 }
@@ -118,7 +119,7 @@ function build(){
     <div class="st-head">
       <button class="st-me" data-st="act" data-a="profile" aria-label="${esc(x("profile"))}" title="${esc(x("profile"))}">${avatarHtml(56)}<i class="st-edit">${IC.sliders}</i></button>
       <div class="st-who"><b>${esc(name || "OnlineDesktop")}</b><button data-st="act" data-a="profile">${esc(x("profile"))} ›</button></div>
-      <div class="st-hb"><button data-st="act" data-a="appearance" aria-label="${esc(x("settings"))}" title="${esc(x("settings"))}">${IC.gear}</button><button data-st="act" data-a="lock" aria-label="${esc(x("lock"))}" title="${esc(x("lock"))}">${IC.lock}</button><button class="${powerOpen ? "on" : ""}" data-st="power" aria-label="${esc(x("power"))}" title="${esc(x("power"))}" aria-expanded="${powerOpen}">${IC.power}</button></div>
+      <div class="st-hb"><button data-st="act" data-a="appearance" aria-label="${esc(x("settings"))}" title="${esc(x("settings"))}">${IC.gear}</button>${osm() ? "" : `<button data-st="act" data-a="lock" aria-label="${esc(x("lock"))}" title="${esc(x("lock"))}">${IC.lock}</button>`}<button class="${powerOpen ? "on" : ""}" data-st="power" aria-label="${esc(x("power"))}" title="${esc(x("power"))}" aria-expanded="${powerOpen}">${IC.power}</button></div>
     </div>
     ${powerOpen ? powerHtml() : ""}
     <label class="st-search">${IC.search}<input id="st-q" type="text" autocomplete="off" spellcheck="false" placeholder="${esc(x("search"))}" value="${esc(q)}" aria-label="${esc(x("search"))}"></label>

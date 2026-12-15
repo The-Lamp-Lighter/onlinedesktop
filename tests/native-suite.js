@@ -26,7 +26,7 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
   try {
     await p.waitForLoadState("load"); await p.waitForTimeout(2500);
     await p.click("[data-lk=fb-next]"); await p.waitForTimeout(500);
-    await p.fill("#lk-n", "Luna"); await p.fill("#lk-p1", "senha1234"); await p.fill("#lk-p2", "senha1234"); await p.click("dialog button[type=submit]");
+    await p.fill("#lk-n", "Luna"); for (const q of ["#lk-p1", "#lk-p2"]) if (await p.$(q)) await p.fill(q, "senha1234"); await p.click("dialog button[type=submit]");
     await p.waitForFunction(() => window.ODNative && ODFS.main.ready, null, { timeout: 40000 }); await p.waitForTimeout(1200);
     ck("OD enxerga o compositor e lista os programas", await until(() => p.evaluate(() => ODNative._state().avail && ODNative._state().list.length >= 3)));
     ck("programas entram em APPS (fora do trilho)", await p.evaluate(() => !!appById("nat:alpha") && !document.querySelector('#rail-apps [data-app="nat:alpha"]')));

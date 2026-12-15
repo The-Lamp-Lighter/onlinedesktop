@@ -187,7 +187,7 @@ function createNative(o) {
 
   /* ---------- catálogo e abertura ---------- */
   function list(lang) {
-    if (!catalog || catLang !== lang || Date.now() - catAt > 10000) { catalog = entries.scan({ env, lang }); catAt = Date.now(); catLang = lang; }
+    if (!catalog || catLang !== lang || Date.now() - catAt > 10000) { catalog = entries.scan({ env, lang, hideSystem: true }); catAt = Date.now(); catLang = lang; }
     return catalog;
   }
   function launch(entryId, lang) {

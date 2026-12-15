@@ -17,6 +17,13 @@ xorg-xwayland
 mesa
 libva-mesa-driver
 vulkan-swrast
+# vídeo de verdade (AMD, Intel): sem estes o Chromium cai para renderização por software e o OD fica a 5-10 quadros por segundo
+vulkan-radeon
+vulkan-intel
+vulkan-icd-loader
+xf86-video-amdgpu
+libva-utils
+mesa-utils
 xdg-utils
 xdg-desktop-portal
 wl-clipboard
@@ -50,11 +57,9 @@ noto-fonts-cjk
 ttf-dejavu
 ttf-liberation
 
-# programas nativos de exemplo para testar as abas do OD (Etapa 4)
+# programas nativos que o OD abre em abas (a lista do OD esconde terminal, gerenciador de arquivos e configurações: o OD já tem os seus)
 foot
 grim
 firefox
-mousepad
 mpv
-htop
 nano

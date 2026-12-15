@@ -10,7 +10,7 @@ const base='/tmp/pmT'+Date.now();fs.mkdirSync(base,{recursive:true});
 const env={...process.env,OD_TEST_NOFSA:'1'};
  const app=await _electron.launch({executablePath:BIN,args:[DD,'--no-sandbox','--no-proxy-server','--user-data-dir='+base+'/ud'],env});
  const p=await app.firstWindow();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.waitForLoadState('load');await p.waitForTimeout(2000);
- await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');await p.fill('#lk-p1','senha1234');await p.fill('#lk-p2','senha1234');await p.click('dialog button[type=submit]');
+ await p.click('dialog [data-lk=new]');await p.fill('#lk-n','T');for (const q of ["#lk-p1", "#lk-p2"]) if (await p.$(q)) await p.fill(q, "senha1234");await p.click('dialog button[type=submit]');
  await p.waitForFunction(()=>window.ODPerms&&document.querySelector('#rail-apps .rail-btn'),null,{timeout:40000});await p.waitForTimeout(1500);
  await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  // abre app Foco e pede geolocalização dentro dele

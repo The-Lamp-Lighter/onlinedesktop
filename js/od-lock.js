@@ -52,6 +52,10 @@ const S = {
   osWhere:["Salvo no disco do computador","Saved on this computer's disk","Guardado en el disco del equipo"], osAuto:["Salvamento automático ligado","Autosave on","Autoguardado activado"], osSaveFail:["Não foi possível gravar no disco","Couldn't write to the disk","No se pudo escribir en el disco"],
   stats:["Estatísticas de uso","Usage statistics","Estadísticas de uso"], lock:["Bloquear","Lock","Bloquear"], ver:["versão","version","versión"]
 };
+S.osCreateP2 = ["Escolha seu nome e um avatar. Seus dados do OD ficam salvos neste computador.","Choose your name and an avatar. Your OD data is saved on this computer.","Elige tu nombre y un avatar. Tus datos de OD se guardan en este equipo."];
+S.osCreate2 = ["Começar","Start","Empezar"];
+S.osLockNo = ["Bloqueio de tela","Screen lock","Bloqueo de pantalla"];
+S.osLockNoP = ["A tela de bloqueio com a senha do sistema chega na etapa de Segurança.","The lock screen with the system password arrives in the Security stage.","El bloqueo con la contraseña del sistema llega en la etapa de Seguridad."];
 const AV = ["🌙","⭐","🌸","🦊","🐱","🐰","🎧","🎮","👾","🍡","🍙","🪐","🔥","🌊","🍀","🦄"];
 const FS_OPEN = typeof window.showOpenFilePicker === "function", FS_SAVE = typeof window.showSaveFilePicker === "function";
 const TYPES = [{description:"OnlineDesktop disk", accept:{"application/octet-stream":[".odisk"]}}];
@@ -63,6 +67,19 @@ const x = (k, ...a) => { let s = (S[k] || [k])[LI()]; a.forEach((v, i) => { s = 
 const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = n => (String(n || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "onlinedesktop");
 const delay = ms => new Promise(r => setTimeout(r, ms));
+/* Modo sistema: nada de .odisk e nada de senha própria. Os dados do OD (perfil, ajustes, apps) ficam em um arquivo comum de texto (JSON) no disco do computador. */
+class PlainState {
+  constructor(sys){ this.sysData = sys || {}; this.hint = {}; this.salt = new Uint8Array(0); this.idx = {saved:0, files:{}}; this.size = 0; }
+  sys(){ return this.sysData; }
+  setSys(o){ this.sysData = o || {}; }
+  usage(){ return {files:0, bytes:0, file:this.size}; }
+  async build(){ const blob = new Blob([JSON.stringify({od:"state", v:1, saved:Date.now(), profile:this.hint, sys:this.sysData})]); this.size = blob.size; return {blob, idx:{saved:Date.now(), files:{}}}; }
+  rebase(){}
+  async checkPassword(){ return true; }
+  async rekey(){}
+  async sealObj(){ return new Uint8Array(0); }
+  async unsealObj(){ return {}; }
+}
 const clock = () => new Date().toLocaleTimeString(LI() === 1 ? "en" : LI() === 2 ? "es" : "pt-BR", {hour:"2-digit", minute:"2-digit"});
 
 /* atalho para o arquivo (só o "handle", nunca os dados) */
@@ -96,9 +113,9 @@ function tick(){
   tt.textContent = n.toLocaleTimeString(loc, {hour:"2-digit", minute:"2-digit"});
   const d = n.toLocaleDateString(loc, {weekday:"long", day:"numeric", month:"long"}); dd.textContent = d.charAt(0).toUpperCase() + d.slice(1);
 }
-const msg = (t, bad) => { const m = dl.querySelector("#lk-msg"); if(m){ m.textContent = t || ""; m.classList.toggle("bad", !!bad); } };
+const msg = (t, bad) => { const m = dl && dl.querySelector("#lk-msg"); if(m){ m.textContent = t || ""; m.classList.toggle("bad", !!bad); } };
 const shake = () => { const c = dl.querySelector(".lk-card"); if(c){ c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } };
-const busy = (on, text) => { const c = dl.querySelector(".lk-card"); if(c) c.classList.toggle("busy", !!on); dl.querySelectorAll("button,input").forEach(b => { if(b !== inp) b.disabled = !!on; }); if(text) msg(text); };
+const busy = (on, text) => { if(!dl) return; const c = dl.querySelector(".lk-card"); if(c) c.classList.toggle("busy", !!on); dl.querySelectorAll("button,input").forEach(b => { if(b !== inp) b.disabled = !!on; }); if(text) msg(text); };
 
 /* ---------- telas ---------- */
 function screen(name, data){
@@ -116,6 +133,8 @@ function screen(name, data){
       ${legacy ? `<div class="lk-legacy"><b>${E(x("legacy"))}</b><span>${E(x("legacyN"))}</span><button class="lk-btn sm" data-lk="migrate">${E(x("mig"))}</button></div>` : ""}
       ${warn ? `<p class="lk-msg bad" id="lk-msg">${E(warn)}</p>` : `<p class="lk-msg" id="lk-msg"></p>`}
       <p class="lk-note">${E(x("drop"))}</p></div>`;
+  }else if(name === "osload"){
+    inner = `<div class="lk-card"><div class="lk-av"><div class="gav logo">${typeof ICONS !== "undefined" ? ICONS.logo : ""}</div></div><h2>OnlineDesktop</h2><p class="lk-msg" id="lk-msg" role="status"></p></div>`;
   }else if(name === "tour"){
     const T = ODTour.T, n = T.steps.length, i = Math.max(0, Math.min(n - 1, (data && data.i) || 0)), s = T.steps[i], last = i === n - 1, L = LI();
     inner = `<div class="lk-card wide tour-card"><button class="lk-link tour-skip" data-lk="again">${E(T.skip[L])}</button>
@@ -144,12 +163,12 @@ function screen(name, data){
       <button class="lk-btn pri" type="submit" data-lk="fb-next">${E(x("go"))} ${arrow}</button><p class="lk-msg" id="lk-msg" role="alert"></p></form>`;
   }else if(name === "create"){
     const pre = G.pre || {};
-    inner = `<form class="lk-card wide" novalidate><div class="lk-av">${av(G.avatar || pre.avatar || AV[0])}</div><h2>${E(x(OSI ? "osCreateT" : "createT"))}</h2><p class="lk-sub">${E(x(OSI ? "osCreateP" : "createP"))}</p>
+    inner = `<form class="lk-card wide" novalidate><div class="lk-av">${av(G.avatar || pre.avatar || AV[0])}</div><h2>${E(x(OSI ? "osCreateT" : "createT"))}</h2><p class="lk-sub">${E(x(OSI ? "osCreateP2" : "createP"))}</p>
       <div class="lk-field"><input id="lk-n" type="text" autocomplete="nickname" maxlength="24" placeholder="${E(x("name"))}" value="${E(G.name || pre.name || "")}"></div>
       <div class="lk-emo">${AV.map(e => `<button type="button" class="${e === (G.avatar || pre.avatar || AV[0]) ? "on" : ""}" data-lk="emo" data-e="${e}">${e}</button>`).join("")}</div>
-      ${pwField("lk-p1", x("newpw"), "new-password", true)}${pwField("lk-p2", x("again"), "new-password", false)}
+      ${OSI ? "" : pwField("lk-p1", x("newpw"), "new-password", true) + pwField("lk-p2", x("again"), "new-password", false)}
       ${FS_SAVE && !OSI ? `<label class="lk-chk"><input type="checkbox" id="lk-rem" checked> ${E(x("remember"))}</label>` : ""}
-      <button class="lk-btn pri" type="submit">${E(x(OSI ? "osCreate" : "create"))}</button><p class="lk-msg" id="lk-msg" role="alert"></p>
+      <button class="lk-btn pri" type="submit">${E(x(OSI ? "osCreate2" : "create"))}</button><p class="lk-msg" id="lk-msg" role="alert"></p>
       ${OSI ? "" : `<div class="lk-links"><button type="button" class="lk-link" data-lk="again">${E(x("back"))}</button></div>`}</form>`;
   }
   wrap(inner);
@@ -162,13 +181,19 @@ const DD = () => window.odDesktop || null;
 async function osStart(){
   const D = DD();
   if(OSI.hasState){
-    try{ const r = await D.os("stateRead"); if(r && r.ok && r.data){ const f = new File([r.data], "system.odisk"); const pk = await ODDisk.Disk.peek(f); screen("unlock", {file:f, handle:null, hint:pk.hint || {}, os:true}); return; } }catch(e){ console.warn("os state", e); }
+    let ok = null;
+    try{
+      const r = await D.os("stateRead");
+      if(r && r.ok && r.data){ const o = JSON.parse(new TextDecoder().decode(r.data)); if(o && o.od === "state" && o.sys && typeof o.sys === "object"){ ok = new PlainState(o.sys); ok.hint = o.profile || {}; ok.size = r.data.length; } }
+    }catch(e){ console.warn("os state", e); }
+    if(ok){ screen("osload", {}); if(!dl.open) dl.showModal(); open = true; document.body.classList.add("locked"); return enter(ok, null, "od-state.json", {wipe:false}); }
+    try{ await D.os("stateReset"); OSI.hasState = false; }catch(e){}     // arquivo de formato antigo ou ilegível: fica guardado de lado (.old) e começa limpo
   }
   screen("firstboot", {});
 }
 async function start(){
   const D0 = DD(); if(D0 && D0.os && !OSI){ try{ const r = await D0.os("info"); if(r && r.ok && r.data.osMode) OSI = r.data; }catch(e){} }
-  if(OSI) return osStart();
+  if(OSI){ document.body.classList.add("osm"); return osStart(); }
   legacy = false; try{ legacy = ODStore.mode === "local" && !!ODStore.getItem("od:state"); }catch(e){}
   remembered = null;
   if(FS_OPEN){ try{ const h = await idbGet("disk"); if(h && h.getFile){ const f = await h.getFile(); const pk = await ODDisk.Disk.peek(f); remembered = {handle:h, file:f, name:pk.hint.name}; } }catch(e){ remembered = null; } }
@@ -208,10 +233,12 @@ async function doUnlock(pw){
   }
 }
 async function doCreate(){
-  const name = (dl.querySelector("#lk-n").value || "").trim().slice(0, 24) || "Viajante", p1 = dl.querySelector("#lk-p1").value, p2 = dl.querySelector("#lk-p2").value;
+  const name = (dl.querySelector("#lk-n").value || "").trim().slice(0, 24) || "Viajante", p1 = (dl.querySelector("#lk-p1") || {}).value || "", p2 = (dl.querySelector("#lk-p2") || {}).value || "";
   const rem = dl.querySelector("#lk-rem"), remember = !!(rem && rem.checked), avatar = G.avatar || (G.pre && G.pre.avatar) || AV[0];
-  if(p1.length < 4){ shake(); msg(x("short"), true); return; }
-  if(p1 !== p2){ shake(); msg(x("diff"), true); return; }
+  if(!OSI){
+    if(p1.length < 4){ shake(); msg(x("short"), true); return; }
+    if(p1 !== p2){ shake(); msg(x("diff"), true); return; }
+  }
   let handle = null;
   if(FS_SAVE && !OSI){ try{ handle = await showSaveFilePicker({suggestedName:slug(name) + ".odisk", types:TYPES}); }catch(e){ msg(x("cancelled"), true); return; } }
   busy(true, x("creating"));
@@ -221,7 +248,9 @@ async function doCreate(){
       sys = ODStore.snapshot(); let s = {}; try{ s = JSON.parse(sys["od:state"] || "{}") || {}; }catch(e){}
       s.profile = Object.assign({}, s.profile || {}, {name, avatar, since:(s.profile && s.profile.since) || Date.now()}); delete s.profile.pw; sys["od:state"] = JSON.stringify(s);
     }else sys = {"od:state":JSON.stringify({profile:{name, avatar, photo:"", since:Date.now()}}), "od:prefs":JSON.stringify({lang:["pt-BR", "en", "es"][lang]})};
-    const disk = await ODDisk.Disk.create(p1, {name, avatar, created:Date.now()}, sys);
+    let disk;
+    if(OSI){ disk = new PlainState(sys); disk.hint = {name, avatar, created:Date.now()}; }
+    else disk = await ODDisk.Disk.create(p1, {name, avatar, created:Date.now()}, sys);
     SES = mk(disk, handle, OSI ? "system.odisk" : (handle ? handle.name : slug(name) + ".odisk"));
     SES.dirty = true; SES.perm = handle ? "granted" : "none"; if(OSI){ SES.os = true; SES.perm = "granted"; }
     const ok = await save({manual:true, first:true}); if(!ok && handle){ busy(false); msg(x("saveFail"), true); SES = null; return; }
@@ -264,7 +293,7 @@ async function osReset(){
 }
 
 /* ---------- entrar: ligar a memória e carregar o resto do sistema ---------- */
-const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-manager.js","js/od-embedext.js","js/od-native.js", "js/od-tasks.js","js/od-system.js","js/od-perms.js","js/od-update.js", "js/od-native.js","js/od-os.js","js/od-start.js","js/od-programs.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual-apps.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od.js"];
+const REST = ["js/od-fs.js","js/od-stats.js","js/od-wall.js","js/od-lite.js","js/od-art.js","js/od-intro.js","js/od-extras.js","js/od-sys.js","js/od-apps.js","js/od-manager.js","js/od-embedext.js","js/od-native.js", "js/od-tasks.js","js/od-system.js","js/od-perms.js","js/od-update.js", "js/od-native.js","js/od-start.js","js/od-programs.js","js/od-homebar.js","js/od-tabs.js","js/od-aqua.js","js/od-manual-apps.js","js/od-manual.js","js/od-term.js","js/od-radio.js","shared/pet-art.js","js/od-pet.js","js/od-perf.js","js/od.js"];
 function loadRest(){ // baixa todos de uma vez, mas executa na ordem da lista (async=false); no sistema, os arquivos são locais e carregam rápido
   const v = "?v=" + (typeof OD_VERSION !== "undefined" ? OD_VERSION : "");
   const miss = [];
@@ -354,6 +383,7 @@ function ask(title, text, buttons){
 }
 async function leave(kind){      // kind: "exit" | "reload"
   if(!SES) return location.reload();
+  if(SES.os){ if(SES.dirty){ try{ await save({silent:true}); }catch(e){} } SES.leaving = true; return location.reload(); }
   if(SES.dirty){
     const r = await ask(x("askT"), x("askP"), [{v:"save", label:x(kind === "exit" ? "saveExit" : "saveReload"), cls:"pri"}, {v:"no", label:x(kind === "exit" ? "noSaveExit" : "noSaveReload")}, {v:"cancel", label:x("cancel"), cls:"ghost"}]);
     if(r === "cancel") return;
@@ -368,7 +398,7 @@ const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1
 function fileLine(){ return !SES ? "" : `${SES.fileName} · ${SES.last ? x("lastAt", new Date(SES.last).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})) : x("never")}`; }
 function statusLine(){ return !SES ? "" : SES.dirty ? x("unsaved") : (auto() ? x("autoOn") : x("saved")); }
 function panel(view){
-  if(!SES) return; closePops();
+  if(!SES || SES.os) return; closePops();
   const U = SES.disk.usage();
   if(view === "pw"){
     openSheet("backup", head(x("pwChange")) + `<div class="sh-body"><form id="dk-pwf" class="dk-form" novalidate>
@@ -399,7 +429,7 @@ function refreshPanel(){ if(booted && dlg.open && sheet.dataset.view === "backup
 function dot(){ return !SES ? "off" : SES.dirty ? "warn" : "ok"; }
 
 /* ---------- bloqueio de tela (mesma senha do .odisk) ---------- */
-function lock(){ if(!SES || open) return; if(booted && dlg.open) dlg.close(); screen("relock"); }
+function lock(){ if(!SES || open) return; if(SES.os){ try{ toast(x("osLockNo"), x("osLockNoP"), "info"); }catch(e){} return; } if(booted && dlg.open) dlg.close(); screen("relock"); }
 async function doRelock(pw){
   busy(true, x("opening"));
   if(await SES.disk.checkPassword(pw)){

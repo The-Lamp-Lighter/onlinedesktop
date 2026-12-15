@@ -216,4 +216,21 @@ fs.writeFileSync(path.join(tmp, "cmdline"), "archisobasedir=arch quiet\n");
   const t = fs.existsSync(o) ? fs.readFileSync(o, "utf8") : "";
   ck("od-diag: grava o relatório mesmo sem sway/dmesg", rr.status === 0 && /=== RESUMO/.test(t) && /--- o que o OD registrou/.test(t) && /--- tentativas do wrapper/.test(t) && /--- \/dev\/dri/.test(t) && /--- saidas do sway/.test(t) && /--- processos/.test(t) && /--- grupos e dispositivos/.test(t), t.slice(0, 200));
 }
+
+/* etapa 2: desempenho, faxina e terminal real */
+{
+  const pk = rd("os/profile/packages.od").split("\n").map(l => l.trim()).filter(l => l && l[0] !== "#");
+  ck("pacotes: drivers de vídeo de verdade (vulkan-radeon, vulkan-intel, xf86-video-amdgpu, libva-utils, mesa-utils)", ["vulkan-radeon", "vulkan-intel", "vulkan-icd-loader", "xf86-video-amdgpu", "libva-utils", "mesa-utils", "mesa"].every(x => pk.includes(x)), pk);
+  ck("pacotes: sem apps duplicados do OD (mousepad, htop) e sem pacote repetido", !pk.includes("mousepad") && !pk.includes("htop") && new Set(pk).size === pk.length, pk.filter((x, i) => pk.indexOf(x) !== i));
+  const w = rd("os/profile/airootfs/usr/local/bin/onlinedesktop");
+  ck("wrapper: a 1ª tentativa (com GPU) usa as flags de GPU e espera mais (150 s) sem OD_WIN_TIMEOUT", /0\) flags=\(--ozone-platform=wayland\);.*--ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy/.test(w) && /FIRST=150/.test(w) && !/2\) .*ignore-gpu-blocklist/.test(w));
+  ck("wrapper: avisa ao OD qual tentativa abriu (OD_ATTEMPT)", /OD_ATTEMPT="\$\(\(n\+1\)\): \$\{flags\[\*\]\}"/.test(w));
+  const lk = rd("js/od-lock.js");
+  ck("od-os.js (importar/exportar .odisk) foi removido do modo sistema", !fs.existsSync(path.join(ROOT, "js/od-os.js")) && !/od-os\.js/.test(lk) && /js\/od-perf\.js/.test(lk));
+  ck("modo sistema: estado em od-state.json (sem system.odisk) e sem senha", /od-state\.json/.test(rd("desktop/main.js")) && !/system\.odisk/.test(rd("desktop/main.js")) && /class PlainState/.test(lk));
+  const pj = JSON.parse(rd("desktop/package.json"));
+  ck("terminal real: node-pty entra no pacote e o app Terminal tem o xterm", !!(pj.dependencies && pj.dependencies["@lydell/node-pty"]) && ["xterm.js", "xterm.css", "addon-fit.js", "xterm.LICENSE"].every(f => fs.existsSync(path.join(ROOT, "apps/terminal/vendor", f))) && fs.existsSync(path.join(ROOT, "desktop/term.js")));
+  const ae = require(path.join(ROOT, "desktop/appentries"));
+  ck("lista de programas do OS esconde terminal, gerenciador de arquivos e configurações (o OD já tem)", ae.isSystem("foot", ["System", "TerminalEmulator"]) && ae.isSystem("org.x.Files", ["System", "FileManager"]) && ae.isSystem("whatever", ["Settings", "HardwareSettings"]) && !ae.isSystem("firefox", ["Network", "WebBrowser"]) && !ae.isSystem("mpv", ["AudioVideo", "Player"]));
+}
 console.log(fails ? "FALHAS: " + fails : "TUDO OK"); process.exit(fails ? 1 : 0);

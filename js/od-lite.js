@@ -70,7 +70,7 @@ function html(){
     <details class="lt-d"><summary>${E(x("what"))}</summary><ul><li>${E(x("l1"))}</li><li>${E(x("l2"))}</li><li>${E(x("l3"))}</li><li>${E(x("l4"))}</li></ul></details>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="note" style="margin:0">${E(x("sleep"))}</span>
       <select id="lt-sleep" class="sel">${opts.map(v => `<option value="${v}" ${v === sleepMin() ? "selected" : ""}>${v ? v + " " + E(x("min")) : E(x("never"))}</option>`).join("")}</select></div>
-    ${memHtml()}</div>`;
+    ${memHtml()}${window.ODPerf && ODPerf.line() ? `<p class="note" id="lt-perf">${E(ODPerf.line())} · Ctrl+Alt+F</p>` : ""}</div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-lite]"); if(!b) return;
